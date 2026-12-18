@@ -51,3 +51,19 @@ Definir el flujo de un tamizaje auditivo digital sin atribuir validez clínica a
 El módulo `js/clinical-readiness.js` comprueba la presencia de evidencia documental antes de permitir que una futura pantalla considere umbrales clínicos. Exige certificado vigente, identificación de dispositivo y transductor, puntos por oído y frecuencia, validación clínica aprobada, medición ambiental aceptada con instrumento identificado y algoritmo con informe de validación.
 
 Este control es deliberadamente conservador: no calibra el dispositivo, no calcula correcciones de dB HL, no comprueba la autenticidad de certificados y no reemplaza la evaluación de un audiólogo ni la comparación con un audiómetro de referencia. Los datos de prueba automatizada son ficticios y solo verifican la lógica del bloqueo; no representan una calibración real.
+
+## Decisión de protocolo pendiente — no implementar algoritmo adaptativo todavía
+
+La interfaz actual reproduce un tono de nivel digital fijo mientras el usuario mantiene presionado el botón. Al soltar, registra `heard`; el botón separado “No escuché el tono” registra `not_heard`. Este comportamiento solo registra una respuesta exploratoria ante un estímulo fijo.
+
+No debe interpretarse como una medición de umbral ni como el procedimiento “mantener mientras se escucha y soltar cuando deja de escucharse”. Ese procedimiento requeriría un estímulo cuyo nivel cambie de forma controlada y calibrada, además de reglas validadas para ascenso/descenso, pasos, confirmaciones, límites de salida y ausencia de respuesta.
+
+Antes de desarrollar el algoritmo, el responsable clínico debe aprobar por escrito:
+- si el usuario responde a tonos de nivel fijo (detección exploratoria) o a tonos cuyo nivel cambia (búsqueda de umbral);
+- cómo se inicia, mantiene y termina cada estímulo;
+- qué significa exactamente mantener presionado y soltar;
+- cómo se alternan o repiten frecuencias y oídos;
+- cómo se controla el nivel máximo y cómo se trata una respuesta inconsistente.
+
+Hasta esa aprobación, conservar el registro como exploratorio, no generar umbrales ni poblar el audiograma con resultados de esta interfaz.
+
