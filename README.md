@@ -13,7 +13,7 @@ La rama `main` contiene:
 - Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
 - Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
 - Puerta de seguridad clínica que bloquea el uso de umbrales dB HL si falta evidencia de calibración, validación, medición ambiental o trazabilidad.
-- Núcleo de dominio y pruebas unitarias con Vitest.
+- Evaluación de integridad del registro: 16 puntos esperados, ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.\n- Resumen de calidad incluido en la exportación JSON.\n- Revisión documentada de repositorios abiertos y límites de reutilización: [REFERENCIAS_REPOSITORIOS](./docs/REFERENCIAS_REPOSITORIOS.md).\n- Núcleo de dominio y pruebas unitarias con Vitest.
 - Flujo de GitHub Actions para ejecutar las pruebas al recibir cambios.
 
 **No está calibrado en dB HL, no determina umbrales clínicos y no debe utilizarse para diagnóstico ni decisiones médicas.** La selección de oído solo etiqueta el ensayo; no garantiza aislamiento acústico entre canales. El control de ambiente es una verificación manual y no una medición en dB.
