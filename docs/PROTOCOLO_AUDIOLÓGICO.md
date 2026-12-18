@@ -46,3 +46,8 @@ Definir el flujo de un tamizaje auditivo digital sin atribuir validez clínica a
 4. Revisión por profesional de audiología.
 5. Autenticación, RLS, minimización de datos y backend seguro.
 6. Consentimiento explícito para compartir informes por WhatsApp.
+
+## Puerta de habilitación clínica (control estructural)
+El módulo `js/clinical-readiness.js` comprueba la presencia de evidencia documental antes de permitir que una futura pantalla considere umbrales clínicos. Exige certificado vigente, identificación de dispositivo y transductor, puntos por oído y frecuencia, validación clínica aprobada, medición ambiental aceptada con instrumento identificado y algoritmo con informe de validación.
+
+Este control es deliberadamente conservador: no calibra el dispositivo, no calcula correcciones de dB HL, no comprueba la autenticidad de certificados y no reemplaza la evaluación de un audiólogo ni la comparación con un audiómetro de referencia. Los datos de prueba automatizada son ficticios y solo verifican la lógica del bloqueo; no representan una calibración real.
