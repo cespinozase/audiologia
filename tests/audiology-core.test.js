@@ -62,6 +62,14 @@ describe("núcleo de dominio audiológico", () => {
     expect(result.interpretation).toBe("exploratory_only");
   });
 
+  it("impide duplicar una frecuencia en el mismo oído", () => {
+    const session = createSession();
+    recordResponse(session, { ear: "right", frequencyHz: 250, response: "heard" });
+    expect(() => recordResponse(session, {
+      ear: "right", frequencyHz: 250, response: "not_heard"
+    })).toThrow();
+  });
+
   it("rechaza frecuencias fuera de protocolo", () => {
     const session = createSession();
     expect(() => recordResponse(session, {
@@ -69,8 +77,21 @@ describe("núcleo de dominio audiológico", () => {
     })).toThrow();
   });
 
+  it("impide cerrar una sesión incompleta", () => {
+    expect(() => completeSession(createSession())).toThrow();
+  });
+
   it("impide registrar respuestas tras cerrar la sesión", () => {
-    const session = completeSession(createSession());
+    const session = createSession();
+    for (const ear of EARS) {
+      for (const frequencyHz of TEST_FREQUENCIES_HZ) {
+        recordResponse(session, {
+          ear, frequencyHz, response: "heard",
+          latencyMs: 1000, digitalGainAtRelease: 0.003
+        });
+      }
+    }
+    completeSession(session);
     expect(() => recordResponse(session, {
       ear: "right", frequencyHz: 500, response: "not_heard"
     })).toThrow();
