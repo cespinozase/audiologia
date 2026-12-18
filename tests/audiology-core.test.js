@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  TEST_FREQUENCIES_HZ, EXPLORATORY_STIMULUS, calculateExploratoryGain, createSession, recordResponse, completeSession
+  TEST_FREQUENCIES_HZ, EXPLORATORY_STIMULUS, calculateExploratoryGain, calculateExploratoryFadeDurationMs, createSession, recordResponse, completeSession
 } from "../js/audiology-core.js";
 
 describe("núcleo de dominio audiológico", () => {
@@ -33,6 +33,13 @@ describe("núcleo de dominio audiológico", () => {
     expect(initial).toBe(EXPLORATORY_STIMULUS.startGain);
     expect(afterOneSecond).toBeLessThan(initial);
     expect(floor).toBe(EXPLORATORY_STIMULUS.floorGain);
+  });
+
+  it("calcula el tiempo necesario para alcanzar el piso digital", () => {
+    const durationMs = calculateExploratoryFadeDurationMs();
+    expect(durationMs).toBeGreaterThan(45000);
+    expect(durationMs).toBeLessThan(45100);
+    expect(calculateExploratoryGain(durationMs)).toBe(EXPLORATORY_STIMULUS.floorGain);
   });
 
   it("guarda el nivel digital al soltar sin convertirlo a dB HL", () => {
