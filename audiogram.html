@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audiograma · Vista de diseño</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#0d1c2b;--line:#294157;--text:#e7f0f7;--muted:#9bb0c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Arial,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3144}
+a{color:#73cfc2;text-decoration:none}.tag{font-size:11px;border:1px solid #7b6332;color:#f4d79b;padding:6px 9px;border-radius:20px}
+h1{font-size:25px;margin:8px 0}p{color:var(--muted);line-height:1.55}.panel{background:var(--panel);border:1px solid #1b3449;border-radius:16px;padding:18px;margin-top:18px}
+svg{width:100%;height:auto;display:block}.legend{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
+.symbol{display:inline-flex;align-items:center;gap:7px}.circle{width:11px;height:11px;border:2px solid #ff646e;border-radius:50%}.cross{font-size:18px;color:#66aaff;font-weight:700}
+.note{border-left:3px solid #d3a44d;padding:10px 13px;background:#1b1a17;border-radius:6px;color:#ead9b4;font-size:12px;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}td,th{padding:8px;border-bottom:1px solid #26394b;text-align:left}th{color:#bdd0df}
+footer{padding:24px;color:#7890a4;text-align:center;font-size:11px}
+@media(max-width:650px){header{align-items:flex-start;gap:12px;flex-direction:column}main{padding:12px}.panel{padding:10px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div><a href="./index.html">← Volver a la prueba tonal</a><div style="font-weight:700;letter-spacing:.12em;margin-top:8px">AUDIOLOGÍA</div></div><span class="tag">MAQUETA · SIN MEDICIONES</span></header>
+<main>
+<h1>Audiograma tonal · vista de diseño</h1>
+<p>La gráfica muestra la estructura prevista: frecuencias en el eje horizontal, nivel auditivo en el vertical y bandas de referencia de grado de pérdida. Los símbolos OD/OI se incorporarán únicamente cuando existan umbrales válidos.</p>
+<section class="panel">
+<svg viewBox="0 0 850 610" role="img" aria-label="Audiograma vacío con bandas horizontales de clasificación auditiva">
+<text x="425" y="24" fill="#dce9f3" text-anchor="middle" font-size="14">FRECUENCIA (Hz)</text>
+<g font-size="11" fill="#d5e2ed">
+<rect x="110" y="50" width="650" height="60" fill="#2b765b" opacity=".32"/>
+<rect x="110" y="110" width="650" height="40" fill="#8b9850" opacity=".30"/>
+<rect x="110" y="150" width="650" height="60" fill="#a58a3c" opacity=".30"/>
+<rect x="110" y="210" width="650" height="60" fill="#a96c36" opacity=".30"/>
+<rect x="110" y="270" width="650" height="60" fill="#a9563e" opacity=".30"/>
+<rect x="110" y="330" width="650" height="80" fill="#9a4655" opacity=".32"/>
+<rect x="110" y="410" width="650" height="120" fill="#70416e" opacity=".36"/>
+<text x="15" y="83">Normal</text><text x="15" y="135">Leve*</text><text x="15" y="183">Leve</text>
+<text x="15" y="243">Moderada</text><text x="15" y="303">Mod. severa</text><text x="15" y="373">Severa</text><text x="15" y="472">Profunda</text>
+</g>
+<g stroke="#3b5268" stroke-width="1">
+<line x1="110" y1="50" x2="760" y2="50"/><line x1="110" y1="110" x2="760" y2="110"/><line x1="110" y1="150" x2="760" y2="150"/><line x1="110" y1="210" x2="760" y2="210"/><line x1="110" y1="270" x2="760" y2="270"/><line x1="110" y1="330" x2="760" y2="330"/><line x1="110" y1="410" x2="760" y2="410"/><line x1="110" y1="530" x2="760" y2="530"/>
+<line x1="110" y1="50" x2="110" y2="530"/><line x1="240" y1="50" x2="240" y2="530"/><line x1="370" y1="50" x2="370" y2="530"/><line x1="500" y1="50" x2="500" y2="530"/><line x1="565" y1="50" x2="565" y2="530"/><line x1="630" y1="50" x2="630" y2="530"/><line x1="695" y1="50" x2="695" y2="530"/><line x1="760" y1="50" x2="760" y2="530"/>
+</g>
+<g fill="#d6e3ed" font-size="12" text-anchor="end">
+<text x="96" y="54">0</text><text x="96" y="94">10</text><text x="96" y="134">20</text><text x="96" y="174">30</text><text x="96" y="214">40</text><text x="96" y="254">50</text><text x="96" y="294">60</text><text x="96" y="334">70</text><text x="96" y="374">80</text><text x="96" y="414">90</text><text x="96" y="454">100</text><text x="96" y="494">110</text><text x="96" y="534">120</text>
+</g>
+<g fill="#d6e3ed" font-size="12" text-anchor="middle">
+<text x="110" y="552">250</text><text x="240" y="552">500</text><text x="370" y="552">1k</text><text x="500" y="552">2k</text><text x="565" y="552">3k</text><text x="630" y="552">4k</text><text x="695" y="552">6k</text><text x="760" y="552">8k</text>
+</g>
+<rect x="110" y="50" width="650" height="480" fill="none" stroke="#91a8bc" stroke-width="1.5"/>
+<text x="435" y="590" text-anchor="middle" fill="#9bb0c2" font-size="12">Nivel auditivo (dB HL) · 0 arriba, 120 abajo</text>
+<text x="435" y="300" text-anchor="middle" fill="#dce9f3" opacity=".8" font-size="16">Sin umbrales registrados</text>
+</svg>
+<div class="legend"><span class="symbol"><i class="circle"></i> OD · círculo rojo</span><span class="symbol"><b class="cross">×</b> OI · cruz azul</span></div>
+<div class="note">Esta es una maqueta gráfica, no un resultado. Las respuestas del prototipo actual no equivalen a dB HL y no se dibujan como umbrales. “Sin respuesta” tampoco equivale a anacusia.</div>
+<h2 style="font-size:16px;margin-top:22px">Bandas de referencia</h2>
+<table><thead><tr><th>Grado</th><th>Rango dB HL</th></tr></thead><tbody>
+<tr><td>Normal</td><td>−10 a 15</td></tr><tr><td>Leve / ligera</td><td>16 a 25</td></tr><tr><td>Leve</td><td>26 a 40</td></tr><tr><td>Moderada</td><td>41 a 55</td></tr><tr><td>Moderadamente severa</td><td>56 a 70</td></tr><tr><td>Severa</td><td>71 a 90</td></tr><tr><td>Profunda</td><td>91 o más</td></tr>
+</tbody></table>
+<p>*La categoría “leve / ligera” se separa para reflejar la clasificación de Clark/ASHA. Los límites varían entre sistemas; esta clasificación no debe confundirse con el promedio del mejor oído utilizado en algunos criterios poblacionales.</p>
+</section>
+</main><footer>Diseño preliminar · requiere calibración electroacústica y validación clínica antes de usar datos medidos.</footer>
+</body></html>
