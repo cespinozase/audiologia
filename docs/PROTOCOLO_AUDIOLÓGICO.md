@@ -6,8 +6,8 @@ Definir el flujo de un tamizaje auditivo digital sin atribuir validez clínica a
 ## Flujo propuesto
 1. Preparación: explicar el procedimiento y confirmar uso de audífonos y entorno silencioso.
 2. Activación y verificación básica de audio a nivel cómodo.
-3. Ensayos del oído izquierdo.
-4. Ensayos del oído derecho.
+3. Ensayos del oído derecho.
+4. Ensayos del oído izquierdo.
 5. Revisión de respuestas exploratorias, sin expresarlas en dB HL.
 6. Informe con fecha, dispositivo, transductor, versión del protocolo, condiciones y limitaciones.
 
@@ -73,9 +73,9 @@ Para probar el gesto de mantener/soltar se implementó una disminución exponenc
 - ganancia digital inicial: 0.018;
 - piso digital: 0.0001;
 - atenuación programada: 12 dB/s en escala de amplitud digital;
-- límite máximo del estímulo: 4 segundos.
+- duración calculada hasta alcanzar el piso digital: aproximadamente 45.1 segundos con los valores actuales.
 
-Al soltar, se guarda la ganancia digital calculada en ese instante junto con la frecuencia, oído y tiempo transcurrido. Si se alcanza el límite máximo sin soltar, el punto se registra como no percibido al límite. Si se pierde el foco o se cancela la interacción, el ensayo se invalida y no avanza como respuesta.
+Al soltar, se guarda la ganancia digital calculada en ese instante junto con la frecuencia, oído y tiempo transcurrido. El temporizador de seguridad se alinea con el tiempo calculado para alcanzar el piso digital, en lugar de cortar el descenso a los cuatro segundos. Si se alcanza el piso digital sin que el usuario suelte, el punto se registra como sin respuesta al límite exploratorio. Si se pierde el foco o se cancela la interacción, el ensayo se invalida y no avanza como respuesta.
 
 Estos valores son parámetros de software para ensayo funcional, no niveles acústicos medidos. No equivalen a dB SPL ni dB HL, no garantizan el mismo nivel entre dispositivos y audífonos, y no deben interpretarse como umbrales. Mantener el volumen del dispositivo en un nivel bajo y cómodo; detener la prueba ante cualquier molestia.
 
