@@ -67,6 +67,18 @@ El usuario confirmó el siguiente flujo de interacción para la prueba tonal:
 
 La transición rápida no debe producir un tono nuevo sin una nueva acción deliberada de presión: el sistema deja preparada la siguiente frecuencia y responde inmediatamente a la siguiente pulsación. Debe evitarse cualquier estado de espera que obligue al usuario a navegar o confirmar manualmente el cambio de frecuencia.
 
+### Envolvente digital provisional del prototipo
+
+Para probar el gesto de mantener/soltar se implementó una disminución exponencial de ganancia digital, con parámetros explícitos en `js/audiology-core.js`:
+- ganancia digital inicial: 0.018;
+- piso digital: 0.0001;
+- atenuación programada: 12 dB/s en escala de amplitud digital;
+- límite máximo del estímulo: 4 segundos.
+
+Al soltar, se guarda la ganancia digital calculada en ese instante junto con la frecuencia, oído y tiempo transcurrido. Si se alcanza el límite máximo sin soltar, el punto se registra como no percibido al límite. Si se pierde el foco o se cancela la interacción, el ensayo se invalida y no avanza como respuesta.
+
+Estos valores son parámetros de software para ensayo funcional, no niveles acústicos medidos. No equivalen a dB SPL ni dB HL, no garantizan el mismo nivel entre dispositivos y audífonos, y no deben interpretarse como umbrales. Mantener el volumen del dispositivo en un nivel bajo y cómodo; detener la prueba ante cualquier molestia.
+
 ### Parámetros que no deben inventarse
 
 El comportamiento de interacción está definido, pero todavía no están aprobados los parámetros necesarios para interpretar el resultado como umbral:
