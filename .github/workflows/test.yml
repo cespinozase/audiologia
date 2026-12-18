@@ -16,5 +16,5 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
-      - name: Report dependency audit findings
-        run: npm audit --json || true
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
