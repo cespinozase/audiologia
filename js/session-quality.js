@@ -54,11 +54,12 @@ export function assessSessionQuality(session) {
     session.responses.length === expected &&
     missingPoints.length === 0 &&
     duplicatePoints.length === 0 &&
-    invalidResponses.length === 0;
+    invalidResponses.length === 0 &&
+    metadataWarnings.length === 0;
 
   let status = "incomplete";
   if (complete) status = "complete";
-  else if (duplicatePoints.length || invalidResponses.length) status = "review_required";
+  else if (duplicatePoints.length || invalidResponses.length || metadataWarnings.length) status = "review_required";
 
   return {
     status,
