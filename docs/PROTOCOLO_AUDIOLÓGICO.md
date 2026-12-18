@@ -94,3 +94,15 @@ No se debe traducir la amplitud digital del navegador a dB HL. El resultado de c
 
 La interfaz y la secuencia de frecuencias pueden implementarse sin afirmar validez clínica. El algoritmo de disminución y cualquier conversión a umbrales clínicos quedan bloqueados hasta contar con parámetros acústicos y validación documentados.
 
+
+
+## Control de integridad del registro exploratorio
+
+El módulo `js/session-quality.js` revisa, sin interpretación clínica:
+- Los 16 puntos esperados (ocho frecuencias por cada oído).
+- Puntos faltantes y frecuencias duplicadas.
+- Respuestas inválidas o ensayos marcados como interrumpidos.
+- Ausencia de latencia o nivel digital registrado.
+- Estado de cierre de la sesión.
+
+Los estados posibles son `complete`, `incomplete` y `review_required`. Un registro completo significa únicamente que la estructura esperada está íntegra; no significa que el estímulo haya sido audible, que los canales estén aislados, que exista calibración ni que los resultados sean clínicamente válidos. El resumen se incorpora a la exportación JSON.
