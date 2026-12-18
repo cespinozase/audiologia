@@ -1,0 +1,45 @@
+# Diseño funcional audiológico — versión inicial
+
+## Objetivo
+Definir el flujo de un tamizaje auditivo digital sin atribuir validez clínica a la reproducción de tonos de un navegador no calibrado.
+
+## Flujo propuesto
+1. Preparación: explicar el procedimiento y confirmar uso de audífonos y entorno silencioso.
+2. Activación y verificación básica de audio a nivel cómodo.
+3. Ensayos del oído izquierdo.
+4. Ensayos del oído derecho.
+5. Revisión de respuestas exploratorias, sin expresarlas en dB HL.
+6. Informe con fecha, dispositivo, transductor, versión del protocolo, condiciones y limitaciones.
+
+## Frecuencias de diseño
+250, 500, 1000, 2000, 3000, 4000, 6000 y 8000 Hz. Su disponibilidad dependerá de la validación del hardware.
+
+## Registro mínimo por estímulo
+- Sesión, oído, frecuencia y repetición.
+- Parámetros digitales de la señal y nivel de salida.
+- Respuesta y tiempo de respuesta.
+- Dispositivo, sistema operativo y transductor.
+- Estado de calibración y cadena de reproducción.
+- Ruido ambiental, criterio de aceptación e incidencias.
+
+## Audiograma
+- Oído derecho: círculos rojos.
+- Oído izquierdo: cruces azules.
+- Bandas horizontales de color con leyenda y referencia normativa explícita.
+- Las bandas solo podrán rotularse en dB HL si la cadena está calibrada y validada.
+- Los datos de prototipo se mostrarán como respuestas exploratorias, no como umbrales clínicos.
+
+## Límites
+- El volumen del sistema no sustituye una calibración.
+- La amplitud digital no equivale directamente a presión sonora.
+- Tonos por vía aérea no permiten inferir conducción ósea ni tipo de hipoacusia.
+- “Sin respuesta” no confirma anacusia.
+- Un micrófono integrado no equivale a un sonómetro calibrado.
+
+## Requisitos previos a producción
+1. Selección y validación de transductores.
+2. Calibración electroacústica por frecuencia y canal.
+3. Comparación con audiómetro clínico de referencia.
+4. Revisión por profesional de audiología.
+5. Autenticación, RLS, minimización de datos y backend seguro.
+6. Consentimiento explícito para compartir informes por WhatsApp.
