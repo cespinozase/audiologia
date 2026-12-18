@@ -3,7 +3,7 @@
  * No genera niveles dB HL ni estima umbrales clínicos.
  */
 export const TEST_FREQUENCIES_HZ = Object.freeze([250, 500, 1000, 2000, 3000, 4000, 6000, 8000]);
-export const EARS = Object.freeze(["left", "right"]);
+export const EARS = Object.freeze(["right", "left"]);
 
 // Envolvente digital experimental: no representa dB SPL ni dB HL.
 export const EXPLORATORY_STIMULUS = Object.freeze({
