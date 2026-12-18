@@ -38,12 +38,14 @@ describe("control de calidad del registro exploratorio", () => {
 
   it("marca duplicados para revisión", () => {
     const session = createSession();
-    for (const response of ["heard", "not_heard"]) {
-      recordResponse(session, {
-        ear: "right", frequencyHz: 250, response,
-        latencyMs: 800, digitalGainAtRelease: 0.002
-      });
-    }
+    recordResponse(session, {
+      ear: "right", frequencyHz: 250, response: "heard",
+      latencyMs: 800, digitalGainAtRelease: 0.002
+    });
+    // Simula corrupción externa del JSON para verificar el detector de duplicados.
+    session.responses.push({
+      ...session.responses[0], id: "duplicate-test", response: "not_heard"
+    });
     const result = assessSessionQuality(session);
     expect(result.status).toBe("review_required");
     expect(result.duplicatePoints).toEqual([{ ear: "right", frequencyHz: 250, count: 2 }]);
