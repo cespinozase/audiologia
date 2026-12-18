@@ -77,7 +77,6 @@ function update(){
  $("earLabel").textContent=state.ear==="left"?"OÍDO IZQUIERDO":"OÍDO DERECHO";$("freqLabel").textContent=currentFrequency()+" Hz";
  document.querySelectorAll(".point").forEach(p=>{const i=Number(p.dataset.index);p.classList.toggle("current",i===state.index);p.classList.toggle("done",state.records[state.ear].some(x=>x.frequencyHz===TEST_FREQUENCIES_HZ[i]));});
  $("progressBar").style.width=(total()/16*100)+"%";$("progressText").textContent=total()+" de 16 ensayos";$("earProgress").textContent="OD: "+state.records.right.length+" · OI: "+state.records.left.length;
- $("noResponse").disabled=state.holding||!state.ctx||!($("quiet").checked&&$("headphones").checked&&$("comfortable").checked)||hasCurrentResponse();
  $("export").disabled=total()===0;
  const lines=ears.flatMap(e=>state.records[e].map(x=>({e,x})));
  $("result").innerHTML=lines.length?lines.map(({e,x})=>'<div><b style="color:'+(e==="left"?"var(--blue)":"var(--red)")+'">'+(e==="left"?"OI":"OD")+'</b> · '+x.frequencyHz+' Hz · '+(x.response==="heard"?"Respuesta registrada":"Sin respuesta registrada")+'</div>').join(""):"Aún no hay respuestas registradas.";
