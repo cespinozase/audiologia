@@ -12,6 +12,7 @@ La rama `main` contiene:
 - Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
 - Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
 - Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
+- Puerta de seguridad clínica que bloquea el uso de umbrales dB HL si falta evidencia de calibración, validación, medición ambiental o trazabilidad.
 - Núcleo de dominio y pruebas unitarias con Vitest.
 - Flujo de GitHub Actions para ejecutar las pruebas al recibir cambios.
 
@@ -31,6 +32,7 @@ La rama `main` contiene:
 - Calibración electroacústica real por dispositivo, canal y transductor.
 - Algoritmo audiométrico adaptativo validado; la interfaz actual no estima umbrales.
 - Control de ruido con instrumento y procedimiento validados.
+- Integrar la puerta de seguridad clínica con el flujo futuro de medición, sin permitir excepciones desde la interfaz.
 - Conectar el audiograma a umbrales válidos únicamente después de calibración y validación electroacústica.
 - Prueba de dígitos, historial e informe PDF.
 - Esquema de datos y políticas RLS propios.
