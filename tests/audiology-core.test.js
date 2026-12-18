@@ -20,7 +20,7 @@ describe("núcleo de dominio audiológico", () => {
     expect(session.participant.age).toBeNull();
   });
 
-  it("registra respuestas exploratorias por oído y frecuencia", () => {
+  it("acepta edades entre 1 y 120 y descarta valores fuera del rango", () => {\n    expect(createSession({ age: 1 }).participant.age).toBe(1);\n    expect(createSession({ age: 120 }).participant.age).toBe(120);\n    expect(createSession({ age: 121 }).participant.age).toBeNull();\n    expect(createSession({ age: 0 }).participant.age).toBeNull();\n  });\n\n  it("registra respuestas exploratorias por oído y frecuencia", () => {
     const session = createSession();
     const result = recordResponse(session, {
       ear: "left", frequencyHz: 1000, response: "heard"
