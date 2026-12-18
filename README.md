@@ -9,7 +9,9 @@ La rama `main` contiene:
 - Activación de Web Audio y reproducción de tonos senoidales.
 - Registro exploratorio de tono percibido o no percibido.
 - Verificaciones manuales de preparación, audífonos y ambiente.
-- Exportación local del registro de sesión en JSON.
+- Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
+- Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiograma.html](./audiograma.html).
+- Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
 - Núcleo de dominio y pruebas unitarias con Vitest.
 - Flujo de GitHub Actions para ejecutar las pruebas al recibir cambios.
 
@@ -29,7 +31,7 @@ La rama `main` contiene:
 - Calibración electroacústica real por dispositivo, canal y transductor.
 - Algoritmo audiométrico adaptativo validado; la interfaz actual no estima umbrales.
 - Control de ruido con instrumento y procedimiento validados.
-- Audiograma OD/OI con bandas de clasificación y referencia normativa explícita.
+- Conectar el audiograma a umbrales válidos únicamente después de calibración y validación electroacústica.
 - Prueba de dígitos, historial e informe PDF.
 - Esquema de datos y políticas RLS propios.
 - Envío por WhatsApp con consentimiento y backend seguro.
