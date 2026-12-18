@@ -27,6 +27,19 @@ export function calculateExploratoryGain(elapsedMs, {
   return Math.max(floorGain, gain);
 }
 
+export function calculateExploratoryFadeDurationMs({
+  startGain = EXPLORATORY_STIMULUS.startGain,
+  floorGain = EXPLORATORY_STIMULUS.floorGain,
+  attenuationDbPerSecond = EXPLORATORY_STIMULUS.attenuationDbPerSecond
+} = {}) {
+  if (![startGain, floorGain, attenuationDbPerSecond].every(Number.isFinite)
+    || startGain <= 0 || floorGain <= 0 || floorGain > startGain
+    || attenuationDbPerSecond <= 0) {
+    throw new Error("Parámetros de duración de envolvente no válidos.");
+  }
+  return 20 * Math.log10(startGain / floorGain) / attenuationDbPerSecond * 1000;
+}
+
 export function createSession({ participantName = "", age = null } = {}) {
   return {
     id: globalThis.crypto?.randomUUID?.() ?? `session-${Date.now()}`,
