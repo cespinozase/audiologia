@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "AUDIOLOGÍA — Tamizaje auditivo digital",
+  "short_name": "AUDIOLOGÍA",
+  "description": "Herramienta exploratoria de registro auditivo. No calibrada ni diagnóstica.",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111c",
+  "theme_color": "#07111c",
+  "icons": [
+    {
+      "src": "./assets/audiologia-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
