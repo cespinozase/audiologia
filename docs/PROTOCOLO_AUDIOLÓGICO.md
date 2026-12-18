@@ -106,3 +106,8 @@ El módulo `js/session-quality.js` revisa, sin interpretación clínica:
 - Estado de cierre de la sesión.
 
 Los estados posibles son `complete`, `incomplete` y `review_required`. Un registro completo significa únicamente que la estructura esperada está íntegra; no significa que el estímulo haya sido audible, que los canales estén aislados, que exista calibración ni que los resultados sean clínicamente válidos. El resumen se incorpora a la exportación JSON.
+
+
+## Funcionamiento offline
+
+La aplicación incorpora un manifiesto web y un service worker para almacenar la interfaz estática y sus módulos principales después de la primera visita. La caché offline no guarda respuestas de sesiones ni transmite información. La descarga JSON sigue siendo una acción local del usuario. Para activar esta función en producción se requiere desplegar el sitio mediante HTTPS; el repositorio todavía debe tener GitHub Pages habilitado.
