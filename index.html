@@ -3,38 +3,101 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>Audiólogo | Tamizaje auditivo digital</title>
+<title>Audiología | Evaluación auditiva exploratoria</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#101e31;--line:#24435f;--cyan:#46d9e8;--muted:#9bb0c5;--red:#ff626f}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#07111f,#0b1728);color:#e9f4ff;font:15px system-ui,Segoe UI,sans-serif}
-header{padding:18px 5vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}h1{font-size:18px;letter-spacing:.08em;color:var(--cyan);margin:0}header small{color:var(--muted)}
-main{max-width:1050px;margin:28px auto;padding:0 18px}.notice{border:1px solid #846b35;background:#302817;color:#ffe5a3;padding:14px;border-radius:10px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:20px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-h2{font-size:17px;margin:0 0 12px}p{color:var(--muted);line-height:1.5}button,select,input{font:inherit;border-radius:9px;border:1px solid var(--line);padding:11px;background:#0a1626;color:#effaff}button{cursor:pointer;background:#123b50;border-color:#28748a}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#0e6371;border-color:var(--cyan)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.circle{width:190px;height:190px;border-radius:50%;border:2px solid var(--cyan);display:grid;place-items:center;margin:18px auto;background:radial-gradient(circle,#123448,#0b1728);font-size:18px;text-align:center}.circle button{width:125px;height:125px;border-radius:50%;font-weight:700}.status{padding:10px;background:#0a1626;border-radius:8px;color:var(--muted)}.freqs{display:flex;gap:8px;flex-wrap:wrap}.freqs button{min-width:70px}.foot{font-size:12px;color:var(--muted);padding:16px 0}
-</style></head>
+:root{color-scheme:dark;--bg:#07111c;--panel:#102033;--panel2:#0b1928;--line:#23415a;--cyan:#42d7e6;--muted:#9bb0c2;--white:#edf7ff;--red:#ff6574;--blue:#62a9ff;--amber:#f2c46e;--green:#63d8a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#18364b 0,#07111c 58%);color:var(--white);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+header{height:72px;padding:0 clamp(16px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d3448;background:#07111cdd;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:38px;height:38px;border:1px solid #36788a;border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-size:21px}.brand strong{letter-spacing:.13em;font-size:13px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em}
+.badge{border:1px solid #715c32;color:#f3d99e;background:#2b2519;padding:6px 11px;border-radius:20px;font-size:11px}
+main{max-width:1180px;margin:30px auto;padding:0 18px 50px}.intro{display:flex;justify-content:space-between;gap:24px;align-items:end;margin:0 0 22px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.2em;font-weight:700}.intro h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:7px 0}.intro p{margin:0;color:var(--muted);max-width:680px}
+.warning{border:1px solid #765d2c;background:#2b251a;color:#f5dca4;padding:12px 15px;border-radius:12px;font-size:13px;margin-bottom:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr);gap:18px}.card{background:linear-gradient(155deg,#12263a,#0d1b2b);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 16px 40px #0002}.card h2{font-size:16px;margin:0 0 5px}.sub{color:var(--muted);font-size:12px;margin:0 0 17px}
+.step{display:flex;align-items:center;gap:9px;color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:.14em;margin-bottom:9px}.step span{height:22px;width:22px;border:1px solid #347487;border-radius:50%;display:grid;place-items:center}
+.ear-tabs{display:flex;gap:8px;margin:12px 0 4px}.ear-tabs button{flex:1;padding:10px}.ear-tabs button.active[data-ear=left]{background:#163b5b;border-color:var(--blue);color:#dceeff}.ear-tabs button.active[data-ear=right]{background:#4b202c;border-color:var(--red);color:#ffe5e9}
+button,select,input{font:inherit;color:var(--white);background:#091725;border:1px solid #2a4962;border-radius:10px;padding:10px 12px}button{cursor:pointer;transition:.15s}button:hover:not(:disabled){filter:brightness(1.2);transform:translateY(-1px)}button:disabled{opacity:.42;cursor:not-allowed}.primary{background:#0d6572;border-color:#37b7c8}.soft{background:#122b40}.danger{background:#3a2028;border-color:#75414c}
+.circle-wrap{display:grid;place-items:center;padding:10px 0 0}.circle{width:min(350px,78vw);aspect-ratio:1;position:relative;display:grid;place-items:center}
+.ring{position:absolute;inset:16px;border:1px solid #2d566d;border-radius:50%;background:radial-gradient(circle,#102c40 0,#0b1b2b 66%,transparent 67%);box-shadow:0 0 45px #1aa4b51a,inset 0 0 30px #1aa4b51a}
+.point{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid #41647c;background:#10263a;color:#d5e8f5;display:grid;place-items:center;font-size:10px;font-weight:700;z-index:2}
+.point.done{background:#174b49;border-color:var(--green);color:#c7ffe5}.point.current{outline:3px solid #42d7e655;border-color:var(--cyan);color:#fff}
+.p0{left:calc(50% - 23px);top:-2px}.p1{right:14%;top:12%}.p2{right:-2px;top:calc(50% - 23px)}.p3{right:14%;bottom:12%}.p4{left:calc(50% - 23px);bottom:-2px}.p5{left:14%;bottom:12%}.p6{left:-2px;top:calc(50% - 23px)}.p7{left:14%;top:12%}
+.center{position:relative;z-index:3;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}.center strong{font-size:13px;letter-spacing:.12em}.center small{color:var(--muted);font-size:11px}
+.hold{width:142px;height:142px;border-radius:50%;border:2px solid var(--cyan);background:radial-gradient(circle at 40% 35%,#1c6373,#0c3448 65%,#0a2234);box-shadow:0 0 0 9px #42d7e610,0 0 32px #42d7e622;color:white;font-weight:800;letter-spacing:.08em;touch-action:none;user-select:none}
+.hold:active,.hold.pressing{transform:scale(.96);background:radial-gradient(circle,#278a96,#0c3448 70%)}
+.circle-help{color:var(--muted);font-size:12px;text-align:center;max-width:420px;margin:10px auto 0}
+.progress{height:7px;background:#071522;border-radius:9px;overflow:hidden;margin:15px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#2ca7b8,#64dfc2);width:0%;transition:width .2s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:15px}.controls label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.controls select{padding:8px}
+.status{border:1px solid #27465e;background:#091725;padding:12px;border-radius:11px;color:#bfd2e2;font-size:12px;margin-top:12px}.status.good{border-color:#28634d;color:#a9f0ca}.status.warn{border-color:#765d2c;color:#f5dca4}
+.side{display:flex;flex-direction:column;gap:16px}.field{display:grid;grid-template-columns:1fr 85px;gap:8px;margin:12px 0}.field input{width:100%}.field label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.noise-meter{display:flex;align-items:center;gap:12px}.noise-icon{width:42px;height:42px;border-radius:12px;background:#382c1b;color:var(--amber);display:grid;place-items:center;font-size:20px}.noise-meter strong{display:block;font-size:13px}.noise-meter small{color:var(--muted);font-size:11px}
+.checklist{display:grid;gap:9px}.check{display:flex;gap:9px;align-items:flex-start;color:#c4d5e3;font-size:12px}.check input{margin:2px 0;accent-color:#41c9b6}
+.result{min-height:62px;color:var(--muted);font-size:12px}.result b{color:var(--white)}.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:10px}.dot{width:8px;height:8px;display:inline-block;border-radius:50%;margin-right:5px}
+footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{display:block}.badge{display:inline-block;margin-top:14px}}@media(max-width:420px){.card{padding:15px}.hold{width:126px;height:126px}.point{width:40px;height:40px}.p0,.p4{left:calc(50% - 20px)}.p2,.p6{top:calc(50% - 20px)}}
+</style>
+</head>
 <body>
-<header><h1>AUDIOLOGÍA · TAMIZAJE DIGITAL</h1><small>Prototipo funcional de interfaz</small></header>
+<header><div class="brand"><div class="brandmark">◖</div><div><strong>AUDIOLOGÍA</strong><small>PLATAFORMA DE TAMIZAJE DIGITAL</small></div></div><span class="badge">PROTOTIPO · NO CALIBRADO</span></header>
 <main>
-<div class="notice"><strong>Importante:</strong> esta versión permite comprobar la interfaz y la reproducción básica de tonos. No está calibrada en dB HL, no sustituye un audiómetro clínico y sus resultados no deben usarse para diagnóstico ni decisiones médicas.</div>
-<div class="grid">
-<section class="card"><h2>1. Datos opcionales</h2><div class="row"><input id="nombre" placeholder="Nombre (opcional)"><input id="edad" type="number" min="1" max="120" placeholder="Edad"></div><p>No es necesario ingresar datos personales para probar el prototipo.</p></section>
-<section class="card"><h2>2. Preparación y calibración</h2><p>Utiliza audífonos conectados. Comienza con el volumen del dispositivo bajo y súbelo solo a un nivel cómodo.</p><button class="primary" id="start">Activar audio de prueba</button><div class="status" id="audioStatus">Audio aún no activado.</div></section>
-<section class="card"><h2>3. Control de ambiente</h2><p>Busca un lugar silencioso. Este prototipo no mide ni certifica el ruido ambiental.</p><div class="status">Control acústico: comprobación manual pendiente.</div></section>
-</div>
-<section class="card"><h2>4. Prueba exploratoria de tonos</h2><div class="row"><label>Oído <select id="ear"><option value="L">Izquierdo</option><option value="R">Derecho</option></select></label><label>Frecuencia <select id="freq"><option>500</option><option>1000</option><option>2000</option><option>4000</option><option>8000</option></select> Hz</label><label>Duración <select id="duration"><option value="500">0,5 s</option><option value="1000">1 s</option><option value="1500">1,5 s</option></select></label></div>
-<div class="circle"><button id="tone" disabled>REPRODUCIR<br>TONO</button></div><div class="row"><button id="stop" disabled>Detener</button><span class="status" id="toneStatus">Activa primero el audio.</span></div><p>La selección de oído solo etiqueta el ensayo: el navegador no puede garantizar separación acústica real entre canales en todos los dispositivos.</p></section>
-<section class="card"><h2>5. Registro de prueba</h2><p>Marca únicamente si escuchaste el tono. No representa un umbral auditivo clínico.</p><div class="row"><button id="heard" disabled>Sí, lo escuché</button><button id="notheard" disabled>No lo escuché</button><button id="clear">Borrar registro</button></div><div id="log" class="status">Sin registros.</div></section>
-<div class="foot">Prototipo inicial · No calibrado · No diagnóstico · No guardar ni enviar información personal.</div>
+<div class="intro"><div><div class="eyebrow">EVALUACIÓN AUDITIVA</div><h1>Prueba tonal exploratoria</h1><p>Interfaz de trabajo para evaluar respuestas a tonos por oído y frecuencia. Completa la preparación antes de comenzar.</p></div><span class="badge">Sesión local · No se envían datos</span></div>
+<div class="warning"><b>Importante:</b> esta aplicación aún no está calibrada electroacústicamente. No entrega resultados en dB HL, no sustituye un audiómetro clínico y no debe utilizarse para diagnóstico. Usa un volumen cómodo; detén la prueba ante cualquier molestia.</div>
+<div class="layout">
+<section class="card">
+<div class="step"><span>1</span> PRUEBA TONAL</div><h2>Indica cuándo percibes el sonido</h2><p class="sub">Selecciona el oído y mantén presionado el control mientras escuches el tono. Al soltarlo se registra una respuesta exploratoria; no equivale a un umbral audiométrico.</p>
+<div class="ear-tabs"><button class="active" data-ear="left" id="leftEar">◀ OÍDO IZQUIERDO</button><button data-ear="right" id="rightEar">OÍDO DERECHO ▶</button></div>
+<div class="circle-wrap"><div class="circle"><div class="ring"></div>
+<div class="point p0 current" data-index="0">250</div><div class="point p1" data-index="1">500</div><div class="point p2" data-index="2">1k</div><div class="point p3" data-index="3">2k</div><div class="point p4" data-index="4">3k</div><div class="point p5" data-index="5">4k</div><div class="point p6" data-index="6">6k</div><div class="point p7" data-index="7">8k</div>
+<div class="center"><button class="hold" id="hold" disabled>INICIAR<br>TONO</button><strong id="freqLabel">250 Hz</strong><small id="earLabel">OÍDO IZQUIERDO</small></div></div></div>
+<p class="circle-help" id="holdHelp">Activa el audio y completa la preparación. Mantén presionado para reproducir; suelta al terminar el ensayo.</p>
+<div class="progress"><i id="progressBar"></i></div><div class="meta"><span id="progressText">0 de 16 ensayos</span><span id="earProgress">OD: 0 · OI: 0</span></div>
+<div class="controls"><label>Duración máxima<select id="duration"><option value="1500">1,5 segundos</option><option value="2500" selected>2,5 segundos</option><option value="4000">4 segundos</option></select></label><button class="soft" id="next" disabled>Siguiente frecuencia</button><button class="danger" id="reset">Reiniciar</button></div>
+<div class="status" id="toneStatus">Audio sin activar. Completa la preparación y activa el audio.</div>
+</section>
+<aside class="side">
+<section class="card"><div class="step"><span>2</span> PREPARACIÓN</div><h2>Datos opcionales</h2><p class="sub">Puedes dejar estos campos vacíos.</p><div class="field"><label>Nombre<input id="name" placeholder="Nombre"></label><label>Edad<input id="age" type="number" min="1" max="120" placeholder="—"></label></div>
+<h2 style="margin-top:17px">Verificación de audio</h2><p class="sub">Conecta los audífonos antes de activar el audio. Mantén un volumen bajo y cómodo.</p><button class="primary" id="activate">Activar audio</button><div class="status" id="audioStatus">Pendiente de activación.</div></section>
+<section class="card"><div class="step"><span>3</span> AMBIENTE</div><div class="noise-meter"><div class="noise-icon">♫</div><div><strong>Verificación manual del ruido</strong><small>El micrófono del dispositivo no está calibrado como sonómetro.</small></div></div><div class="checklist" style="margin-top:15px"><label class="check"><input type="checkbox" id="quiet"> Estoy en un lugar silencioso.</label><label class="check"><input type="checkbox" id="headphones"> Tengo audífonos colocados correctamente.</label><label class="check"><input type="checkbox" id="comfortable"> El volumen se percibe cómodo, sin molestia.</label></div><div class="status warn" id="environmentStatus">Completa las tres verificaciones para habilitar la prueba.</div></section>
+<section class="card"><div class="step"><span>4</span> REGISTRO</div><h2>Respuestas de la sesión</h2><p class="sub">Se guardan temporalmente en esta página. No se transmiten a ningún servidor.</p><div class="result" id="result">Aún no hay respuestas registradas.</div><div class="legend"><span><i class="dot" style="background:var(--blue)"></i>Izquierdo</span><span><i class="dot" style="background:var(--red)"></i>Derecho</span></div><div class="controls"><button class="soft" id="export" disabled>Descargar registro JSON</button></div></section>
+</aside></div>
+<footer>Versión de desarrollo · Respuestas exploratorias únicamente · No calibrado en dB HL · No diagnóstico</footer>
 </main>
-<script>
-let ctx=null,osc=null,gain=null,timer=null,log=[];
+<script type="module">
+import { createSession, recordResponse, TEST_FREQUENCIES_HZ } from "./js/audiology-core.js";
 const $=id=>document.getElementById(id);
-function status(t){$('toneStatus').textContent=t}
-$('start').onclick=async()=>{try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();$('audioStatus').textContent='Audio activado. Mantén el volumen en un nivel cómodo.';$('tone').disabled=false;$('heard').disabled=false;$('notheard').disabled=false;}catch(e){$('audioStatus').textContent='No se pudo activar el audio: '+e.message}};
-function stop(){if(timer)clearTimeout(timer);timer=null;if(osc){try{osc.stop()}catch(e){}osc.disconnect();osc=null}if(gain){gain.disconnect();gain=null}$('stop').disabled=true;status('Tono detenido.')}
-$('tone').onclick=async()=>{if(!ctx)return;stop();await ctx.resume();osc=ctx.createOscillator();gain=ctx.createGain();osc.type='sine';osc.frequency.value=Number($('freq').value);gain.gain.setValueAtTime(0.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.035,ctx.currentTime+.03);gain.gain.setTargetAtTime(.0001,ctx.currentTime+Number($('duration').value)/1000-.04,.02);osc.connect(gain);gain.connect(ctx.destination);osc.start();$('stop').disabled=false;status('Reproduciendo '+$('freq').value+' Hz · '+$('ear').selectedOptions[0].text);timer=setTimeout(stop,Number($('duration').value));};
-$('stop').onclick=stop;
-function record(v){log.push({oido:$('ear').value==='L'?'Izquierdo':'Derecho',hz:$('freq').value,respuesta:v});$('log').textContent=log.map((x,i)=>(i+1)+'. '+x.oido+' · '+x.hz+' Hz · '+x.respuesta).join(' | ');stop()}
-$('heard').onclick=()=>record('Escuchado');$('notheard').onclick=()=>record('No escuchado');$('clear').onclick=()=>{log=[];$('log').textContent='Sin registros.';stop()};
-window.addEventListener('pagehide',stop);
-</script></body></html>
+const state={ear:"left",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,records:{left:[],right:[]},holding:false};
+const ears=["left","right"];
+function setStatus(message,kind=""){const el=$("toneStatus");el.textContent=message;el.className="status "+kind}
+function stopTone(){if(state.timer)clearTimeout(state.timer);state.timer=null;if(state.osc){try{state.osc.stop()}catch{}state.osc.disconnect();state.osc=null}if(state.gain){state.gain.disconnect();state.gain=null}state.holding=false;$("hold").classList.remove("pressing")}
+function currentFrequency(){return TEST_FREQUENCIES_HZ[state.index]}
+function total(){return state.records.left.length+state.records.right.length}
+function allDone(){return total()===TEST_FREQUENCIES_HZ.length*2}
+function update(){
+ $("leftEar").classList.toggle("active",state.ear==="left");$("rightEar").classList.toggle("active",state.ear==="right");
+ $("earLabel").textContent=state.ear==="left"?"OÍDO IZQUIERDO":"OÍDO DERECHO";$("freqLabel").textContent=currentFrequency()+" Hz";
+ document.querySelectorAll(".point").forEach(p=>{const i=Number(p.dataset.index);p.classList.toggle("current",i===state.index);p.classList.toggle("done",state.records[state.ear].some(x=>x.frequencyHz===TEST_FREQUENCIES_HZ[i]));});
+ $("progressBar").style.width=(total()/16*100)+"%";$("progressText").textContent=total()+" de 16 ensayos";$("earProgress").textContent="OI: "+state.records.left.length+" · OD: "+state.records.right.length;
+ $("next").disabled=!state.session||state.holding||state.index===7;
+ $("export").disabled=total()===0;
+ const lines=ears.flatMap(e=>state.records[e].map(x=>({e,x})));
+ $("result").innerHTML=lines.length?lines.map(({e,x})=>'<div><b style="color:'+(e==="left"?"var(--blue)":"var(--red)")+'">'+(e==="left"?"OI":"OD")+'</b> · '+x.frequencyHz+' Hz · '+(x.response==="heard"?"Respuesta registrada":"Sin respuesta registrada")+'</div>').join(""):"Aún no hay respuestas registradas.";
+}
+function checkReady(){const ready=$("quiet").checked&&$("headphones").checked&&$("comfortable").checked&&state.ctx;
+ $("hold").disabled=!ready||allDone();$("environmentStatus").textContent=ready?"Preparación completada. La prueba exploratoria está habilitada.":"Completa las tres verificaciones y activa el audio para habilitar la prueba."; $("environmentStatus").className="status "+(ready?"good":"warn");}
+$("activate").onclick=async()=>{try{state.ctx=state.ctx||new(window.AudioContext||window.webkitAudioContext)();await state.ctx.resume();$("audioStatus").textContent="Audio activado. Usa un nivel cómodo; no subas el volumen para intentar forzar una respuesta.";$("audioStatus").className="status good";checkReady()}catch(e){$("audioStatus").textContent="No se pudo activar el audio: "+e.message;$("audioStatus").className="status warn"}};
+["quiet","headphones","comfortable"].forEach(id=>$(id).addEventListener("change",checkReady));
+function startTone(){if($("hold").disabled||state.holding||!state.ctx)return;stopTone();state.holding=true;state.startedAt=performance.now();$("hold").classList.add("pressing");$("hold").textContent="ESCUCHANDO";const ctx=state.ctx;state.osc=ctx.createOscillator();state.gain=ctx.createGain();state.osc.type="sine";state.osc.frequency.value=currentFrequency();state.gain.gain.setValueAtTime(.0001,ctx.currentTime);state.gain.gain.linearRampToValueAtTime(.018,ctx.currentTime+.08);state.osc.connect(state.gain);state.gain.connect(ctx.destination);state.osc.start();setStatus("Tono de "+currentFrequency()+" Hz en reproducción. Suelta el botón cuando termine el ensayo.","good");state.timer=setTimeout(()=>finishTone("invalid"),Number($("duration").value));}
+function finishTone(mode){if(!state.holding)return;const latency=Math.round(performance.now()-state.startedAt);stopTone();$("hold").textContent="INICIAR<br>TONO";if(mode==="invalid"){setStatus("Ensayo interrumpido por duración máxima. No se registró como respuesta.");return}
+if(!state.session)state.session=createSession({participantName:$("name").value,age:$("age").value});
+const response=mode==="heard"?"heard":"not_heard";
+const entry=recordResponse(state.session,{ear:state.ear,frequencyHz:currentFrequency(),response,latencyMs:latency});
+state.records[state.ear].push(entry);setStatus(response==="heard"?"Respuesta registrada para "+currentFrequency()+" Hz.":"Ensayo registrado sin respuesta para "+currentFrequency()+" Hz.","good");
+if(state.index<7)state.index++;else if(state.ear==="left"){state.ear="right";state.index=0;setStatus("Oído izquierdo completado. Continúa con el oído derecho.","good")}else{setStatus("Secuencia exploratoria completada. Descarga el registro si deseas conservarlo.","good")}
+update();checkReady();if(allDone()){$("hold").disabled=true;$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}}
+const hold=$("hold");hold.addEventListener("pointerdown",e=>{e.preventDefault();hold.setPointerCapture?.(e.pointerId);startTone()});hold.addEventListener("pointerup",e=>{e.preventDefault();finishTone("heard")});hold.addEventListener("pointercancel",()=>finishTone("invalid"));hold.addEventListener("lostpointercapture",()=>{if(state.holding)finishTone("invalid")});
+$("next").onclick=()=>{if(state.index<7){state.index++;update();setStatus("Frecuencia siguiente: "+currentFrequency()+" Hz.")}};
+$("leftEar").onclick=()=>{if(state.holding)return;state.ear="left";state.index=0;update();checkReady()};$("rightEar").onclick=()=>{if(state.holding)return;state.ear="right";state.index=0;update();checkReady()};
+$("reset").onclick=()=>{stopTone();state.ear="left";state.index=0;state.session=null;state.records={left:[],right:[]};$("hold").textContent="INICIAR<br>TONO";update();checkReady();setStatus("Sesión reiniciada.")}
+$("export").onclick=()=>{const payload={...state.session, responses:[...state.records.left,...state.records.right],notice:"Datos exploratorios no calibrados; no representan umbrales en dB HL."};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="registro-audiologico-exploratorio.json";a.click();URL.revokeObjectURL(url)};
+window.addEventListener("pagehide",stopTone);update();checkReady();
+</script>
+</body></html>
