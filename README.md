@@ -7,6 +7,7 @@ Aplicación web independiente para desarrollar un flujo de tamizaje auditivo dig
 La rama `main` contiene:
 - Una interfaz responsive de prueba tonal con círculo de ocho frecuencias y selección de oído izquierdo/derecho.
 - Activación de Web Audio y reproducción de tonos senoidales.
+- Manifiesto instalable y caché de recursos estáticos para apertura offline de la interfaz.
 - Secuencia automática de ocho frecuencias por oído, primero OD y luego OI.
 - Registro exploratorio de tono percibido o no percibido; la sesión se cierra al completar los 16 puntos.
 - Verificaciones manuales de preparación, audífonos y ambiente.
@@ -45,3 +46,8 @@ La rama `main` contiene:
 ## Publicación
 
 Para obtener una URL pública, habilitar GitHub Pages en la configuración del repositorio. La existencia del archivo en GitHub no significa que Pages ya esté desplegado.
+
+
+## Uso como aplicación web
+
+El repositorio incluye `manifest.webmanifest`, un icono SVG y un service worker que almacena la interfaz y módulos estáticos para permitir abrir la aplicación después de una primera carga en un navegador compatible. Esto no almacena resultados clínicos en la nube ni sincroniza registros entre dispositivos. La instalación y el modo offline dependen de servir el sitio por HTTPS y de que GitHub Pages esté habilitado.
