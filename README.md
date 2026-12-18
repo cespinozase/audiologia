@@ -10,7 +10,7 @@ La rama `main` contiene:
 - Registro exploratorio de tono percibido o no percibido.
 - Verificaciones manuales de preparación, audífonos y ambiente.
 - Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
-- Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiograma.html](./audiograma.html).
+- Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
 - Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
 - Núcleo de dominio y pruebas unitarias con Vitest.
 - Flujo de GitHub Actions para ejecutar las pruebas al recibir cambios.
