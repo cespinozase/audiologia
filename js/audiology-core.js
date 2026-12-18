@@ -71,6 +71,9 @@ export function recordResponse(session, {
   if (!["heard", "not_heard", "invalid"].includes(response)) {
     throw new Error("Respuesta no válida.");
   }
+  if (session.responses.some(item => item.ear === ear && Number(item.frequencyHz) === Number(frequencyHz))) {
+    throw new Error("Ya existe una respuesta para este oído y frecuencia.");
+  }
   const entry = {
     id: globalThis.crypto?.randomUUID?.() ?? `response-${session.responses.length + 1}`,
     ear,
@@ -89,6 +92,12 @@ export function recordResponse(session, {
 export function completeSession(session) {
   if (!session || session.status !== "in_progress") {
     throw new Error("La sesión no está activa.");
+  }
+  const expected = EARS.length * TEST_FREQUENCIES_HZ.length;
+  const uniquePoints = new Set(session.responses.map(item => `${item.ear}:${Number(item.frequencyHz)}`));
+  if (session.responses.length !== expected || uniquePoints.size !== expected ||
+      session.responses.some(item => item.response === "invalid")) {
+    throw new Error("No se puede cerrar una sesión incompleta o con ensayos inválidos.");
   }
   session.status = "completed";
   session.completedAt = new Date().toISOString();
