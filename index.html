@@ -63,6 +63,7 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 </main>
 <script type="module">
 import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, calculateExploratoryGain, calculateExploratoryFadeDurationMs, EXPLORATORY_STIMULUS } from "./js/audiology-core.js";
+import { assessSessionQuality } from "./js/session-quality.js";
 const $=id=>document.getElementById(id);
 const state={ear:"right",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,records:{left:[],right:[]},holding:false};
 const ears=["right","left"];
@@ -80,6 +81,12 @@ function update(){
  $("export").disabled=total()===0;
  const lines=ears.flatMap(e=>state.records[e].map(x=>({e,x})));
  $("result").innerHTML=lines.length?lines.map(({e,x})=>'<div><b style="color:'+(e==="left"?"var(--blue)":"var(--red)")+'">'+(e==="left"?"OI":"OD")+'</b> · '+x.frequencyHz+' Hz · '+(x.response==="heard"?"Respuesta registrada":"Sin respuesta registrada")+'</div>').join(""):"Aún no hay respuestas registradas.";
+ if(state.session){
+  const quality=assessSessionQuality(state.session);
+  const label=quality.status==="complete"?"Registro íntegro: 16/16 puntos.":quality.status==="review_required"?"Registro requiere revisión.":"Registro incompleto: "+quality.recordedResponses+"/16 puntos.";
+  const tone=quality.status==="complete"?"good":"warn";
+  $("result").innerHTML+='<div class="status '+tone+'">'+label+(quality.missingPoints.length?" · Faltan "+quality.missingPoints.length:"")+(quality.duplicatePoints.length?" · Duplicados "+quality.duplicatePoints.length:"")+'</div>';
+ }
 }
 function checkReady(){const ready=$("quiet").checked&&$("headphones").checked&&$("comfortable").checked&&state.ctx;
  $("hold").disabled=!ready||allDone()||hasCurrentResponse();$("environmentStatus").textContent=ready?"Preparación completada. La prueba exploratoria está habilitada.":"Completa las tres verificaciones y activa el audio para habilitar la prueba."; $("environmentStatus").className="status "+(ready?"good":"warn");}
@@ -97,7 +104,7 @@ if(allDone()){completeSession(state.session);$("hold").textContent="SESIÓN\nTER
 const hold=$("hold");hold.addEventListener("pointerdown",e=>{e.preventDefault();hold.setPointerCapture?.(e.pointerId);startTone()});hold.addEventListener("pointerup",e=>{e.preventDefault();finishTone("heard")});hold.addEventListener("pointercancel",()=>finishTone("invalid"));hold.addEventListener("lostpointercapture",()=>{if(state.holding)finishTone("invalid")});
 
 $("reset").onclick=()=>{stopTone();state.ear="right";state.index=0;state.session=null;state.records={left:[],right:[]};$("hold").innerHTML="INICIAR<br>TONO";update();checkReady();setStatus("Sesión reiniciada.")}
-$("export").onclick=()=>{const payload={...state.session, responses:[...state.session.responses], environment:{quiet:$("quiet").checked,headphones:$("headphones").checked,comfortableVolume:$("comfortable").checked}, stimulus:{waveform:"sine",...EXPLORATORY_STIMULUS,audioSampleRateHz:state.ctx?.sampleRate??null}, notice:"Datos exploratorios no calibrados; no representan umbrales en dB HL."};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="registro-audiologico-exploratorio.json";a.click();URL.revokeObjectURL(url)};
+$("export").onclick=()=>{const payload={...state.session, responses:[...state.session.responses], quality:assessSessionQuality(state.session), environment:{quiet:$("quiet").checked,headphones:$("headphones").checked,comfortableVolume:$("comfortable").checked}, stimulus:{waveform:"sine",...EXPLORATORY_STIMULUS,audioSampleRateHz:state.ctx?.sampleRate??null}, notice:"Datos exploratorios no calibrados; no representan umbrales en dB HL."};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="registro-audiologico-exploratorio.json";a.click();URL.revokeObjectURL(url)};
 window.addEventListener("pagehide",stopTone);window.addEventListener("blur",()=>{if(state.holding)finishTone("invalid")});update();checkReady();
 </script>
 </body></html>
