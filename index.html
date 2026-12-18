@@ -100,8 +100,7 @@ const response=mode==="heard"?"heard":"not_heard";
 const entry=recordResponse(state.session,{ear:state.ear,frequencyHz:currentFrequency(),response,latencyMs:latency,digitalGainAtRelease});
 state.records[state.ear].push(entry);setStatus(mode==="timeout"?"Se alcanzó el límite del estímulo en "+currentFrequency()+" Hz; se registró sin respuesta.": "Punto registrado en "+currentFrequency()+" Hz. La siguiente frecuencia ya está lista.","good");
 if(state.index<7)state.index++;else if(state.ear==="right"){state.ear="left";state.index=0;setStatus("Hemiciclo derecho completado. Continúa automáticamente con el oído izquierdo.","good")}else{setStatus("Secuencia exploratoria completada. Descarga el registro si deseas conservarlo.","good")}
-if(allDone()){completeSession(state.session);$("hold").textContent="SESIÓN
-TERMINADA";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
+if(allDone()){completeSession(state.session);$("hold").textContent="SESIÓN\nTERMINADA";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
 const hold=$("hold");hold.addEventListener("pointerdown",e=>{e.preventDefault();hold.setPointerCapture?.(e.pointerId);startTone()});hold.addEventListener("pointerup",e=>{e.preventDefault();finishTone("heard")});hold.addEventListener("pointercancel",()=>finishTone("invalid"));hold.addEventListener("lostpointercapture",()=>{if(state.holding)finishTone("invalid")});
 
 $("reset").onclick=()=>{stopTone();state.ear="right";state.index=0;state.session=null;state.records={left:[],right:[]};$("hold").innerHTML="INICIAR<br>TONO";update();checkReady();setStatus("Sesión reiniciada.")}
