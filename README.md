@@ -50,4 +50,4 @@ Para obtener una URL pública, habilitar GitHub Pages en la configuración del r
 
 ## Uso como aplicación web
 
-El repositorio incluye `manifest.webmanifest`, un icono SVG y un service worker que almacena la interfaz y módulos estáticos para permitir abrir la aplicación después de una primera carga en un navegador compatible. Esto no almacena resultados clínicos en la nube ni sincroniza registros entre dispositivos. La instalación y el modo offline dependen de servir el sitio por HTTPS y de que GitHub Pages esté habilitado.
+El repositorio incluye `manifest.webmanifest`, un icono SVG y un service worker que almacena la interfaz y módulos estáticos para permitir abrir la aplicación después de una primera carga en un navegador compatible. Esto no almacena resultados clínicos en la nube ni sincroniza registros entre dispositivos. La instalación y el modo offline dependen de servir el sitio por HTTPS. Se añadió un flujo de despliegue de GitHub Pages; su primera ejecución confirma si la configuración de Pages del repositorio permite publicar automáticamente.
