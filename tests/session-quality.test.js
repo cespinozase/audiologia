@@ -54,6 +54,7 @@ describe("control de calidad del registro exploratorio", () => {
     recordResponse(session, { ear: "right", frequencyHz: 250, response: "heard" });
     const result = assessSessionQuality(session);
     expect(result.metadataWarnings.length).toBe(2);
+    expect(result.status).toBe("review_required");
     expect(result.note).toContain("no constituye");
   });
 
