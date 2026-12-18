@@ -7,13 +7,17 @@ Aplicación web independiente para desarrollar un flujo de tamizaje auditivo dig
 La rama `main` contiene:
 - Una interfaz responsive de prueba tonal con círculo de ocho frecuencias y selección de oído izquierdo/derecho.
 - Activación de Web Audio y reproducción de tonos senoidales.
-- Secuencia automática de ocho frecuencias por oído, primero OD y luego OI.\n- Registro exploratorio de tono percibido o no percibido; la sesión se cierra al completar los 16 puntos.
+- Secuencia automática de ocho frecuencias por oído, primero OD y luego OI.
+- Registro exploratorio de tono percibido o no percibido; la sesión se cierra al completar los 16 puntos.
 - Verificaciones manuales de preparación, audífonos y ambiente.
 - Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
 - Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
 - Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
 - Puerta de seguridad clínica que bloquea el uso de umbrales dB HL si falta evidencia de calibración, validación, medición ambiental o trazabilidad.
-- Evaluación de integridad del registro: 16 puntos esperados, ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.\n- Resumen de calidad incluido en la exportación JSON.\n- Revisión documentada de repositorios abiertos y límites de reutilización: [REFERENCIAS_REPOSITORIOS](./docs/REFERENCIAS_REPOSITORIOS.md).\n- Núcleo de dominio y pruebas unitarias con Vitest.
+- Evaluación de integridad del registro: 16 puntos esperados, ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.
+- Resumen de calidad incluido en la exportación JSON.
+- Revisión documentada de repositorios abiertos y límites de reutilización: [REFERENCIAS_REPOSITORIOS](./docs/REFERENCIAS_REPOSITORIOS.md).
+- Núcleo de dominio y pruebas unitarias con Vitest.
 - Flujo de GitHub Actions para ejecutar las pruebas al recibir cambios.
 
 **No está calibrado en dB HL, no determina umbrales clínicos y no debe utilizarse para diagnóstico ni decisiones médicas.** La selección de oído solo etiqueta el ensayo; no garantiza aislamiento acústico entre canales. El control de ambiente es una verificación manual y no una medición en dB.
