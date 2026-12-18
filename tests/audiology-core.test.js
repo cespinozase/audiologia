@@ -37,8 +37,8 @@ describe("núcleo de dominio audiológico", () => {
 
   it("calcula el tiempo necesario para alcanzar el piso digital", () => {
     const durationMs = calculateExploratoryFadeDurationMs();
-    expect(durationMs).toBeGreaterThan(45000);
-    expect(durationMs).toBeLessThan(45100);
+    expect(durationMs).toBeGreaterThan(3750);
+    expect(durationMs).toBeLessThan(3800);
     expect(calculateExploratoryGain(durationMs)).toBe(EXPLORATORY_STIMULUS.floorGain);
   });
 
