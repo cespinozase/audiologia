@@ -23,6 +23,9 @@ Definir el flujo de un tamizaje auditivo digital sin atribuir validez clínica a
 - Ruido ambiental, criterio de aceptación e incidencias.
 
 ## Audiograma
+- Maqueta disponible en `audiograma.html`; inicialmente no contiene puntos ni valores simulados.
+- Clasificación gráfica de referencia: Clark (1981), reproducida por ASHA: normal (−10 a 15 dB HL), ligera (16 a 25), leve (26 a 40), moderada (41 a 55), moderadamente severa (56 a 70), severa (71 a 90) y profunda (91 o más).
+- La clasificación por frecuencia describe cada punto individual; no equivale al promedio tonal del mejor oído usado en algunas clasificaciones poblacionales.
 - Oído derecho: círculos rojos.
 - Oído izquierdo: cruces azules.
 - Bandas horizontales de color con leyenda y referencia normativa explícita.
