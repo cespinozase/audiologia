@@ -25,6 +25,25 @@ describe("núcleo de dominio audiológico", () => {
     expect(session.responses).toHaveLength(1);
   });
 
+
+  it("calcula la disminución progresiva de ganancia digital", () => {
+    const initial = calculateExploratoryGain(0);
+    const afterOneSecond = calculateExploratoryGain(1000);
+    const floor = calculateExploratoryGain(100000);
+    expect(initial).toBe(EXPLORATORY_STIMULUS.startGain);
+    expect(afterOneSecond).toBeLessThan(initial);
+    expect(floor).toBe(EXPLORATORY_STIMULUS.floorGain);
+  });
+
+  it("guarda el nivel digital al soltar sin convertirlo a dB HL", () => {
+    const session = createSession();
+    const result = recordResponse(session, {
+      ear: "right", frequencyHz: 500, response: "heard", digitalGainAtRelease: 0.004
+    });
+    expect(result.digitalGainAtRelease).toBe(0.004);
+    expect(result.interpretation).toBe("exploratory_only");
+  });
+
   it("rechaza frecuencias fuera de protocolo", () => {
     const session = createSession();
     expect(() => recordResponse(session, {
