@@ -7,7 +7,7 @@ Aplicación web independiente para desarrollar un flujo de tamizaje auditivo dig
 La rama `main` contiene:
 - Una interfaz responsive de prueba tonal con círculo de ocho frecuencias y selección de oído izquierdo/derecho.
 - Activación de Web Audio y reproducción de tonos senoidales.
-- Registro exploratorio de tono percibido o no percibido.
+- Secuencia automática de ocho frecuencias por oído, primero OD y luego OI.\n- Registro exploratorio de tono percibido o no percibido; la sesión se cierra al completar los 16 puntos.
 - Verificaciones manuales de preparación, audífonos y ambiente.
 - Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
 - Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
