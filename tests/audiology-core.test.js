@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  TEST_FREQUENCIES_HZ, createSession, recordResponse, completeSession
+  TEST_FREQUENCIES_HZ, EXPLORATORY_STIMULUS, calculateExploratoryGain, createSession, recordResponse, completeSession
 } from "../js/audiology-core.js";
 
 describe("núcleo de dominio audiológico", () => {
