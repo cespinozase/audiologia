@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
-  TEST_FREQUENCIES_HZ, EXPLORATORY_STIMULUS, calculateExploratoryGain, calculateExploratoryFadeDurationMs, createSession, recordResponse, completeSession
+  TEST_FREQUENCIES_HZ, EARS, EXPLORATORY_STIMULUS, calculateExploratoryGain, calculateExploratoryFadeDurationMs, createSession, recordResponse, completeSession
 } from "../js/audiology-core.js";
 
 describe("núcleo de dominio audiológico", () => {
-  it("define ocho frecuencias de prueba", () => {
+  it("define la secuencia OD seguida de OI", () => {\n    expect(EARS).toEqual(["right", "left"]);\n  });\n\n  it("define ocho frecuencias de prueba", () => {
     expect(TEST_FREQUENCIES_HZ).toEqual([250, 500, 1000, 2000, 3000, 4000, 6000, 8000]);
   });
 
