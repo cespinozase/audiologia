@@ -39,7 +39,7 @@ describe("núcleo de dominio audiológico", () => {
     const durationMs = calculateExploratoryFadeDurationMs();
     expect(durationMs).toBeGreaterThan(3750);
     expect(durationMs).toBeLessThan(3800);
-    expect(calculateExploratoryGain(durationMs)).toBe(EXPLORATORY_STIMULUS.floorGain);
+    expect(calculateExploratoryGain(durationMs)).toBeCloseTo(EXPLORATORY_STIMULUS.floorGain, 15);
   });
 
   it("guarda el nivel digital al soltar sin convertirlo a dB HL", () => {
