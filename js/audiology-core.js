@@ -5,6 +5,28 @@
 export const TEST_FREQUENCIES_HZ = Object.freeze([250, 500, 1000, 2000, 3000, 4000, 6000, 8000]);
 export const EARS = Object.freeze(["left", "right"]);
 
+// Envolvente digital experimental: no representa dB SPL ni dB HL.
+export const EXPLORATORY_STIMULUS = Object.freeze({
+  startGain: 0.018,
+  floorGain: 0.0001,
+  attenuationDbPerSecond: 12
+});
+
+export function calculateExploratoryGain(elapsedMs, {
+  startGain = EXPLORATORY_STIMULUS.startGain,
+  floorGain = EXPLORATORY_STIMULUS.floorGain,
+  attenuationDbPerSecond = EXPLORATORY_STIMULUS.attenuationDbPerSecond
+} = {}) {
+  if (![elapsedMs, startGain, floorGain, attenuationDbPerSecond].every(Number.isFinite)
+    || elapsedMs < 0 || startGain <= 0 || floorGain <= 0
+    || floorGain > startGain || attenuationDbPerSecond <= 0) {
+    throw new Error("Parámetros de envolvente no válidos.");
+  }
+  const elapsedSeconds = elapsedMs / 1000;
+  const gain = startGain * Math.pow(10, -(attenuationDbPerSecond * elapsedSeconds) / 20);
+  return Math.max(floorGain, gain);
+}
+
 export function createSession({ participantName = "", age = null } = {}) {
   return {
     id: globalThis.crypto?.randomUUID?.() ?? `session-${Date.now()}`,
