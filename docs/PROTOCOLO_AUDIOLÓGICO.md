@@ -52,18 +52,33 @@ El módulo `js/clinical-readiness.js` comprueba la presencia de evidencia docume
 
 Este control es deliberadamente conservador: no calibra el dispositivo, no calcula correcciones de dB HL, no comprueba la autenticidad de certificados y no reemplaza la evaluación de un audiólogo ni la comparación con un audiómetro de referencia. Los datos de prueba automatizada son ficticios y solo verifican la lógica del bloqueo; no representan una calibración real.
 
-## Decisión de protocolo pendiente — no implementar algoritmo adaptativo todavía
+## Protocolo de interacción confirmado por el usuario — parámetros acústicos pendientes
 
-La interfaz actual reproduce un tono de nivel digital fijo mientras el usuario mantiene presionado el botón. Al soltar, registra `heard`; el botón separado “No escuché el tono” registra `not_heard`. Este comportamiento solo registra una respuesta exploratoria ante un estímulo fijo.
+El usuario confirmó el siguiente flujo de interacción para la prueba tonal:
 
-No debe interpretarse como una medición de umbral ni como el procedimiento “mantener mientras se escucha y soltar cuando deja de escucharse”. Ese procedimiento requeriría un estímulo cuyo nivel cambie de forma controlada y calibrada, además de reglas validadas para ascenso/descenso, pasos, confirmaciones, límites de salida y ausencia de respuesta.
+1. Comenzar por el oído derecho (OD) y recorrer sus ocho frecuencias.
+2. Cada hito del círculo representa una frecuencia: 250, 500, 1000, 2000, 3000, 4000, 6000 y 8000 Hz.
+3. Al presionar y mantener el botón, reproducir el tono de la frecuencia activa.
+4. Mientras el botón permanece presionado, el nivel del estímulo debe disminuir progresivamente.
+5. El usuario suelta el botón cuando deja de percibir el tono.
+6. Al soltar, detener el estímulo, registrar el evento y avanzar automáticamente al siguiente hito con una transición breve, sin pantalla de espera ni botón adicional de “continuar”.
+7. Al terminar OD, repetir el recorrido completo para el oído izquierdo (OI).
+8. Al finalizar los dos hemiciclos, mostrar el resumen de la sesión.
 
-Antes de desarrollar el algoritmo, el responsable clínico debe aprobar por escrito:
-- si el usuario responde a tonos de nivel fijo (detección exploratoria) o a tonos cuyo nivel cambia (búsqueda de umbral);
-- cómo se inicia, mantiene y termina cada estímulo;
-- qué significa exactamente mantener presionado y soltar;
-- cómo se alternan o repiten frecuencias y oídos;
-- cómo se controla el nivel máximo y cómo se trata una respuesta inconsistente.
+La transición rápida no debe producir un tono nuevo sin una nueva acción deliberada de presión: el sistema deja preparada la siguiente frecuencia y responde inmediatamente a la siguiente pulsación. Debe evitarse cualquier estado de espera que obligue al usuario a navegar o confirmar manualmente el cambio de frecuencia.
 
-Hasta esa aprobación, conservar el registro como exploratorio, no generar umbrales ni poblar el audiograma con resultados de esta interfaz.
+### Parámetros que no deben inventarse
+
+El comportamiento de interacción está definido, pero todavía no están aprobados los parámetros necesarios para interpretar el resultado como umbral:
+- nivel inicial y nivel mínimo de estímulo;
+- curva y velocidad de disminución del nivel;
+- pasos y unidades de nivel;
+- calibración electroacústica por frecuencia, canal, dispositivo y transductor;
+- corrección por latencia/reacción del usuario;
+- repetición de puntos, confirmación de respuestas y manejo de respuestas inconsistentes;
+- límite seguro de salida y comportamiento al alcanzar el mínimo sin soltar el botón.
+
+No se debe traducir la amplitud digital del navegador a dB HL. El resultado de cada punto se conservará como dato exploratorio hasta que la cadena de reproducción y el procedimiento estén calibrados y validados frente a un audiómetro de referencia y aprobados por un profesional de audiología.
+
+La interfaz y la secuencia de frecuencias pueden implementarse sin afirmar validez clínica. El algoritmo de disminución y cualquier conversión a umbrales clínicos quedan bloqueados hasta contar con parámetros acústicos y validación documentados.
 
