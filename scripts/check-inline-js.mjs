@@ -3,26 +3,37 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const openingTag = '<script type="module">';
-const closingTag = "</script>";
-const start = html.indexOf(openingTag);
-const end = html.indexOf(closingTag, start + openingTag.length);
-if (start < 0 || end < 0 || html.indexOf(openingTag, start + openingTag.length) >= 0) {
-  throw new Error("No se encontró exactamente un script de módulo integrado en index.html.");
-}
-const source = html.slice(start + openingTag.length, end);
-const dir = mkdtempSync(join(tmpdir(), "audiologia-check-"));
-const file = join(dir, "inline.mjs");
-try {
-  writeFileSync(file, source, "utf8");
-  const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
-  if (result.status !== 0) {
-    process.stderr.write(result.stderr || result.stdout);
-    process.exitCode = result.status ?? 1;
-  } else {
-    process.stdout.write("Sintaxis del módulo JavaScript integrado: correcta.\n");
+const sources = [];
+for (const htmlPath of ["index.html", "audiogram.html"]) {
+  const html = readFileSync(new URL(`../${htmlPath}`, import.meta.url), "utf8");
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  for (const [index, match] of scripts.entries()) {
+    if (/\\bsrc\\s*=/.test(match[1]) || !match[2].trim()) continue;
+    sources.push({ label: `${htmlPath} inline script ${index + 1}`, source: match[2] });
   }
+}
+for (const jsPath of ["sw.js", "js/audiology-core.js", "js/session-quality.js", "js/audiogram-classification.js", "js/clinical-readiness.js"]) {
+  sources.push({
+    label: jsPath,
+    source: readFileSync(new URL(`../${jsPath}`, import.meta.url), "utf8")
+  });
+}
+
+const dir = mkdtempSync(join(tmpdir(), "audiologia-check-"));
+let failed = false;
+try {
+  for (const [index, item] of sources.entries()) {
+    const file = join(dir, `check-${index}.mjs`);
+    writeFileSync(file, item.source, "utf8");
+    const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+    if (result.status !== 0) {
+      failed = true;
+      process.stderr.write(`\\nError de sintaxis en ${item.label}\\n`);
+      process.stderr.write(result.stderr || result.stdout);
+    }
+  }
+  if (failed) process.exitCode = 1;
+  else process.stdout.write(`Sintaxis correcta en ${sources.length} scripts JavaScript.\\n`);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
