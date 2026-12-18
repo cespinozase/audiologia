@@ -5,7 +5,7 @@
  */
 export const HEARING_DEGREES = Object.freeze([
   { key: "normal", label: "Normal", min: -10, max: 15 },
-  { key: "slight", label: "Leve / ligera", min: 15, max: 25, minExclusive: true },
+  { key: "slight", label: "Ligera", min: 15, max: 25, minExclusive: true },
   { key: "mild", label: "Leve", min: 25, max: 40, minExclusive: true },
   { key: "moderate", label: "Moderada", min: 40, max: 55, minExclusive: true },
   { key: "moderately_severe", label: "Moderadamente severa", min: 55, max: 70, minExclusive: true },
