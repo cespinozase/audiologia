@@ -4,9 +4,16 @@ Aplicación web independiente para desarrollar un flujo de tamizaje auditivo dig
 
 ## Estado actual
 
-La rama `main` contiene un prototipo inicial en `index.html` que permite activar Web Audio, reproducir tonos senoidales de 500 a 8000 Hz, etiquetar ensayos por oído y registrar respuestas manuales.
+La rama `main` contiene:
+- Una interfaz responsive de prueba tonal con círculo de ocho frecuencias y selección de oído izquierdo/derecho.
+- Activación de Web Audio y reproducción de tonos senoidales.
+- Registro exploratorio de tono percibido o no percibido.
+- Verificaciones manuales de preparación, audífonos y ambiente.
+- Exportación local del registro de sesión en JSON.
+- Núcleo de dominio y pruebas unitarias con Vitest.
+- Flujo de GitHub Actions para ejecutar las pruebas al recibir cambios.
 
-**No está calibrado en dB HL, no determina umbrales clínicos y no debe utilizarse para diagnóstico ni decisiones médicas.** La selección de oído solo etiqueta el ensayo; no garantiza aislamiento acústico entre canales.
+**No está calibrado en dB HL, no determina umbrales clínicos y no debe utilizarse para diagnóstico ni decisiones médicas.** La selección de oído solo etiqueta el ensayo; no garantiza aislamiento acústico entre canales. El control de ambiente es una verificación manual y no una medición en dB.
 
 ## Principios
 
@@ -19,8 +26,9 @@ La rama `main` contiene un prototipo inicial en `index.html` que permite activar
 
 ## Etapas pendientes
 
-- Interfaz circular por oído y frecuencia.
-- Control ambiental validado.
+- Calibración electroacústica real por dispositivo, canal y transductor.
+- Algoritmo audiométrico adaptativo validado; la interfaz actual no estima umbrales.
+- Control de ruido con instrumento y procedimiento validados.
 - Audiograma OD/OI con bandas de clasificación y referencia normativa explícita.
 - Prueba de dígitos, historial e informe PDF.
 - Esquema de datos y políticas RLS propios.
