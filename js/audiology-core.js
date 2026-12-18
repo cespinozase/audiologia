@@ -46,7 +46,7 @@ export function createSession({ participantName = "", age = null } = {}) {
     createdAt: new Date().toISOString(),
     participant: {
       name: String(participantName).trim(),
-      age: Number.isInteger(Number(age)) && Number(age) > 0 ? Number(age) : null
+      age: Number.isInteger(Number(age)) && Number(age) >= 1 && Number(age) <= 120 ? Number(age) : null
     },
     status: "in_progress",
     calibration: { status: "not_calibrated", reference: null },
