@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111c">
+<title>Política de Privacidad · AUDIOLOGÍA</title>
+<style>
+:root{color-scheme:dark;--bg:#07111c;--panel:#0e1f32;--line:#223f58;--cyan:#3ed5e6;--muted:#99b0c4;--white:#eff7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:15px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:820px;margin:28px auto;padding:0 18px 48px}
+a{color:var(--cyan);text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:17px;margin:22px 0 8px;color:var(--cyan)}
+p,li{color:#d3e3f0}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./index.html">← Volver a AUDIOLOGÍA</a></p>
+  <article class="card">
+    <h1>Política de Privacidad — AUDIOLOGÍA</h1>
+    <p><small>Última actualización: 19 de diciembre de 2026</small></p>
+
+    <h2>1. Alcance de la aplicación</h2>
+    <p><strong>AUDIOLOGÍA</strong> es una plataforma web de tamizaje auditivo digital exploratorio. No sustituye una audiometría clínica calibrada en dB HL ni constituye diagnóstico médico.</p>
+
+    <h2>2. Datos que tratamos</h2>
+    <ul>
+      <li><strong>Almacenamiento local (navegador):</strong> las respuestas exploratorias de la evaluación pueden conservarse localmente en el navegador del usuario sin crear cuenta ni iniciar sesión.</li>
+      <li><strong>Almacenamiento en la nube (opcional y con consentimiento explícito):</strong> únicamente cuando el participante otorga su autorización expresa, el informe de la evaluación (y los datos opcionales de nombre, edad y sexo) se almacena de forma segura en Supabase para generar un enlace individual privado de consulta.</li>
+      <li><strong>Envío por WhatsApp (opcional y con consentimiento independiente):</strong> únicamente cuando el participante proporciona su número de teléfono y autoriza de forma separada el envío por WhatsApp, el sistema utiliza Meta WhatsApp Cloud API para enviar una notificación con el enlace individual de su informe.</li>
+      <li><strong>Notificaciones de estado (Webhooks):</strong> para conocer si el mensaje fue enviado, entregado o leído, el sistema registra únicamente metadatos técnicos mínimos (identificador del mensaje, estado y fecha). No almacena el texto de mensajes entrantes ni el contenido completo de conversaciones.</li>
+    </ul>
+
+    <h2>3. Seguridad y confidencialidad</h2>
+    <p>Los registros en la nube están protegidos mediante Row Level Security (RLS) y acceso restringido exclusivamente a través de funciones de servidor autenticadas. No vendemos ni compartimos datos personales con terceros ajenos a la infraestructura técnica necesaria (Supabase y Meta WhatsApp Cloud API cuando el usuario autoriza el envío).</p>
+
+    <h2>4. Eliminación de datos y contacto</h2>
+    <p>El usuario puede eliminar en cualquier momento su historial local desde la propia aplicación. Para solicitar acceso, rectificación o eliminación de un registro guardado en la nube, puede contactar al responsable del proyecto mediante el repositorio oficial <a href="https://github.com/cespinozase/audiologia" target="_blank" rel="noopener noreferrer">github.com/cespinozase/audiologia</a>.</p>
+  </article>
+</main>
+</body>
+</html>
