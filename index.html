@@ -1400,13 +1400,14 @@ function syncParticipantFieldsToSession(session) {
 function renderSelectedResult() {
   const session = getSelectedSession();
   const enabled = Boolean(session && Array.isArray(session.responses) && session.responses.length > 0);
+  const cloudReady = Boolean(session && session.status === "completed" && assessSessionQuality(session).status === "complete");
   const items = readSessionHistory().filter((s) => Array.isArray(s.responses) && s.responses.length > 0);
   const latestComplete = items.find((s) => s.modality === "pure_tone_complete") || null;
   const latestQuick = items.find((s) => s.modality === "simplified_quick") || null;
   $("resOpenAudiogram").disabled = !enabled;
   $("resPrintCompPdf").disabled = !(latestComplete || latestQuick);
   $("resPrintPdf").disabled = !enabled;
-  $("resShareWhatsApp").disabled = !enabled;
+  $("resShareWhatsApp").disabled = !cloudReady;
 
   if (!enabled) {
     $("resultsChartWrap").innerHTML = `<div style="padding:36px 14px;text-align:center;color:var(--muted)">Sin datos aún. Realiza la Audiometría Simplificada o Completa para visualizar ambos oídos aquí.</div>`;
@@ -1439,6 +1440,11 @@ function openReportWindow(session) {
 }
 
 async function triggerWhatsApp(session) {
+  if (!session || session.status !== "completed" || assessSessionQuality(session).status !== "complete") {
+    $("shareHint").textContent = "Para guardar y enviar el informe, primero debes completar todos los puntos de ambos oídos.";
+    $("shareHint").className = "status warn";
+    return;
+  }
   syncParticipantFieldsToSession(session);
   const phone = $("participantPhone").value.trim();
   const consent = $("whatsappConsent").checked;
@@ -1459,7 +1465,7 @@ async function triggerWhatsApp(session) {
   try {
     const result = await saveCloudRecord(session, { participant: session.participant, whatsappPhone: phone, whatsappConsent: consent });
     if (result.whatsapp_status === "sent") {
-      $("shareHint").textContent = "Informe guardado y enviado por WhatsApp correctamente.";
+      $("shareHint").textContent = "Meta aceptó el informe para envío por WhatsApp. La entrega final depende de WhatsApp y del destinatario.";
       $("shareHint").className = "status good";
     } else if (result.whatsapp_status === "api_not_configured") {
       $("shareHint").textContent = "Informe guardado en la base de datos. El envío automático está pendiente de configurar la API oficial de WhatsApp Business.";
