@@ -81,6 +81,10 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
 
     if (action === "submit") {
+      const authHeader = req.headers.get("Authorization") || "";
+      const ownerSubmission = authHeader.startsWith("Bearer ") ? Boolean(await ownerEmail(req)) : false;
+      const dataConsent = body.data_consent === true;
+      if (!ownerSubmission && !dataConsent) return reply({ error: "Se requiere autorización para almacenar el informe en la nube." }, 400);
       const session = body.session;
       if (!session || typeof session.id !== "string" || !Array.isArray(session.responses) ||
           session.status !== "completed" || session.responses.length < 16 || session.responses.length > 22) {
@@ -113,7 +117,7 @@ Deno.serve(async (req: Request) => {
         participant_sex: sex,
         whatsapp_phone: phone || null,
         whatsapp_consent: consent,
-        session_data: { ...session, participant: { ...(session.participant || {}), name, age, sex } },
+        session_data: { ...session, participant: { ...(session.participant || {}), name, age, sex }, consent: { data_storage: dataConsent ? true : null, whatsapp: consent, recorded_at: new Date().toISOString(), source: ownerSubmission ? "owner_migration" : "participant" } },
         report_token: token,
         whatsapp_status: status
       };
