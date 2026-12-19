@@ -90,7 +90,8 @@ El receptor registra únicamente metadatos de mensajes entrantes y estados de en
 
 ```bash
 supabase link --project-ref fmsxhkkjwaqdblzdmkui
-supabase db push
+supabase migration list --remote
+supabase db push --remote
 supabase secrets set WHATSAPP_WEBHOOK_VERIFY_TOKEN="VALOR_SECRETO_ELEGIDO" WHATSAPP_APP_SECRET="APP_SECRET_DE_META"
 supabase functions deploy whatsapp-webhook --project-ref fmsxhkkjwaqdblzdmkui --no-verify-jwt
 ```
@@ -98,5 +99,7 @@ supabase functions deploy whatsapp-webhook --project-ref fmsxhkkjwaqdblzdmkui --
 **Callback URL para Meta:**
 
 `https://fmsxhkkjwaqdblzdmkui.supabase.co/functions/v1/whatsapp-webhook`
+
+Antes de ejecutar `db push --remote`, revisa `migration list --remote`: las tres migraciones anteriores del proyecto deben figurar aplicadas y solo la nueva migración de Webhooks debe quedar pendiente. Si aparecen migraciones antiguas pendientes o discrepancias, detente y reconcilia el historial antes de modificar la base de datos. La CLI v3 requiere indicar explícitamente `--remote` para que los comandos de base de datos apunten al proyecto alojado.
 
 Después de guardar y verificar la URL en Meta, suscríbete al campo `messages` para recibir tanto mensajes entrantes como actualizaciones de estado. La entrega de eventos de producción también depende del estado de publicación de la aplicación en Meta.
