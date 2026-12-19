@@ -114,7 +114,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
 .quick-shell .ear-pod b{font-size:10px;letter-spacing:.1em}.quick-shell .ear-symbol{font-size:26px;line-height:1}
 .quick-shell .ear-pod.active-right{opacity:1;background:#45243a;border-color:#ff8191;color:#fff;box-shadow:0 0 18px #ff718044}
 .quick-shell .ear-pod.active-left{opacity:1;background:#183e66;border-color:#75bfff;color:#fff;box-shadow:0 0 18px #65b8ff44}
-.quick-wave{font-size:16px;letter-spacing:3px;color:#54d5c0;opacity:.4}.quick-wave.playing{opacity:1;animation:pulseWave .65s infinite alternate}
+.quick-wave{font-size:16px;letter-spacing:3px;color:#54d5c0;opacity:.4}.quick-wave.playing{opacity:1;animation:pulseWave 4s infinite alternate}
 .quick-question{font-size:17px;font-weight:750;color:#f4f8ff;line-height:1.2}
 .quick-shell .q-center-action{width:100%;min-height:52px;border-radius:28px;font-size:12px;letter-spacing:.04em}
 .quick-milestone-caption{font-size:10px;color:#829ab7;text-align:center;margin-top:5px}
@@ -135,7 +135,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
 .quick-orbit-track{fill:none;stroke:#30496c;stroke-width:3;opacity:.8}
 .quick-orbit-progress{fill:none;stroke:#42e0b4;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;transform:rotate(-90deg);transform-origin:200px 200px;transition:stroke-dashoffset .55s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 5px #42e0b488)}
 .quick-orbit-runner{fill:#9bffe2;opacity:0;filter:drop-shadow(0 0 8px #45f0c9)}
-.quick-orbit-runner.active{opacity:1;transform-origin:200px 200px;animation:orbitRun 2.2s linear infinite}
+.quick-orbit-runner.active{opacity:1;transform-origin:200px 200px;animation:orbitRun 4s linear infinite}
 @keyframes orbitRun{to{transform:rotate(360deg)}}
 .quick-shell .quick-wave{width:132px;height:24px;fill:none;stroke:#55e0ce;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:220;stroke-dashoffset:220;opacity:.38}
 .quick-shell .quick-wave.playing{opacity:1;animation:waveTravel 1.15s linear infinite,pulseWave .65s infinite alternate}
@@ -873,7 +873,7 @@ function updateQuickUI() {
 
 async function playQuickTone() {
   const f = TEST_FREQUENCIES_HZ[quickState.index];
-  const onMs = 1000 + Math.round(Math.random() * 2000);
+  const onMs = 2000; // 2 s de tono, dentro del intervalo recomendado de 1–3 s.
   quickState.playing = true;
   updateQuickUI();
   await engine.startPulsed({
@@ -882,7 +882,7 @@ async function playQuickTone() {
     ear: quickState.ear,
     calibrationProfile: quickState.calibrationProfile,
     onMs,
-    periodMs: onMs + 1000 + Math.round(Math.random() * 2000)
+    periodMs: onMs + 2000 // 2 s de silencio entre presentaciones; ciclo total sincronizado de 4 s.
   });
 }
 
