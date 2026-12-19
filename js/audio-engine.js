@@ -11,7 +11,7 @@
  */
 
 export const AUDIO_LIMITS = Object.freeze({
-  minDbfs: -115,
+  minDbfs: -114,
   maxDbfs: -14,
   minGain: 0,
   maxGain: 0.2,
@@ -24,18 +24,18 @@ export const AUDIO_LIMITS = Object.freeze({
  * El nivel 0 se implementa como silencio digital; la salida acústica depende del dispositivo.
  */
 export const DEFAULT_PERCEPTUAL_FLOOR_DBFS = Object.freeze({
-  125: -115,
-  250: -115,
-  500: -115,
-  750: -115,
-  1000: -115,
-  1500: -115,
-  2000: -115,
-  3000: -115,
-  4000: -115,
-  6000: -115,
-  8000: -115,
-  10000: -115
+  125: -114,
+  250: -114,
+  500: -114,
+  750: -114,
+  1000: -114,
+  1500: -114,
+  2000: -114,
+  3000: -114,
+  4000: -114,
+  6000: -114,
+  8000: -114,
+  10000: -114
 });
 
 export function dbfsToGain(dbfs) {
