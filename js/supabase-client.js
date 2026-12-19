@@ -73,6 +73,7 @@ export async function syncSessionToCloud(session, user, { environment = {} } = {
         stimulus_id: r.stimulusId ?? null,
         interpretation: "exploratory_only",
         recorded_at: r.recordedAt ?? null,
+        response_detail: r.responseDetail ?? null,
         sequence_index: index
       }
     }));
