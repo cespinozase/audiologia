@@ -21,7 +21,7 @@ describe("secuencia adaptativa exploratoria", () => {
     s = answerThresholdTrial(s, false); // sigue ascendiendo
     s = answerThresholdTrial(s, true);  // repite respuesta en 45
     expect(s.finished).toBe(true);
-    expect(s.result).toMatchObject({ status: "threshold_found", level: 50 });
+    expect(s.result).toMatchObject({ status: "threshold_found", level: 45 });
   });
 
   it("no inventa un umbral numérico si no hay respuesta al máximo", () => {
