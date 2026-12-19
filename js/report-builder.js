@@ -111,7 +111,7 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
     parts.push(`<text x="${x0 - 10}" y="${(y + 4).toFixed(1)}" fill="${colors.muted}" text-anchor="end" font-size="11" font-family="system-ui,Arial,sans-serif">${lvl}</text>`);
   }
 
-  parts.push(`<text x="22" y="${((y0 + y1) / 2).toFixed(1)}" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif" transform="rotate(-90 22 ${((y0 + y1) / 2).toFixed(1)})">Nivel relativo (0–100 · NO dB HL calibrado)</text>`);
+  parts.push(`<text x="22" y="${((y0 + y1) / 2).toFixed(1)}" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif" transform="rotate(-90 22 ${((y0 + y1) / 2).toFixed(1)})">Nivel relativo (0–100 · NO equivale a dB HL)</text>`);
 
   xs.forEach((x, i) => {
     parts.push(`<line x1="${x.toFixed(1)}" y1="${y0}" x2="${x.toFixed(1)}" y2="${y1}" stroke="${colors.gridSub}" stroke-width="1"/>`);
