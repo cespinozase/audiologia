@@ -68,4 +68,20 @@ describe("report-builder", () => {
     expect(compHtml).toContain("1. Audiometría Completa de Tonos Puros");
     expect(compHtml).toContain("2. Audiometría Simplificada");
   });
+  it("identifica el perfil de referencia aplicado en el informe individual", () => {
+    const session = createSession({ modality: "simplified_quick" });
+    session.calibration = {
+      status: "experimental_reference",
+      reference: {
+        calibratedBy: "self_reference",
+        modelName: "Auricular de prueba",
+        volumeNote: "45%"
+      }
+    };
+    const html = buildPrintableReportHtml(session);
+    expect(html).toContain("referencia personal");
+    expect(html).toContain("Auricular de prueba");
+    expect(html).toContain("45%");
+  });
+
 });
