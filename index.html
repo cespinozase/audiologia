@@ -138,11 +138,17 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
 .quick-orbit-runner.active{opacity:1;transform-origin:200px 200px;animation:orbitRun 2s linear infinite}
 @keyframes orbitRun{to{transform:rotate(360deg)}}
 .quick-shell .quick-wave{width:132px;height:24px;fill:none;stroke:#55e0ce;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:220;stroke-dashoffset:220;opacity:.38}
-.quick-shell .quick-wave.playing{opacity:1;animation:waveTravel 2s linear infinite,pulseWave 2s ease-in-out infinite alternate}
+.quick-shell .quick-wave.playing{opacity:1;animation:waveTravel 1.1s linear infinite,pulseWave 1.1s ease-in-out infinite alternate}
 @keyframes waveTravel{to{stroke-dashoffset:0}}
 .quick-response-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .quick-shell .quick-response-actions .q-center-action{min-width:0;min-height:48px;padding:9px 7px;font-size:10px;white-space:normal}
-.quick-shell .quick-response-actions #quickNoHearBtn{background:#26334d;border-color:#7086a5;color:#f2f6fc}
+.quick-shell .quick-response-actions #quickNoHearBtn{background:linear-gradient(135deg,#263b5a,#1b2c47);border-color:#8198b8;color:#f2f6fc}
+.quick-shell .quick-response-actions .q-center-action{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;cursor:pointer;transition:background-color .08s,border-color .08s,box-shadow .08s,transform .08s,filter .08s}
+.quick-shell .quick-response-actions .q-center-action:active:not(:disabled){transform:scale(.96);filter:brightness(.82);box-shadow:inset 0 2px 7px #0008,0 0 0 2px #ffffff35}
+.quick-shell .quick-response-actions .q-center-action:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.quick-shell .quick-response-actions #quickMainBtn.is-selected{background:linear-gradient(135deg,#087c55,#0aa66d);border-color:#8affcb;box-shadow:0 0 0 2px #45e7ac55,0 0 16px #45e7ac55}
+.quick-shell .quick-response-actions #quickNoHearBtn.is-selected{background:linear-gradient(135deg,#a45b19,#d58a2d);border-color:#ffd08a;color:#fff;box-shadow:0 0 0 2px #f4b35b55,0 0 16px #f4b35b44}
+.quick-shell .quick-response-actions .q-center-action:disabled{filter:none;transform:none;box-shadow:none;}
 .quick-shell .quick-response-actions button:disabled{opacity:.42;cursor:not-allowed}
 .quick-shell .q-center-stack{width:242px;max-width:78%}
 @media(max-width:480px){.quick-response-actions{gap:6px}.quick-shell .quick-response-actions .q-center-action{font-size:9px;padding:8px 4px}.quick-shell .q-center-stack{width:220px}}
@@ -282,7 +288,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
                 <div class="ear-pod" id="quickPodLeft" aria-label="Oído izquierdo"><span class="ear-symbol">◖</span><b>OI</b></div>
                 <div class="ear-pod active-right" id="quickPodRight" aria-label="Oído derecho"><span class="ear-symbol">◗</span><b>OD</b></div>
               </div>
-              <svg class="quick-wave" id="quickWave" viewBox="0 0 160 28" aria-hidden="true"><path d="M2 14 H18 L26 5 L36 23 L46 9 L56 18 L66 14 H82 L90 5 L100 23 L110 9 L120 18 L130 14 H158"/></svg>
+              <svg class="quick-wave" id="quickWave" viewBox="0 0 160 28" aria-hidden="true"><path d="M2 14 C10 14 10 14 16 14 C22 14 22 4 30 4 S38 24 46 24 S54 4 62 4 S70 24 78 24 S86 14 94 14 S102 4 110 4 S118 24 126 24 S134 14 142 14 H158"/></svg>
               <div id="quickPrompt" class="quick-question">¿Puedes oír el sonido?</div>
               <div class="quick-response-actions"><button type="button" class="green-btn q-center-action" id="quickMainBtn">INICIAR PRUEBA</button><button type="button" class="quick-nohear q-center-action" id="quickNoHearBtn" disabled>NO LO ESCUCHÉ</button></div>
             </div>
@@ -863,7 +869,7 @@ function updateQuickUI() {
   // La prueba adaptativa controla el nivel; no permitir ajustes manuales que alteren la secuencia.
   $("quickLevelDown").disabled = true;
   $("quickLevelUp").disabled = true;
-  $("quickMainBtn").disabled = quickState.active && (!quickState.awaitingResponse || quickState.level <= 0);
+  $("quickMainBtn").disabled = !quickState.active || !quickState.awaitingResponse || quickState.level <= 0;
   $("quickNoHearBtn").disabled = !quickState.active || !quickState.awaitingResponse;
   document.querySelectorAll(".q-node").forEach((n) => {
     const i = Number(n.dataset.qi);
@@ -879,6 +885,8 @@ async function playQuickTone() {
   const onMs = 2000;
   quickState.awaitingResponse = false;
   quickState.playing = false;
+  $("quickMainBtn").classList.remove("is-selected");
+  $("quickNoHearBtn").classList.remove("is-selected");
 
   // El nivel digital 0 es silencio absoluto. Se exige «NO LO ESCUCHÉ» para iniciar el ascenso.
   if (quickState.level <= 0) {
@@ -901,16 +909,21 @@ async function playQuickTone() {
     onPulseStart: () => {
       if (!quickState.active) return;
       quickState.playing = true;
-      quickState.awaitingResponse = false;
       updateQuickUI();
     },
     onPulseEnd: () => {
       if (!quickState.active) return;
       quickState.playing = false;
-      quickState.awaitingResponse = true;
       updateQuickUI();
     }
   });
+
+  // La respuesta queda habilitada inmediatamente después de programar el primer pulso.
+  // No se espera a que termine la onda ni a que complete una vuelta orbital.
+  if (quickState.active) {
+    quickState.awaitingResponse = true;
+    updateQuickUI();
+  }
 }
 
 function confirmQuickPoint(heard) {
@@ -1001,6 +1014,7 @@ function confirmQuickPoint(heard) {
 
 $("quickMainBtn").addEventListener("click", async () => {
   if (quickState.active) {
+    $("quickMainBtn").classList.add("is-selected");
     confirmQuickPoint(true);
     return;
   }
@@ -1044,7 +1058,7 @@ $("quickLevelUp").addEventListener("click", () => {
   $("quickStatus").textContent = `Nivel subido a ${quickState.level}. Cuando apenas lo escuches, pulsa «✓ OÍR SONIDO».`;
   playQuickTone();
 });
-$("quickNoHearBtn").addEventListener("click", () => confirmQuickPoint(false));
+$("quickNoHearBtn").addEventListener("click", () => { $("quickNoHearBtn").classList.add("is-selected"); confirmQuickPoint(false); });
 $("quickViewResultsBtn").addEventListener("click", () => {
   if (quickState.session?.id) {
     window.location.href = "./audiogram.html?session=" + encodeURIComponent(quickState.session.id);
