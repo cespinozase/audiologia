@@ -7,7 +7,9 @@ const APP_SHELL = [
   "./assets/audiologia-icon.svg",
   "./js/audiology-core.js",
   "./js/session-quality.js",
-  "./js/audiogram-classification.js",\n  "./js/audiometric-staircase.js",\n  "./js/session-history.js"
+  "./js/audiogram-classification.js",
+  "./js/audiometric-staircase.js",
+  "./js/session-history.js"
 ];
 
 self.addEventListener("install", event => {
