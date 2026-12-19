@@ -276,11 +276,9 @@ import {
   buildExploratoryAudiogramSvg,
   buildPrintableReportHtml,
   buildComparativeReportHtml,
-  buildJsonExportPayload,
   modalityLabel,
   escapeHtml
 } from "./js/report-builder.js";
-import { shareReportViaWhatsApp } from "./js/whatsapp-share.js";
 import { saveCloudRecord } from "./js/cloud-records.js";
 import {
   readHeadphoneProfiles,
@@ -1264,7 +1262,6 @@ function renderHistory() {
           <button type="button" class="sm soft" data-act="select" data-id="${safeId}">Ver</button>
           <button type="button" class="sm soft" data-act="audiogram" data-id="${safeId}">Audiograma</button>
           <button type="button" class="sm primary" data-act="pdf" data-id="${safeId}">PDF</button>
-          <button type="button" class="sm green-btn" data-act="wa" data-id="${safeId}">WhatsApp</button>
           <button type="button" class="sm red-btn" data-act="del" data-id="${safeId}">Eliminar</button>
         </div>
       </div>`;
