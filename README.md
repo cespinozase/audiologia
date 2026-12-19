@@ -10,11 +10,11 @@ La rama `main` contiene:
 - Manifiesto instalable y caché de recursos estáticos para apertura offline de la interfaz.
 - Secuencia automática de ocho frecuencias por oído, primero OD y luego OI. La liberación del botón registra el instante en que el usuario deja de percibir el tono y prepara inmediatamente la siguiente frecuencia.
 - Seguimiento perceptual exploratorio con rampa digital descendente: el usuario inicia el estímulo, presiona al percibirlo y libera al dejar de percibirlo. Se registran ambos instantes, sus ganancias digitales relativas y la hora del estímulo; la sesión se cierra al completar los 16 puntos.
-- Verificaciones manuales de preparación, audífonos y ambiente.
+- Preparación simplificada sin registro de cuenta: activación del audio y verificación manual de audífonos, comodidad y ambiente. No solicita certificados ni datos técnicos de calibración.
 - Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
 - Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
 - Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
-- Puerta de seguridad clínica que bloquea el uso de umbrales dB HL si falta evidencia de calibración, validación, medición ambiental o trazabilidad.
+- Resultados locales y exploratorios; la aplicación no afirma calibración electroacústica ni expresa resultados en dB HL.
 - Evaluación de integridad del registro: 16 puntos esperados, ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.
 - Resumen de calidad incluido en la exportación JSON.
 - Revisión documentada de repositorios abiertos y límites de reutilización: [REFERENCIAS_REPOSITORIOS](./docs/REFERENCIAS_REPOSITORIOS.md).
@@ -41,7 +41,7 @@ La rama `main` contiene:
 - Integrar la puerta de seguridad clínica con el flujo futuro de medición, sin permitir excepciones desde la interfaz.
 - Conectar el audiograma a umbrales válidos únicamente después de calibración y validación electroacústica.
 - Generación de PDF descargable directo y flujo de compartir/WhatsApp.
-- Esquema de datos y políticas RLS propios.
+- Integración de envío de informes por WhatsApp al finalizar la sesión (pendiente).
 - Envío por WhatsApp con consentimiento y backend seguro.
 
 ## Publicación
