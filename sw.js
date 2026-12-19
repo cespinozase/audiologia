@@ -1,4 +1,4 @@
-const CACHE_NAME = "audiologia-shell-v2";
+const CACHE_NAME = "audiologia-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,8 @@ const APP_SHELL = [
   "./js/session-quality.js",
   "./js/audiogram-classification.js",
   "./js/audiometric-staircase.js",
-  "./js/session-history.js"
+  "./js/session-history.js",
+  "./js/supabase-client.js"
 ];
 
 self.addEventListener("install", event => {
