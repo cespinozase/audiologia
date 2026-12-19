@@ -78,12 +78,12 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 <h2 style="margin-top:17px">Verificación de audio</h2><p class="sub">Conecta los audífonos antes de activar el audio. Mantén un volumen bajo y cómodo.</p><button class="primary" id="activate">Activar audio</button><div class="status" id="audioStatus">Pendiente de activación.</div></section>
 <section class="card"><div class="step"><span>3</span> AMBIENTE</div><div class="noise-meter"><div class="noise-icon">♫</div><div><strong>Verificación manual del ruido</strong><small>El micrófono del dispositivo no está calibrado como sonómetro.</small></div></div><div class="checklist" style="margin-top:15px"><label class="check"><input type="checkbox" id="quiet"> Estoy en un lugar silencioso.</label><label class="check"><input type="checkbox" id="headphones"> Tengo audífonos colocados correctamente.</label><label class="check"><input type="checkbox" id="comfortable"> El volumen se percibe cómodo, sin molestia.</label></div><div class="status warn" id="environmentStatus">Completa las tres verificaciones para habilitar la prueba.</div></section>
 <section class="card"><div class="step"><span>4</span> REGISTRO</div><h2>Respuestas de la sesión</h2><p class="sub">Se guardan temporalmente en esta página. No se transmiten a ningún servidor.</p><div class="result" id="result">Aún no hay respuestas registradas.</div><div class="legend"><span><i class="dot" style="background:var(--blue)"></i>Izquierdo</span><span><i class="dot" style="background:var(--red)"></i>Derecho</span></div><div class="controls"><button class="soft" id="export" disabled>Descargar registro JSON</button></div></section>
-</aside></div>
+<section class="card"><div class="step"><span>5</span> HISTORIAL LOCAL</div><h2>Evaluaciones anteriores</h2><p class="sub">Se conservan en este navegador. No se sincronizan con otros equipos; borra los datos del navegador y se perderán.</p><div id="historyList" class="result">Cargando historial…</div><div class="controls"><button class="soft" id="refreshHistory" type="button">Actualizar historial</button></div></section></aside></div>
 <footer>Versión de desarrollo · Respuestas exploratorias únicamente · No calibrado en dB HL · No diagnóstico</footer>
 </main>
 <script type="module">
 import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, calculateExploratoryGain, calculateExploratoryFadeDurationMs, EXPLORATORY_STIMULUS } from "./js/audiology-core.js";
-import { assessSessionQuality } from "./js/session-quality.js";
+import { assessSessionQuality } from "./js/session-quality.js";\nimport { readSessionHistory, saveSessionToHistory } from "./js/session-history.js";
 const $=id=>document.getElementById(id);
 const calibrationStoreKey="audiologia.calibration.record.v1";
 const calibrationDialog=$("calibrationDialog");
@@ -115,6 +115,13 @@ function update(){
   $("result").innerHTML+='<div class="status '+tone+'">'+label+(quality.missingPoints.length?" · Faltan "+quality.missingPoints.length:"")+(quality.duplicatePoints.length?" · Duplicados "+quality.duplicatePoints.length:"")+'</div>';
  }
 }
+function renderHistory(){
+ const items=readSessionHistory();
+ const target=$("historyList");
+ if(!items.length){target.textContent="Todavía no hay sesiones guardadas en este navegador.";return;}
+ target.innerHTML=items.map(item=>'<div class="status" style="margin:7px 0"><b>'+new Date(item.createdAt).toLocaleString()+'</b><br>'+(item.participant?.name||"Sin nombre")+' · '+(item.responses?.length||0)+'/16 respuestas · '+(item.status==="completed"?"Completada":"En curso")+'</div>').join("");
+}
+$("refreshHistory").onclick=renderHistory;
 function checkReady(){const ready=$("quiet").checked&&$("headphones").checked&&$("comfortable").checked&&state.ctx;
  $("hold").disabled=!ready||allDone()||hasCurrentResponse();$("environmentStatus").textContent=ready?"Preparación completada. La prueba exploratoria está habilitada.":"Completa las tres verificaciones y activa el audio para habilitar la prueba."; $("environmentStatus").className="status "+(ready?"good":"warn");}
 $("activate").onclick=async()=>{try{state.ctx=state.ctx||new(window.AudioContext||window.webkitAudioContext)();await state.ctx.resume();$("audioStatus").textContent="Audio activado. Usa un nivel cómodo; no subas el volumen para intentar forzar una respuesta.";$("audioStatus").className="status good";checkReady()}catch(e){$("audioStatus").textContent="No se pudo activar el audio: "+e.message;$("audioStatus").className="status warn"}};
@@ -125,9 +132,9 @@ if(!state.session)state.session=createSession({participantName:$("name").value,a
 if(hasCurrentResponse()){setStatus("Esta frecuencia ya tiene un registro para este oído. Cambia de oído o reinicia la sesión.","warn");update();checkReady();return}
 const response=mode==="heard"?"heard":"not_heard";
 const entry=recordResponse(state.session,{ear:state.ear,frequencyHz:currentFrequency(),response,latencyMs:latency,digitalGainAtRelease});
-state.records[state.ear].push(entry);setStatus(mode==="timeout"?"Se alcanzó el límite del estímulo en "+currentFrequency()+" Hz; se registró sin respuesta.": "Punto registrado en "+currentFrequency()+" Hz. La siguiente frecuencia ya está lista.","good");
+state.records[state.ear].push(entry);saveSessionToHistory(state.session);renderHistory();setStatus(mode==="timeout"?"Se alcanzó el límite del estímulo en "+currentFrequency()+" Hz; se registró sin respuesta.": "Punto registrado en "+currentFrequency()+" Hz. La siguiente frecuencia ya está lista.","good");
 if(state.index<7)state.index++;else if(state.ear==="right"){state.ear="left";state.index=0;setStatus("Hemiciclo derecho completado. Continúa automáticamente con el oído izquierdo.","good")}else{setStatus("Secuencia exploratoria completada. Descarga el registro si deseas conservarlo.","good")}
-if(allDone()){completeSession(state.session);$("hold").textContent="SESIÓN\nTERMINADA";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
+if(allDone()){completeSession(state.session);saveSessionToHistory(state.session);renderHistory();$("hold").textContent="SESIÓN\nTERMINADA";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
 const hold=$("hold");hold.addEventListener("pointerdown",e=>{e.preventDefault();hold.setPointerCapture?.(e.pointerId);startTone()});hold.addEventListener("pointerup",e=>{e.preventDefault();finishTone("heard")});hold.addEventListener("pointercancel",()=>finishTone("invalid"));hold.addEventListener("lostpointercapture",()=>{if(state.holding)finishTone("invalid")});
 
 $("reset").onclick=()=>{stopTone();state.ear="right";state.index=0;state.session=null;state.records={left:[],right:[]};$("hold").innerHTML="INICIAR<br>TONO";update();checkReady();setStatus("Sesión reiniciada.")}
