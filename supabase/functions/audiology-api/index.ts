@@ -46,7 +46,7 @@ async function sendWhatsApp(phone: string, name: string, token: string) {
   const access = Deno.env.get("WHATSAPP_ACCESS_TOKEN");
   const numberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
   const template = Deno.env.get("WHATSAPP_TEMPLATE_NAME");
-  const version = Deno.env.get("WHATSAPP_API_VERSION");
+  const version = Deno.env.get("WHATSAPP_API_VERSION") || "v27.0";
   const site = Deno.env.get("AUDIOLOGY_PUBLIC_URL") || "https://cespinozase.github.io/audiologia";
   if (!access || !numberId || !template || !version) return { status: "api_not_configured" as const };
   const link = `${site.replace(/\/$/, "")}/report.html?token=${encodeURIComponent(token)}`;
@@ -160,7 +160,7 @@ Deno.serve(async (req: Request) => {
         access_token: Boolean(Deno.env.get("WHATSAPP_ACCESS_TOKEN")),
         phone_number_id: Boolean(Deno.env.get("WHATSAPP_PHONE_NUMBER_ID")),
         template_name: Boolean(Deno.env.get("WHATSAPP_TEMPLATE_NAME")),
-        api_version: Boolean(Deno.env.get("WHATSAPP_API_VERSION"))
+        api_version: true
       };
       const ready = Object.values(configured).every(Boolean);
       return reply({
@@ -168,7 +168,7 @@ Deno.serve(async (req: Request) => {
         ready,
         template_language: Deno.env.get("WHATSAPP_TEMPLATE_LANGUAGE") || "es",
         template_name: Deno.env.get("WHATSAPP_TEMPLATE_NAME") || null,
-        api_version: Deno.env.get("WHATSAPP_API_VERSION") || null,
+        api_version: Deno.env.get("WHATSAPP_API_VERSION") || "v27.0",
         public_url: Deno.env.get("AUDIOLOGY_PUBLIC_URL") || "https://cespinozase.github.io/audiologia"
       });
     }
