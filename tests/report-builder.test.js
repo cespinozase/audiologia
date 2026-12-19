@@ -38,6 +38,15 @@ describe("report-builder", () => {
     expect(circleMatches.length).toBe(1);
   });
 
+  it("distingue respuestas variables de ausencia de respuesta", () => {
+    const session = createSession({ modality: "simplified_quick" });
+    recordResponse(session, { ear: "right", frequencyHz: 1000, response: "invalid", responseDetail: "variable_responses", relativeLevel: null });
+    const svg = buildExploratoryAudiogramSvg(session);
+    const html = buildPrintableReportHtml(session);
+    expect(svg).not.toContain(">NR</text>");
+    expect(html).toContain("Respuestas variables: no se confirmó un umbral reproducible");
+  });
+
   it("genera informe imprimible escapando HTML e incluyendo incidencias", () => {
     const session = createSession({ participantName: "<script>alert(1)</script>" });
     recordSessionIncident(session, {
