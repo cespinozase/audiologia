@@ -9,13 +9,16 @@
 :root{color-scheme:dark;--bg:#07111d;--panel:#0d1c2b;--line:#294157;--text:#e7f0f7;--muted:#9bb0c2;--red:#ff5c6c;--blue:#5ea8ff;--cyan:#3ed5e6;--green:#32d296}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif}
-header,main{max-width:1040px;margin:auto;padding:16px}
+header,main{max-width:1060px;margin:auto;padding:16px}
 header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3144;gap:12px;flex-wrap:wrap}
 a{color:var(--cyan);text-decoration:none;font-weight:600}
 .tag{font-size:11px;border:1px solid #7b6332;color:#f4d79b;padding:6px 10px;border-radius:20px;background:#262016}
 h1{font-size:24px;margin:6px 0}
 p{color:var(--muted);line-height:1.5;margin:0 0 12px}
 .panel{background:var(--panel);border:1px solid #1b3449;border-radius:16px;padding:18px;margin-top:14px}
+.picker-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+select{font:inherit;color:var(--text);background:#091725;border:1px solid #2b4e69;border-radius:10px;padding:9px 12px;max-width:100%}
+label.chk{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#c9dceb;cursor:pointer}
 .legend{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:10px;justify-content:center}
 .symbol{display:inline-flex;align-items:center;gap:7px}
 .circle{width:11px;height:11px;border:2.5px solid var(--red);border-radius:50%}
@@ -24,17 +27,17 @@ p{color:var(--muted);line-height:1.5;margin:0 0 12px}
 .status{padding:11px 14px;border:1px solid #294157;border-radius:10px;color:#c7d9e8;margin-top:10px;background:#091725;font-size:13px}
 .status.good{border-color:#28634d;color:#a9f0ca;background:#0d231d}
 .status.warn{border-color:#765d2c;color:#f5dca4;background:#241f15}
-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px;min-width:460px}
 td,th{padding:8px 10px;border-bottom:1px solid #26394b;text-align:left}
 th{color:#bdd0df}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 button{padding:10px 15px;border-radius:9px;background:#0e6c7a;border:1px solid #3ed5e6;color:white;cursor:pointer;font-weight:700}
-button.soft{background:#122b40;border-color:#2c4d67}
 button.green{background:#159467;border-color:#4ae5b1}
 button:disabled{opacity:.42;cursor:not-allowed}
 footer{padding:22px;color:#7890a4;text-align:center;font-size:11.5px}
-@media print{.actions,header a{display:none}}
-@media(max-width:650px){header{align-items:flex-start;flex-direction:column}main{padding:12px}.panel{padding:12px}h1{font-size:20px}}
+@media print{.actions,header a,.picker-bar{display:none}}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}main{padding:10px}.panel{padding:12px}h1{font-size:20px}}
 </style>
 </head>
 <body>
@@ -43,27 +46,34 @@ footer{padding:22px;color:#7890a4;text-align:center;font-size:11.5px}
     <a href="./index.html">← Volver a AUDIOLOGÍA</a>
     <div style="font-weight:700;letter-spacing:.12em;margin-top:4px">AUDIOLOGÍA</div>
   </div>
-  <span class="tag">AUDIOGRAMA EXPLORATORIO · NO dB HL</span>
+  <span class="tag">AUDIOGRAMA EXPLORATORIO · FRANJAS ORIENTATIVAS</span>
 </header>
 
 <main>
   <h1>Audiograma de la evaluación</h1>
-  <p>Representación directa de los puntos reales guardados en tu evaluación (Audiometría Completa o Simplificada). No contiene datos simulados ni preexistentes.</p>
+  <p>Selecciona cualquier evaluación guardada (<b>Audiometría Completa</b> o <b>Audiometría Simplificada</b>) para revisar ambos oídos (OD rojo ○ y OI azul ×) con sus datos reales.</p>
 
   <section class="panel">
-    <div id="summary" class="status">Buscando tu evaluación guardada en este navegador…</div>
-    <div id="integrity" class="status" style="display:none"></div>
+    <div class="picker-bar">
+      <select id="sessionPicker" aria-label="Seleccionar evaluación guardada"></select>
+      <label class="chk">
+        <input type="checkbox" id="toggleBands" checked>
+        Mostrar franjas orientativas (Clark/ASHA: Normal → Profunda)
+      </label>
+    </div>
+
+    <div id="summary" class="status">Buscando evaluaciones guardadas…</div>
     <div id="chartWrap" style="margin-top:14px"></div>
     <div class="legend">
       <span class="symbol"><i class="circle"></i> Oído derecho (OD)</span>
       <span class="symbol"><b class="cross">×</b> Oído izquierdo (OI)</span>
     </div>
     <div class="note">
-      <b>Limitación clínica:</b> este gráfico expresa únicamente el nivel digital relativo registrado por la aplicación. No es una audiometría clínica calibrada en dB HL ni constituye diagnóstico.
+      <b>Limitación clínica:</b> las franjas de referencia (Normal, Ligera, Leve, Moderada, Moderadamente severa, Severa, Profunda según Clark/ASHA) se muestran solo de manera orientativa/educativa. El eje vertical expresa nivel digital relativo (NO calibrado electroacústicamente según ISO 389-1) y no constituye diagnóstico médico.
     </div>
 
     <h2 style="font-size:16px;margin-top:20px">Detalle por frecuencia</h2>
-    <div id="details"></div>
+    <div id="details" class="table-wrap"></div>
 
     <div class="actions">
       <button type="button" id="fullReportBtn" disabled>Imprimir / Guardar PDF (Informe A4)</button>
@@ -75,7 +85,6 @@ footer{padding:22px;color:#7890a4;text-align:center;font-size:11.5px}
 <footer>Guardado localmente en este navegador · Validez: exploratory · No diagnóstico</footer>
 
 <script type="module">
-import { TEST_FREQUENCIES_HZ } from "./js/audiology-core.js";
 import { readSessionHistory } from "./js/session-history.js";
 import { assessSessionQuality } from "./js/session-quality.js";
 import {
@@ -83,52 +92,63 @@ import {
   buildPrintableReportHtml,
   describeResponseDetail,
   getResponseRelativeLevel,
+  getSessionFrequencies,
   modalityLabel,
   escapeHtml
 } from "./js/report-builder.js";
 import { shareReportViaWhatsApp } from "./js/whatsapp-share.js";
 
+const picker = document.getElementById("sessionPicker");
+const toggleBands = document.getElementById("toggleBands");
 const summary = document.getElementById("summary");
-const integrity = document.getElementById("integrity");
 const chartWrap = document.getElementById("chartWrap");
 const details = document.getElementById("details");
 const fullReportBtn = document.getElementById("fullReportBtn");
 const whatsappBtn = document.getElementById("whatsappBtn");
 
-function pickSession() {
-  const sessions = readSessionHistory();
-  const params = new URLSearchParams(window.location.search);
-  const requestedId = params.get("session");
-  if (requestedId) {
-    const exact = sessions.find((s) => s.id === requestedId);
-    if (exact) return exact;
+const sessions = readSessionHistory().filter((s) => Array.isArray(s.responses) && s.responses.length > 0);
+const params = new URLSearchParams(window.location.search);
+let currentId = params.get("session") || sessions[0]?.id || "";
+
+function populatePicker() {
+  if (!sessions.length) {
+    picker.innerHTML = `<option value="">Sin evaluaciones guardadas</option>`;
+    picker.disabled = true;
+    return;
   }
-  return sessions.find((s) => Array.isArray(s.responses) && s.responses.length > 0) || null;
+  picker.disabled = false;
+  picker.innerHTML = sessions.map((s) => {
+    const tag = s.modality === "pure_tone_complete" ? "Completa" : s.modality === "simplified_quick" ? "Simplificada" : "Tonal";
+    const dateStr = new Date(s.completedAt || s.createdAt).toLocaleString("es-PE");
+    const od = s.responses.filter((r) => r.ear === "right").length;
+    const oi = s.responses.filter((r) => r.ear === "left").length;
+    return `<option value="${escapeHtml(s.id)}"${s.id === currentId ? " selected" : ""}>[${tag}] ${escapeHtml(dateStr)} · OD:${od} / OI:${oi}</option>`;
+  }).join("");
 }
 
 function render() {
-  const session = pickSession();
+  const session = sessions.find((s) => s.id === currentId) || sessions[0] || null;
   if (!session) {
-    summary.textContent = "No hay ninguna evaluación guardada todavía. Realiza primero la Audiometría Completa o Simplificada y guárdala para ver tu audiograma real aquí.";
+    summary.textContent = "No hay ninguna evaluación guardada todavía. Realiza primero la Audiometría Simplificada o Completa y vuelve aquí.";
     chartWrap.innerHTML = "";
     details.textContent = "Sin respuestas registradas.";
+    fullReportBtn.disabled = true;
+    whatsappBtn.disabled = true;
     return;
   }
 
   const quality = assessSessionQuality(session);
   const dateStr = new Date(session.completedAt || session.createdAt).toLocaleString("es-PE");
   const participant = session.participant?.name ? ` · ${session.participant.name}` : "";
-  summary.textContent = `${modalityLabel(session.modality)} · ${dateStr}${participant} · ${session.responses.length}/16 puntos.`;
+  const odCount = session.responses.filter((r) => r.ear === "right").length;
+  const oiCount = session.responses.filter((r) => r.ear === "left").length;
+  summary.textContent = `${modalityLabel(session.modality)} · ${dateStr}${participant} · OD: ${odCount} puntos · OI: ${oiCount} puntos.`;
+  summary.className = "status " + (odCount > 0 && oiCount > 0 ? "good" : "warn");
 
-  integrity.style.display = "block";
-  integrity.textContent = quality.status === "complete"
-    ? "Integridad: COMPLETA (16/16 puntos registrados)."
-    : `Integridad: PARCIAL (${quality.recordedResponses}/16 puntos registrados).`;
-  integrity.className = "status " + (quality.status === "complete" ? "good" : "warn");
+  chartWrap.innerHTML = buildExploratoryAudiogramSvg(session, { theme: "dark", showBands: toggleBands.checked });
 
-  chartWrap.innerHTML = buildExploratoryAudiogramSvg(session, { theme: "dark" });
-
-  const rows = TEST_FREQUENCIES_HZ.map((freq) => {
+  const freqs = getSessionFrequencies(session);
+  const rows = freqs.map((freq) => {
     const od = session.responses.find((r) => r.ear === "right" && Number(r.frequencyHz) === freq);
     const oi = session.responses.find((r) => r.ear === "left" && Number(r.frequencyHz) === freq);
     const odLvl = getResponseRelativeLevel(od);
@@ -170,6 +190,13 @@ function render() {
   };
 }
 
+picker.addEventListener("change", () => {
+  currentId = picker.value;
+  render();
+});
+toggleBands.addEventListener("change", render);
+
+populatePicker();
 render();
 </script>
 </body>

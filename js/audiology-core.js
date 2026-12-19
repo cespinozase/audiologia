@@ -3,6 +3,7 @@
  * No genera niveles dB HL ni estima umbrales clínicos.
  */
 export const TEST_FREQUENCIES_HZ = Object.freeze([250, 500, 1000, 2000, 3000, 4000, 6000, 8000]);
+export const EXTENDED_FREQUENCIES_HZ = Object.freeze([125, 250, 500, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000]);
 export const EARS = Object.freeze(["right", "left"]);
 export const VALIDITY_STATES = Object.freeze([
   "demo",
@@ -112,7 +113,8 @@ export function recordResponse(session, {
     throw new Error("La sesión no está activa.");
   }
   if (!EARS.includes(ear)) throw new Error("Oído no válido.");
-  if (!TEST_FREQUENCIES_HZ.includes(Number(frequencyHz))) {
+  const allowedFreqs = session.modality === "pure_tone_complete" ? EXTENDED_FREQUENCIES_HZ : TEST_FREQUENCIES_HZ;
+  if (!allowedFreqs.includes(Number(frequencyHz))) {
     throw new Error("Frecuencia fuera de la secuencia definida.");
   }
   if (!["heard", "not_heard", "invalid"].includes(response)) {

@@ -1,8 +1,22 @@
-import { TEST_FREQUENCIES_HZ, EXPLORATORY_STIMULUS } from "./audiology-core.js";
+import { TEST_FREQUENCIES_HZ, EXTENDED_FREQUENCIES_HZ, EXPLORATORY_STIMULUS } from "./audiology-core.js";
 import { assessSessionQuality } from "./session-quality.js";
-import { gainToRelativeLevel } from "./audio-engine.js";
 
-export const ALL_DISPLAY_FREQUENCIES_HZ = Object.freeze([125, 250, 500, 1000, 1500, 2000, 3000, 4000, 6000, 8000]);
+export const ALL_DISPLAY_FREQUENCIES_HZ = EXTENDED_FREQUENCIES_HZ;
+
+/**
+ * Franjas orientativas basadas en Clark (1981) / ASHA.
+ * Se muestran únicamente como referencia visual educativa mientras el equipo no esté
+ * calibrado electroacústicamente según ISO 389-1.
+ */
+export const REFERENCE_BANDS = Object.freeze([
+  { label: "Normal (0–15)", min: 0, max: 15, darkFill: "#133a2c", lightFill: "#dcfce7" },
+  { label: "Ligera (16–25)", min: 15, max: 25, darkFill: "#1b3a30", lightFill: "#ecfccb" },
+  { label: "Leve (26–40)", min: 25, max: 40, darkFill: "#33341b", lightFill: "#fef9c3" },
+  { label: "Moderada (41–55)", min: 40, max: 55, darkFill: "#3d2c18", lightFill: "#ffedd5" },
+  { label: "Mod. severa (56–70)", min: 55, max: 70, darkFill: "#42221a", lightFill: "#fed7aa" },
+  { label: "Severa (71–90)", min: 70, max: 90, darkFill: "#451b22", lightFill: "#fecaca" },
+  { label: "Profunda (91–100)", min: 90, max: 100, darkFill: "#3a1426", lightFill: "#f5d0fe" }
+]);
 
 export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -16,13 +30,13 @@ export function escapeHtml(value) {
 
 export function modalityLabel(modality) {
   if (modality === "pure_tone_complete") return "Audiometría completa de tonos puros (exploratoria)";
-  if (modality === "simplified_quick") return "Audiometría simplificada (prueba rápida exploratoria)";
+  if (modality === "simplified_quick") return "Audiometría simplificada (exploratoria)";
   return "Prueba tonal exploratoria (16 puntos)";
 }
 
 export function getResponseRelativeLevel(entry) {
   if (!entry) return null;
-  if (Number.isFinite(entry.relativeLevel)) return Math.max(0, Math.min(100, Math.round(entry.relativeLevel)));
+  if (Number.isFinite(entry.relativeLevel)) return Math.max(0, Math.min(100, Number(entry.relativeLevel)));
   const rawGain = entry.digitalGainAtRelease ?? entry.digitalGainAtPerception;
   if (Number.isFinite(rawGain)) {
     const min = EXPLORATORY_STIMULUS.floorGain;
@@ -57,29 +71,24 @@ export function describeResponseDetail(entry) {
 
 export function getSessionFrequencies(session) {
   const responses = Array.isArray(session?.responses) ? session.responses : [];
-  const has125 = responses.some((r) => Number(r.frequencyHz) === 125);
-  const has1500 = responses.some((r) => Number(r.frequencyHz) === 1500);
-  if (has125 || has1500) {
-    return ALL_DISPLAY_FREQUENCIES_HZ.filter((f) =>
-      TEST_FREQUENCIES_HZ.includes(f) || responses.some((r) => Number(r.frequencyHz) === f)
-    );
-  }
+  if (session?.modality === "pure_tone_complete") return [...EXTENDED_FREQUENCIES_HZ];
+  const hasExtended = responses.some((r) => !TEST_FREQUENCIES_HZ.includes(Number(r.frequencyHz)));
+  if (hasExtended) return [...EXTENDED_FREQUENCIES_HZ];
   return [...TEST_FREQUENCIES_HZ];
 }
 
 /**
  * Construye el SVG del audiograma exploratorio con los datos REALES de la sesión.
- * Eje vertical: 0 (arriba, nivel más suave) a 100 (abajo, mayor nivel relativo),
- * igual a la convención visual de un audiograma pero rotulado honestamente como
- * nivel digital relativo (NO dB HL calibrado).
+ * Incluye opcionalmente franjas orientativas (Clark/ASHA) claramente rotuladas como referencia
+ * visual no diagnóstica.
  */
-export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
+export function buildExploratoryAudiogramSvg(session, { theme = "dark", showBands = true } = {}) {
   const responses = Array.isArray(session?.responses) ? session.responses : [];
   const freqs = getSessionFrequencies(session);
-  const x0 = 92;
-  const x1 = 852;
-  const y0 = 52;
-  const y1 = 412;
+  const x0 = 86;
+  const x1 = 766;
+  const y0 = 48;
+  const y1 = 408;
   const xs = freqs.map((_, i) => x0 + (i * (x1 - x0)) / Math.max(1, freqs.length - 1));
 
   const colors = theme === "light"
@@ -104,32 +113,38 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
       circleFill: "#091725"
     };
 
-  const yFor = (entry) => {
-    const lvl = getResponseRelativeLevel(entry);
-    const v = lvl === null ? 100 : lvl;
-    return y0 + (v / 100) * (y1 - y0);
-  };
+  const yOf = (val) => y0 + (Math.max(0, Math.min(100, val)) / 100) * (y1 - y0);
 
   const parts = [];
-  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" role="img" aria-label="Audiograma exploratorio por frecuencia y oído" style="width:100%;height:auto;display:block;background:${colors.bg};border-radius:10px">`);
-  parts.push(`<text x="472" y="26" fill="${colors.text}" text-anchor="middle" font-size="13.5" font-family="system-ui,Arial,sans-serif" font-weight="700">AUDIOGRAMA EXPLORATORIO · FRECUENCIA (Hz)</text>`);
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 478" role="img" aria-label="Audiograma exploratorio por frecuencia y oído" style="width:100%;height:auto;display:block;background:${colors.bg};border-radius:10px">`);
+  parts.push(`<text x="450" y="25" fill="${colors.text}" text-anchor="middle" font-size="13.5" font-family="system-ui,Arial,sans-serif" font-weight="700">AUDIOGRAMA EXPLORATORIO · FRECUENCIA (Hz)</text>`);
 
-  for (let lvl = 0; lvl <= 100; lvl += 10) {
-    const y = y0 + (lvl / 100) * (y1 - y0);
-    const major = lvl % 20 === 0;
-    parts.push(`<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="${major ? colors.grid : colors.gridSub}" stroke-width="${major ? 1.2 : 0.8}"/>`);
-    parts.push(`<text x="${x0 - 12}" y="${(y + 4).toFixed(1)}" fill="${colors.muted}" text-anchor="end" font-size="11" font-family="system-ui,Arial,sans-serif">${lvl}</text>`);
+  if (showBands) {
+    for (const band of REFERENCE_BANDS) {
+      const by0 = yOf(band.min);
+      const by1 = yOf(band.max);
+      const fill = theme === "light" ? band.lightFill : band.darkFill;
+      parts.push(`<rect x="${x0}" y="${by0.toFixed(1)}" width="${x1 - x0}" height="${(by1 - by0).toFixed(1)}" fill="${fill}" opacity="${theme === "light" ? "0.75" : "0.52"}"/>`);
+      parts.push(`<text x="${x1 + 8}" y="${((by0 + by1) / 2 + 4).toFixed(1)}" fill="${colors.muted}" font-size="10" font-family="system-ui,Arial,sans-serif">${band.label}</text>`);
+    }
   }
 
-  parts.push(`<text x="24" y="${((y0 + y1) / 2).toFixed(1)}" fill="${colors.muted}" text-anchor="middle" font-size="11.5" font-family="system-ui,Arial,sans-serif" transform="rotate(-90 24 ${((y0 + y1) / 2).toFixed(1)})">Nivel relativo (0 suave → 100 alto · NO dB HL)</text>`);
+  for (let lvl = 0; lvl <= 100; lvl += 10) {
+    const y = yOf(lvl);
+    const major = lvl % 20 === 0;
+    parts.push(`<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="${major ? colors.grid : colors.gridSub}" stroke-width="${major ? 1.2 : 0.8}"/>`);
+    parts.push(`<text x="${x0 - 10}" y="${(y + 4).toFixed(1)}" fill="${colors.muted}" text-anchor="end" font-size="11" font-family="system-ui,Arial,sans-serif">${lvl}</text>`);
+  }
+
+  parts.push(`<text x="22" y="${((y0 + y1) / 2).toFixed(1)}" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif" transform="rotate(-90 22 ${((y0 + y1) / 2).toFixed(1)})">Nivel relativo (0–100 · NO dB HL calibrado)</text>`);
 
   xs.forEach((x, i) => {
     parts.push(`<line x1="${x.toFixed(1)}" y1="${y0}" x2="${x.toFixed(1)}" y2="${y1}" stroke="${colors.gridSub}" stroke-width="1"/>`);
     const label = freqs[i] >= 1000 ? `${freqs[i] / 1000}k` : String(freqs[i]);
-    parts.push(`<text x="${x.toFixed(1)}" y="${y1 + 24}" fill="${colors.text}" text-anchor="middle" font-size="12" font-family="system-ui,Arial,sans-serif" font-weight="600">${label}</text>`);
+    parts.push(`<text x="${x.toFixed(1)}" y="${y1 + 22}" fill="${colors.text}" text-anchor="middle" font-size="11.5" font-family="system-ui,Arial,sans-serif" font-weight="600">${label}</text>`);
   });
 
-  parts.push(`<text x="472" y="464" fill="${colors.muted}" text-anchor="middle" font-size="11.5" font-family="system-ui,Arial,sans-serif">Eje vertical: nivel digital relativo exploratorio (NO equivale a dB HL calibrado)</text>`);
+  parts.push(`<text x="450" y="462" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif">Franjas orientativas (Clark/ASHA) solo ilustrativas · Eje vertical en nivel relativo (NO equivale a dB HL calibrado)</text>`);
 
   for (const ear of ["right", "left"]) {
     const color = ear === "right" ? colors.right : colors.left;
@@ -139,20 +154,20 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
 
     if (data.length > 1) {
       const pts = data
-        .map((r) => `${xs[freqs.indexOf(Number(r.frequencyHz))].toFixed(1)},${yFor(r).toFixed(1)}`)
+        .map((r) => `${xs[freqs.indexOf(Number(r.frequencyHz))].toFixed(1)},${yOf(getResponseRelativeLevel(r) ?? 100).toFixed(1)}`)
         .join(" ");
-      parts.push(`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.4" opacity="0.9"/>`);
+      parts.push(`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" opacity="0.92"/>`);
     }
 
     for (const r of data) {
       const x = xs[freqs.indexOf(Number(r.frequencyHz))];
-      const y = yFor(r);
+      const y = yOf(getResponseRelativeLevel(r) ?? 100);
       const opacity = r.response === "heard" ? "1" : "0.45";
       if (ear === "right") {
         parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="${colors.circleFill}" stroke="${color}" stroke-width="3" opacity="${opacity}"/>`);
       } else {
-        parts.push(`<line x1="${(x - 7).toFixed(1)}" y1="${(y - 7).toFixed(1)}" x2="${(x + 7).toFixed(1)}" y2="${(y + 7).toFixed(1)}" stroke="${color}" stroke-width="3" opacity="${opacity}"/>`);
-        parts.push(`<line x1="${(x + 7).toFixed(1)}" y1="${(y - 7).toFixed(1)}" x2="${(x - 7).toFixed(1)}" y2="${(y + 7).toFixed(1)}" stroke="${color}" stroke-width="3" opacity="${opacity}"/>`);
+        parts.push(`<line x1="${(x - 7.5).toFixed(1)}" y1="${(y - 7.5).toFixed(1)}" x2="${(x + 7.5).toFixed(1)}" y2="${(y + 7.5).toFixed(1)}" stroke="${color}" stroke-width="3" opacity="${opacity}"/>`);
+        parts.push(`<line x1="${(x + 7.5).toFixed(1)}" y1="${(y - 7.5).toFixed(1)}" x2="${(x - 7.5).toFixed(1)}" y2="${(y + 7.5).toFixed(1)}" stroke="${color}" stroke-width="3" opacity="${opacity}"/>`);
       }
     }
   }
@@ -173,11 +188,11 @@ export function buildJsonExportPayload(session, quality = assessSessionQuality(s
 }
 
 /**
- * Informe A4 limpio, bien encuadrado para Imprimir / Guardar como PDF sin cortes ni desbordamientos.
+ * Informe A4 responsive: se lee cómodo a ancho completo en celular y se encuadra perfecto en A4 al imprimir/PDF.
  */
 export function buildPrintableReportHtml(session, quality = assessSessionQuality(session)) {
   const dateText = new Date(session?.completedAt || session?.createdAt || Date.now()).toLocaleString("es-PE");
-  const svg = buildExploratoryAudiogramSvg(session, { theme: "light" });
+  const svg = buildExploratoryAudiogramSvg(session, { theme: "light", showBands: true });
   const responses = Array.isArray(session?.responses) ? session.responses : [];
   const freqs = getSessionFrequencies(session);
 
@@ -196,12 +211,11 @@ export function buildPrintableReportHtml(session, quality = assessSessionQuality
   });
 
   const calBadge = session?.audioPreparation?.completed
-    ? "Ajuste biológico por barrido completado (NO calibración electroacústica)"
+    ? "Ajuste biológico Békésy completado (NO calibración ISO 389-1)"
     : "No calibrado (evaluación exploratoria)";
 
   const participantName = session?.participant?.name || "Anónimo (sin registro)";
   const participantAge = session?.participant?.age ? `${session.participant.age} años` : "No indicada";
-
   const incidents = Array.isArray(session?.incidents) ? session.incidents : [];
   const incidentsHtml = incidents.length
     ? `<div class="box" style="margin-top:12px"><h3>Incidencias registradas</h3><ul>${incidents.map((i) => `<li><b>${escapeHtml(i.type)}</b>: ${escapeHtml(i.message)}</li>`).join("")}</ul></div>`
@@ -216,28 +230,37 @@ export function buildPrintableReportHtml(session, quality = assessSessionQuality
 <style>
 @page{size:A4 portrait;margin:12mm}
 *{box-sizing:border-box}
-body{font:12px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:#0f172a;background:#f1f5f9;margin:0;padding:18px}
-.sheet{max-width:820px;margin:0 auto;background:#ffffff;padding:24px 28px;border-radius:10px;box-shadow:0 6px 24px rgba(15,23,42,.08)}
-.header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #0f4c5c;padding-bottom:10px;margin-bottom:14px}
-.header h1{margin:0;font-size:19px;color:#0f4c5c;letter-spacing:.02em}
-.header .sub{font-size:11.5px;color:#475569;margin-top:2px}
-.header .meta{font-size:11px;color:#334155;text-align:right;white-space:nowrap}
-.warning{padding:9px 12px;background:#fff7e6;border:1px solid #d97706;border-radius:7px;margin:0 0 12px;color:#78350f;font-size:11px}
+body{font:13px/1.48 "Segoe UI",system-ui,Arial,sans-serif;color:#0f172a;background:#f1f5f9;margin:0;padding:14px}
+.sheet{max-width:860px;margin:0 auto;background:#ffffff;padding:22px 24px;border-radius:10px;box-shadow:0 6px 24px rgba(15,23,42,.08)}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:2px solid #0f4c5c;padding-bottom:10px;margin-bottom:14px}
+.header h1{margin:0;font-size:19px;color:#0f4c5c}
+.header .sub{font-size:12px;color:#475569;margin-top:2px}
+.header .meta{font-size:11.5px;color:#334155;text-align:right}
+.warning{padding:10px 12px;background:#fff7e6;border:1px solid #d97706;border-radius:7px;margin:0 0 12px;color:#78350f;font-size:11.5px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.box{border:1px solid #cbd5e1;border-radius:7px;padding:9px 12px;background:#f8fafc;break-inside:avoid}
-.box h3{margin:0 0 5px;font-size:11px;color:#0f4c5c;text-transform:uppercase;letter-spacing:.05em}
-.box p{margin:3px 0;font-size:11.5px}
-.chart-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:12px;background:#ffffff;break-inside:avoid}
-.legend{display:flex;justify-content:center;gap:24px;font-size:11.5px;margin-top:6px;color:#334155}
-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
-th,td{padding:6px 8px;border:1px solid #cbd5e1;text-align:left}
+.box{border:1px solid #cbd5e1;border-radius:7px;padding:10px 12px;background:#f8fafc;break-inside:avoid}
+.box h3{margin:0 0 5px;font-size:11.5px;color:#0f4c5c;text-transform:uppercase;letter-spacing:.04em}
+.box p{margin:3px 0;font-size:12px}
+.chart-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;background:#ffffff;break-inside:avoid}
+.legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font-size:12px;margin-top:6px;color:#334155}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;min-width:480px}
+th,td{padding:7px 8px;border:1px solid #cbd5e1;text-align:left}
 th{background:#f1f5f9;color:#0f172a;font-weight:700}
 tr{break-inside:avoid}
-.footer-note{margin-top:12px;font-size:10.5px;color:#64748b;text-align:center;border-top:1px solid #e2e8f0;padding-top:8px}
-.toolbar{max-width:820px;margin:0 auto 14px;display:flex;justify-content:flex-end;gap:10px}
-.toolbar button{padding:9px 16px;border-radius:8px;border:1px solid #0f4c5c;background:#0f4c5c;color:#fff;cursor:pointer;font-weight:600;font-size:12.5px}
+.footer-note{margin-top:14px;font-size:11px;color:#64748b;text-align:center;border-top:1px solid #e2e8f0;padding-top:8px}
+.toolbar{max-width:860px;margin:0 auto 12px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.toolbar button{padding:9px 16px;border-radius:8px;border:1px solid #0f4c5c;background:#0f4c5c;color:#fff;cursor:pointer;font-weight:600;font-size:13px}
 .toolbar button.sec{background:#fff;color:#0f4c5c}
-@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;padding:0;max-width:none}.toolbar{display:none}}
+@media (max-width:640px){
+  body{padding:6px;background:#fff}
+  .sheet{padding:12px;box-shadow:none;border-radius:0}
+  .header .meta{text-align:left}
+  .grid{grid-template-columns:1fr}
+  .toolbar{justify-content:stretch}
+  .toolbar button{flex:1}
+}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;padding:0;max-width:none}.toolbar{display:none}.table-wrap{overflow:visible}table{min-width:0}}
 </style>
 </head>
 <body>
@@ -258,7 +281,7 @@ tr{break-inside:avoid}
   </div>
 
   <div class="warning">
-    <b>AVISO IMPORTANTE:</b> Este documento corresponde a una evaluación exploratoria con niveles digitales relativos. <b>No es una audiometría clínica ni constituye diagnóstico médico</b>, y no sustituye una evaluación con audiómetro calibrado por un profesional.
+    <b>AVISO IMPORTANTE:</b> Este documento corresponde a una evaluación exploratoria con niveles digitales relativos. <b>No es una audiometría clínica ni constituye diagnóstico médico</b>, y las franjas de color son únicamente orientativas (escala Clark/ASHA) hasta contar con calibración electroacústica ISO 389-1.
   </div>
 
   <div class="grid">
@@ -266,7 +289,7 @@ tr{break-inside:avoid}
       <h3>Datos del participante</h3>
       <p><b>Nombre:</b> ${escapeHtml(participantName)}</p>
       <p><b>Edad:</b> ${escapeHtml(participantAge)}</p>
-      <p><b>Respuestas registradas:</b> ${responses.length} puntos (${escapeHtml(quality.status === "complete" ? "Completo" : "Parcial / Revisión")})</p>
+      <p><b>Puntos registrados:</b> ${responses.length} (${escapeHtml(quality.status === "complete" ? "Completo" : "Parcial / Revisión")})</p>
     </div>
     <div class="box">
       <h3>Estado técnico y condiciones</h3>
@@ -285,18 +308,20 @@ tr{break-inside:avoid}
   </div>
 
   <h3 style="margin:8px 0 4px;font-size:12px;color:#0f4c5c;text-transform:uppercase">Resultados por frecuencia</h3>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:12%">Frecuencia</th>
-        <th style="width:34%">Oído derecho (OD)</th>
-        <th style="width:10%;text-align:center">Nivel OD</th>
-        <th style="width:34%">Oído izquierdo (OI)</th>
-        <th style="width:10%;text-align:center">Nivel OI</th>
-      </tr>
-    </thead>
-    <tbody>${rows.join("")}</tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Frecuencia</th>
+          <th>Oído derecho (OD)</th>
+          <th style="text-align:center">Nivel OD</th>
+          <th>Oído izquierdo (OI)</th>
+          <th style="text-align:center">Nivel OI</th>
+        </tr>
+      </thead>
+      <tbody>${rows.join("")}</tbody>
+    </table>
+  </div>
 
   ${incidentsHtml}
 

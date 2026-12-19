@@ -1,40 +1,42 @@
 /**
  * Motor de audio Web Audio API para AUDIOLOGÍA.
- * Basado en patrones abiertos de audiometría web (Aurohear-v2, YourEar, UWAHSLAB, Békésy JS):
- * - Rango dinámico real en dBFS: -108 dBFS (silencio práctico) hasta -14 dBFS (techo seguro).
- * - Conversión exacta: gain = 10^(dBFS / 20), con silencio absoluto por debajo de -108 dBFS.
- * - Curva base perceptual por frecuencia (inspirada en sensibilidad auditiva ISO 226/RETSPL)
- *   cuando no hay calibración biológica, o compensación por frecuencia tras barrido Békésy.
- * - Rampas anti-clic de 25 ms y separación estéreo de canales (OD = +1, OI = -1, ambos = 0).
- * - Los valores siguen siendo exploratorios; NO equivalen a dB HL calibrado en laboratorio.
+ * Basado en repositorios abiertos de audiometría web (Aurohear-v2, YourEar, UWAHSLAB, ISO 8253-1):
+ * - Escala exacta 1:1 en dB: cada unidad de nivel equivale exactamente a 1.0 dB de variación.
+ * - Piso base por frecuencia inspirado en contorno ISO 226 / RETSPL (~ -106 dBFS en 1–2 kHz),
+ *   de modo que 0 sea genuinamente inaudible (sin audiogramas planos falsos en 0).
+ * - Ventana coseno elevado (Hann) de 35 ms en ataque y caída para eliminar cualquier clic ("tic-tic").
+ * - Detención limpia con breve pausa antes de un nuevo pulso para garantizar simetría exacta
+ *   entre pasadas ascendentes y descendentes.
+ * - Techo de seguridad en -14 dBFS. Los valores siguen siendo exploratorios (no ISO 389-1 de laboratorio).
  */
 
 export const AUDIO_LIMITS = Object.freeze({
-  minDbfs: -108,
+  minDbfs: -115,
   maxDbfs: -14,
-  minGain: 0.000004, // ~ -108 dBFS
-  maxGain: 0.2,      // ~ -14 dBFS (techo conservador seguro)
+  minGain: 0,
+  maxGain: 0.2,
   minRelativeLevel: 0,
   maxRelativeLevel: 100
 });
 
 /**
- * Piso aproximado en dBFS por frecuencia para audífonos estándar sin calibración de laboratorio.
- * Permite que nivel = 0 sea prácticamente inaudible en todas las frecuencias (evita que 0 siga sonando).
+ * Contorno base en dBFS para nivel 0 (inspirado en ISO 226 / RETSPL).
+ * En audífonos estándar a volumen normal del dispositivo, -106 dBFS en 1–2 kHz queda por debajo
+ * del umbral auditivo humano, evitando oír pitidos en 0.
  */
 export const DEFAULT_PERCEPTUAL_FLOOR_DBFS = Object.freeze({
-  125: -76,
-  250: -82,
-  500: -88,
-  750: -92,
-  1000: -95,
-  1500: -96,
-  2000: -96,
-  3000: -98,
-  4000: -98,
-  6000: -92,
-  8000: -88,
-  10000: -84
+  125: -84,
+  250: -93,
+  500: -101,
+  750: -104,
+  1000: -106,
+  1500: -106,
+  2000: -106,
+  3000: -109,
+  4000: -109,
+  6000: -101,
+  8000: -98,
+  10000: -94
 });
 
 export function dbfsToGain(dbfs) {
@@ -48,10 +50,6 @@ export function gainToDbfs(gain) {
   return Math.max(AUDIO_LIMITS.minDbfs, Math.min(AUDIO_LIMITS.maxDbfs, 20 * Math.log10(gain)));
 }
 
-/**
- * Obtiene el piso de referencia en dBFS para una frecuencia, usando calibración biológica
- * (si existe) o la curva base perceptual por defecto.
- */
 export function getReferenceFloorDbfs(frequencyHz, calibrationProfile = null) {
   const f = Number(frequencyHz) || 1000;
   const refMap = calibrationProfile?.referenceDbfsByFreq;
@@ -78,11 +76,10 @@ export function getReferenceFloorDbfs(frequencyHz, calibrationProfile = null) {
 }
 
 /**
- * Convierte un nivel relativo (0..100) a ganancia lineal Web Audio.
- * Si se indica frequencyHz y/o calibrationProfile, aplica el piso real en dBFS:
- * - Nivel 0 -> piso de silencio/umbral (~ -95 dBFS o referencia biológica).
- * - Cada +5 unidades -> ~ +4 dB reales.
- * - Techo estricto en -14 dBFS para seguridad auditiva.
+ * Escala exacta 1:1 en dB:
+ *   targetDbfs = referenceFloorDbfs(freq) + level
+ * - A nivel <= 0 sin calibración: ganancia estrictamente 0 (silencio absoluto, sin "tic-tic").
+ * - Cada cambio de +5 o -5 cambia exactamente 5.0 dB de forma 100% simétrica.
  */
 export function relativeLevelToGain(level, {
   frequencyHz = 1000,
@@ -95,19 +92,12 @@ export function relativeLevelToGain(level, {
     const ratio = clamped / 100;
     return minGain * Math.pow(maxGain / minGain, ratio);
   }
-  if (clamped <= 0) {
-    // En nivel 0 usamos exactamente el piso en dBFS (o silencio si <= -108)
-    return dbfsToGain(getReferenceFloorDbfs(frequencyHz, calibrationProfile) - 4);
-  }
+  if (clamped <= 0) return 0;
   const floorDbfs = getReferenceFloorDbfs(frequencyHz, calibrationProfile);
-  const span = Math.max(20, AUDIO_LIMITS.maxDbfs - floorDbfs);
-  const targetDbfs = floorDbfs + (clamped / 100) * span;
+  const targetDbfs = Math.min(AUDIO_LIMITS.maxDbfs, floorDbfs + clamped);
   return dbfsToGain(targetDbfs);
 }
 
-/**
- * Inversa aproximada: ganancia lineal -> nivel relativo 0..100.
- */
 export function gainToRelativeLevel(gain, {
   frequencyHz = 1000,
   calibrationProfile = null,
@@ -118,16 +108,15 @@ export function gainToRelativeLevel(gain, {
     const g = Math.max(minGain, Math.min(maxGain, Number(gain) || minGain));
     return Math.round((Math.log(g / minGain) / Math.log(maxGain / minGain)) * 100);
   }
+  if (!Number.isFinite(gain) || gain <= 0) return 0;
   const dbfs = gainToDbfs(gain);
   const floorDbfs = getReferenceFloorDbfs(frequencyHz, calibrationProfile);
-  const span = Math.max(20, AUDIO_LIMITS.maxDbfs - floorDbfs);
-  const ratio = (dbfs - floorDbfs) / span;
-  return Math.max(0, Math.min(100, Math.round(ratio * 100)));
+  return Math.max(0, Math.min(100, Math.round(dbfs - floorDbfs)));
 }
 
 /**
  * Extrae el perfil de referencia por frecuencia (en dBFS) a partir de una traza Békésy
- * usando puntos medios de inversiones (reversals: promedio entre picos y valles) o promedio local.
+ * usando puntos medios de inversiones (reversals: promedio entre picos y valles).
  */
 export function extractBekesyReferenceProfile(trace, targetFreqs = [125, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000]) {
   if (!Array.isArray(trace) || trace.length < 2) return {};
@@ -148,13 +137,26 @@ export function extractBekesyReferenceProfile(trace, targetFreqs = [125, 250, 50
   const result = {};
   for (const tf of targetFreqs) {
     const logTf = Math.log2(tf);
-    const nearby = source.filter((pt) => Math.abs(Math.log2(Math.max(1, pt.freq)) - logTf) <= 0.45);
+    const nearby = source.filter((pt) => Math.abs(Math.log2(Math.max(1, pt.freq)) - logTf) <= 0.42);
     if (nearby.length) {
       const avg = nearby.reduce((acc, p) => acc + p.dbfs, 0) / nearby.length;
-      result[tf] = Math.max(AUDIO_LIMITS.minDbfs, Math.min(AUDIO_LIMITS.maxDbfs - 15, Number(avg.toFixed(1))));
+      result[tf] = Math.max(AUDIO_LIMITS.minDbfs, Math.min(-35, Number(avg.toFixed(1))));
     }
   }
   return result;
+}
+
+/**
+ * Genera curva Hann (coseno elevado) de subida o bajada para eliminar clics espectrales ("tic-tic").
+ */
+function buildHannCurve(peakGain, rising = true, steps = 32) {
+  const arr = new Float32Array(steps);
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    const w = 0.5 * (1 - Math.cos(Math.PI * (rising ? t : 1 - t)));
+    arr[i] = peakGain * w;
+  }
+  return arr;
 }
 
 export function createAudioEngine() {
@@ -163,6 +165,8 @@ export function createAudioEngine() {
   let activeGain = null;
   let activePanner = null;
   let pulseTimer = null;
+  let startDelayTimer = null;
+  let activePulseNodes = new Set();
 
   async function ensureContext() {
     const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -188,15 +192,30 @@ export function createAudioEngine() {
   }
 
   function stop() {
+    if (startDelayTimer) {
+      clearTimeout(startDelayTimer);
+      startDelayTimer = null;
+    }
     if (pulseTimer) {
       clearInterval(pulseTimer);
       pulseTimer = null;
     }
+    for (const item of activePulseNodes) {
+      try {
+        if (ctx) {
+          item.gain.gain.cancelScheduledValues(ctx.currentTime);
+          item.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.008);
+          item.osc.stop(ctx.currentTime + 0.03);
+        }
+      } catch {}
+    }
+    activePulseNodes.clear();
+
     if (activeGain && ctx) {
       try {
         const now = ctx.currentTime;
         activeGain.gain.cancelScheduledValues(now);
-        activeGain.gain.setTargetAtTime(0, now, 0.01);
+        activeGain.gain.setTargetAtTime(0, now, 0.012);
       } catch {}
     }
     const osc = activeOsc;
@@ -215,10 +234,7 @@ export function createAudioEngine() {
     }
   }
 
-  /**
-   * Tono continuo controlado directamente en dBFS (para barrido Békésy real hasta silencio).
-   */
-  async function startContinuousDbfs({ frequencyHz = 125, dbfs = -60, ear = "both" } = {}) {
+  async function startContinuousDbfs({ frequencyHz = 125, dbfs = -78, ear = "both" } = {}) {
     stop();
     const audioCtx = await ensureContext();
     const now = audioCtx.currentTime;
@@ -228,7 +244,9 @@ export function createAudioEngine() {
     osc.frequency.setValueAtTime(frequencyHz, now);
     const targetGain = dbfsToGain(dbfs);
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(targetGain, now + 0.025);
+    if (targetGain > 0) {
+      gain.gain.setValueCurveAtTime(buildHannCurve(targetGain, true), now, 0.035);
+    }
     const panner = connectPan(audioCtx, gain, ear);
     osc.connect(gain);
     osc.start(now);
@@ -241,50 +259,66 @@ export function createAudioEngine() {
     if (!ctx || !activeOsc || !activeGain) return;
     const now = ctx.currentTime;
     if (Number.isFinite(frequencyHz)) {
-      activeOsc.frequency.setTargetAtTime(frequencyHz, now, 0.02);
+      activeOsc.frequency.setTargetAtTime(frequencyHz, now, 0.025);
     }
     if (Number.isFinite(dbfs)) {
-      activeGain.gain.setTargetAtTime(dbfsToGain(dbfs), now, 0.02);
+      activeGain.gain.setTargetAtTime(dbfsToGain(dbfs), now, 0.025);
     }
   }
 
   /**
-   * Tono puro pulsado (380 ms ON / 300 ms OFF) con compensación por frecuencia y calibración biológica.
+   * Tono puro pulsado con ventana Hann de 35 ms (cero clics) y silencio estricto cuando gain == 0.
+   * Introduce una pausa limpia de 55 ms al cambiar de nivel para que subida y bajada sean idénticas.
    */
   async function startPulsed({
     frequencyHz = 1000,
-    relativeLevel = 40,
+    relativeLevel = 30,
     ear = "right",
     calibrationProfile = null,
-    onMs = 380,
-    periodMs = 680
+    onMs = 420,
+    periodMs = 740
   } = {}) {
     stop();
     const audioCtx = await ensureContext();
+    const levelGain = relativeLevelToGain(relativeLevel, { frequencyHz, calibrationProfile });
+    // Si el nivel resulta en ganancia 0 (ej. 0 dB), NO crear ni disparar oscilador -> cero "tic-tic"
+    if (levelGain <= 0) return;
+
+    const riseS = 0.035;
+    const durS = onMs / 1000;
+    const riseCurve = buildHannCurve(levelGain, true);
+    const fallCurve = buildHannCurve(levelGain, false);
+
     const playPulse = () => {
       if (!ctx) return;
-      const now = ctx.currentTime;
+      const now = ctx.currentTime + 0.005;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const levelGain = relativeLevelToGain(relativeLevel, { frequencyHz, calibrationProfile });
       osc.type = "sine";
       osc.frequency.setValueAtTime(frequencyHz, now);
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(levelGain, now + 0.025);
-      gain.gain.setValueAtTime(levelGain, now + onMs / 1000 - 0.025);
-      gain.gain.linearRampToValueAtTime(0, now + onMs / 1000);
+      gain.gain.setValueCurveAtTime(riseCurve, now, riseS);
+      gain.gain.setValueAtTime(levelGain, now + riseS);
+      gain.gain.setValueCurveAtTime(fallCurve, now + durS - riseS, riseS);
       const panner = connectPan(ctx, gain, ear);
       osc.connect(gain);
       osc.start(now);
-      osc.stop(now + onMs / 1000 + 0.02);
+      osc.stop(now + durS + 0.015);
+      const handle = { osc, gain, panner };
+      activePulseNodes.add(handle);
       setTimeout(() => {
+        activePulseNodes.delete(handle);
         try { osc.disconnect(); } catch {}
         try { gain.disconnect(); } catch {}
         try { panner?.disconnect(); } catch {}
-      }, onMs + 60);
+      }, onMs + 70);
     };
-    playPulse();
-    pulseTimer = setInterval(playPulse, periodMs);
+
+    startDelayTimer = setTimeout(() => {
+      startDelayTimer = null;
+      playPulse();
+      pulseTimer = setInterval(playPulse, periodMs);
+    }, 55);
   }
 
   return {
