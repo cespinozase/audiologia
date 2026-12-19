@@ -116,7 +116,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
 .quick-controls-card{padding:18px;border:1px solid #2a4568;border-radius:16px;background:#0b172b;box-shadow:0 10px 28px #0002}
 .quick-controls-heading{display:flex;gap:10px;align-items:center;margin-bottom:14px}.quick-controls-heading>span{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#1b3d5d;color:#7fd8ec;font-size:11px;font-weight:800}.quick-controls-heading div{display:grid}.quick-controls-heading b{font-size:14px}.quick-controls-heading small{font-size:10px;color:#93a9c2}
 .quick-step-select{display:grid;grid-template-columns:1fr 1fr;gap:7px}.quick-step-select button{padding:8px 6px;border-radius:8px;font-size:10px}
-.quick-shell .q-level-controls{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px}.quick-shell .q-level-controls button{min-height:48px;border-radius:10px;background:#173654;border:1px solid #3b6c8f;font-weight:750;font-size:11px}.quick-shell .q-level-controls button:disabled{opacity:.35}
+.quick-shell .q-level-controls{display:none}.quick-shell .quick-step-select{display:none}.quick-shell .q-level-controls{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px}.quick-shell .q-level-controls button{min-height:48px;border-radius:10px;background:#173654;border:1px solid #3b6c8f;font-weight:750;font-size:11px}.quick-shell .q-level-controls button:disabled{opacity:.35}
 .quick-control-hint{font-size:10px;line-height:1.5;color:#829ab7;margin:8px 0 12px}
 .quick-nohear,.quick-results-btn{width:100%;padding:10px;border-radius:9px;font-size:11px;font-weight:700;background:#182b45;border:1px solid #415b7a;color:#dce9f7}
 .quick-results-btn{margin-top:8px;background:#0e705b;border-color:#4bd6a8;color:#fff}
@@ -168,7 +168,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
   <section class="tab-panel active" id="tab-cal">
     <div class="card">
       <h2>1. Preparación y ajuste experimental del audio</h2>
-      <p class="sub">Este barrido permite guardar dos referencias separadas para el mismo audífono: una realizada por una persona con audición normal conocida y otra por el propio usuario. Luego podrás realizar una audiometría con cada perfil y comparar ambos resultados.  Dura aproximadamente 3 minutos y 45 segundos (unos 36 segundos por octava). <b>No calibra el volumen acústico, no establece 0 dB ni convierte los resultados a dB HL.</b> Úsalo solo como referencia experimental; puedes omitirlo y realizar la prueba funcional de audio.</p>
+      <p class="sub">Este barrido permite guardar dos referencias separadas para el mismo audífono: una realizada por una persona con audición normal conocida y otra por el propio usuario. Luego podrás realizar una audiometría con cada perfil y comparar ambos resultados.  Dura aproximadamente 6 minutos y 20 segundos (unos 60 segundos por octava). <b>No calibra el volumen acústico, no establece 0 dB ni convierte los resultados a dB HL.</b> Úsalo solo como referencia experimental; puedes omitirlo y realizar la prueba funcional de audio.</p>
       <div class="bekesy-grid">
         <div>
           <div class="svg-frame" id="calChartWrap"></div>
@@ -228,7 +228,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
   <section class="tab-panel" id="tab-quick">
     <div class="quick-intro">
       <div class="quick-intro-icon">耳</div>
-      <div><h2>Audiometría simplificada</h2><p>Escucha el tono, ajusta su intensidad hasta identificar el sonido más débil que percibes y confirma. La prueba avanza automáticamente por cada frecuencia y cambia de oído al completar los ocho tonos.</p></div>
+      <div><h2>Audiometría simplificada</h2><p>Escucha cada tono y responde «Sí» o «No». El nivel cambia automáticamente en pasos descendentes de 10 y ascendentes de 5 unidades digitales relativas, con repetición para comprobar consistencia. No representa dB HL.</p></div>
     </div>
     <div class="quick-shell">
       <div class="quick-session-head">
@@ -383,6 +383,7 @@ import {
 import { assessSessionQuality } from "./js/session-quality.js";
 import { readSessionHistory, saveSessionToHistory, deleteSessionFromHistory } from "./js/session-history.js";
 import { createAmbientNoiseMonitor } from "./js/ambient-noise.js";
+import { createThresholdTracker, answerThresholdTrial } from "./js/threshold-protocol.js";
 import {
   createAudioEngine,
   relativeLevelToGain,
@@ -707,10 +708,10 @@ $("calStartStopBtn").addEventListener("click", async () => {
     $("calHoldBtn").disabled = false;
     updateCalHoldLabel();
     await engine.startContinuousDbfs({ frequencyHz: calProgressToFreq(calState.progress), dbfs: calState.dbfs, ear: "both" });
-    $("calStatus").textContent = "Barrido lento en curso (~36 s/octava): mantén presionado cuando oigas (el nivel digital disminuirá) y suelta cuando deje de oírse.";
+    $("calStatus").textContent = "Barrido experimental en curso (~60 s/octava): mantén presionado cuando oigas (el nivel digital disminuirá) y suelta cuando deje de oírse.";
     $("calStatus").className = "status good";
     const tickMs = 60;
-    const totalSweepSec = 225; // ~36 s por octava (6.32 octavas de 125 Hz a 10 kHz), produce múltiples micro-inversiones por banda como en calibracion.mp4
+    const totalSweepSec = 380; // ~60 s por octava; referencia experimental, no requisito de una norma
     calState.timer = setInterval(() => {
       if (!calState.running) return;
       calState.progress = Math.min(1, calState.progress + (tickMs / 1000) / totalSweepSec);
@@ -792,6 +793,7 @@ $("calClearSavedBtn").addEventListener("click", () => {
 // TAB 2: AUDIOMETRIA SIMPLIFICADA CON CONTROL INTERACTIVO DE NIVEL (5 unidades relativas / 2.5 unidades relativas)
 // ============================================================================
 const quickState = {
+  tracker: null,
   active: false,
   playing: false,
   ear: "right",
@@ -821,7 +823,7 @@ function updateQuickUI() {
   const f = TEST_FREQUENCIES_HZ[quickState.index];
   const recorded = quickState.session?.responses?.length || 0;
   $("quickFreqTitle").textContent = f >= 1000 ? `${f / 1000}k Hz` : `${f} Hz`;
-  $("quickEarSubtitle").textContent = `${quickState.ear === "right" ? "Oído Derecho (OD)" : "Oído Izquierdo (OI)"} · Nivel relativo: ${quickState.level} · ${recorded} / 16`;
+  $("quickEarSubtitle").textContent = `${quickState.ear === "right" ? "Oído Derecho (OD)" : "Oído Izquierdo (OI)"} · ${quickState.active ? `Nivel relativo ${quickState.level} · ${quickState.tracker?.phase === "descending" ? "búsqueda descendente" : "confirmación ascendente"}` : "Secuencia adaptativa"} · ${recorded} / 16`;
   $("quickPodRight").className = "ear-pod" + (quickState.ear === "right" ? " active-right" : "");
   $("quickPodLeft").className = "ear-pod" + (quickState.ear === "left" ? " active-left" : "");
   $("quickWave").classList.toggle("playing", quickState.playing);
@@ -849,42 +851,75 @@ async function playQuickTone() {
     frequencyHz: f,
     relativeLevel: quickState.level,
     ear: quickState.ear,
-    calibrationProfile: quickState.calibrationProfile
+    calibrationProfile: quickState.calibrationProfile,
+    onMs: 1200 + Math.round(Math.random() * 800),
+    periodMs: 3000 + Math.round(Math.random() * 1500)
   });
 }
 
 function confirmQuickPoint(heard) {
-  if (!quickState.active || !quickState.session) return;
+  if (!quickState.active || !quickState.session || !quickState.tracker) return;
+  engine.stop();
+  quickState.playing = false;
+  quickState.tracker = answerThresholdTrial(quickState.tracker, heard);
+  quickState.level = quickState.tracker.level;
+
+  if (!quickState.tracker.finished) {
+    const phaseText = quickState.tracker.phase === "descending"
+      ? "Bajando 10 unidades relativas después de una respuesta."
+      : "Subiendo 5 unidades relativas hasta volver a percibir el tono.";
+    $("quickPrompt").textContent = heard ? "Respuesta registrada: sí" : "Respuesta registrada: no";
+    $("quickStatus").textContent = `${phaseText} Nivel actual: ${quickState.level}. Pulsa «SÍ, LO ESCUCHÉ» o «NO LO ESCUCHÉ» después de cada presentación.`;
+    $("quickStatus").className = "status";
+    playQuickTone();
+    updateQuickUI();
+    return;
+  }
+
+  const result = quickState.tracker.result;
   const f = TEST_FREQUENCIES_HZ[quickState.index];
-  const cal = quickState.calibrationProfile;
-  const lvl = heard ? quickState.level : 100;
-  const gain = relativeLevelToGain(lvl, { frequencyHz: f, calibrationProfile: cal });
+  const found = result.status === "threshold_found" || result.status === "heard_at_digital_floor";
+  const lvl = found ? result.level : null;
+  const gain = Number.isFinite(lvl) ? relativeLevelToGain(lvl, { frequencyHz: f, calibrationProfile: quickState.calibrationProfile }) : null;
+  const detail = result.status === "threshold_found" ? "adaptive_threshold_found"
+    : result.status === "heard_at_digital_floor" ? "heard_at_digital_floor"
+    : result.status === "no_response_at_max_output" ? "no_response_at_max_output" : "threshold_inconclusive";
 
   recordResponse(quickState.session, {
     ear: quickState.ear,
     frequencyHz: f,
-    response: heard ? "heard" : "not_heard",
-    responseDetail: heard ? "quick_heard" : "no_perception_at_digital_floor",
-    latencyMs: 0,
+    response: found ? "heard" : "not_heard",
+    responseDetail: detail,
+    latencyMs: null,
     relativeLevel: lvl,
-    digitalGainAtPerception: heard ? gain : null,
-    digitalGainAtRelease: gain
+    digitalGainAtPerception: gain,
+    digitalGainAtRelease: gain,
+    thresholdProtocol: {
+      method: "adaptive-10-down-5-up",
+      unit: "relative-digital-level",
+      candidateAscendingLevels: result.candidateLevels,
+      trialCount: quickState.tracker.trials,
+      status: result.status
+    }
   });
   saveSessionToHistory(quickState.session);
   selectedSessionId = quickState.session.id;
   $("headerAudiogramLink").href = "./audiogram.html?session=" + encodeURIComponent(quickState.session.id);
 
+  const pointText = Number.isFinite(lvl) ? `nivel relativo ${lvl}` : "sin respuesta al máximo nivel disponible";
   if (quickState.index < TEST_FREQUENCIES_HZ.length - 1) {
     quickState.index += 1;
-    quickState.level = 30;
-    $("quickStatus").textContent = `${quickState.ear === "right" ? "OD" : "OI"} · ${f} Hz confirmado (nivel ${lvl}). Ajusta la siguiente frecuencia.`;
+    quickState.level = 50;
+    quickState.tracker = createThresholdTracker(50);
+    $("quickStatus").textContent = `${quickState.ear === "right" ? "OD" : "OI"} · ${f} Hz: ${pointText}. Siguiente frecuencia: ${TEST_FREQUENCIES_HZ[quickState.index]} Hz.`;
     $("quickStatus").className = "status good";
     playQuickTone();
   } else if (quickState.ear === "right") {
     quickState.ear = "left";
     quickState.index = 0;
-    quickState.level = 30;
-    $("quickStatus").textContent = "Oído derecho completado (8/8). Cambiando al oído izquierdo (250 Hz).";
+    quickState.level = 50;
+    quickState.tracker = createThresholdTracker(50);
+    $("quickStatus").textContent = `OD completado. ${f} Hz: ${pointText}. Cambiando al oído izquierdo.`;
     $("quickStatus").className = "status good";
     playQuickTone();
   } else {
@@ -894,13 +929,13 @@ function confirmQuickPoint(heard) {
     completeSession(quickState.session);
     saveSessionToHistory(quickState.session);
     renderHistory();
-    $("quickPrompt").textContent = "¡Audiometría simplificada completada (16/16)!";
+    $("quickPrompt").textContent = "¡Evaluación exploratoria completada!";
     $("quickMainBtn").textContent = "REPETIR EVALUACIÓN";
     $("quickViewResultsBtn").style.display = "inline-block";
-    $("quickStatus").textContent = `Ambos oídos (OD y OI) guardados. Perfil utilizado: ${calibrationLabel(quickState.calibrationProfile)}.`;
+    $("quickStatus").textContent = `Ambos oídos guardados. Secuencia adaptativa 10 abajo / 5 arriba, en unidades digitales relativas. No equivale a umbral dB HL ni a audiometría clínica. Perfil: ${calibrationLabel(quickState.calibrationProfile)}.`;
     $("quickStatus").className = "status good";
-    updateQuickUI();
   }
+  updateQuickUI();
 }
 
 $("quickMainBtn").addEventListener("click", async () => {
@@ -914,7 +949,8 @@ $("quickMainBtn").addEventListener("click", async () => {
   quickState.active = true;
   quickState.ear = "right";
   quickState.index = 0;
-  quickState.level = 30;
+  quickState.level = 50;
+  quickState.tracker = createThresholdTracker(50);
   quickState.session = createSession({
     participantName: $("participantName").value.trim(),
     age: rawAge ? Number(rawAge) : null,
@@ -923,10 +959,11 @@ $("quickMainBtn").addEventListener("click", async () => {
     audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
   });
   quickState.session.calibration = { status: cal ? "experimental_reference" : "not_calibrated", reference: cal };
-  $("quickMainBtn").textContent = "✓ OÍR SONIDO · CONFIRMAR";
-  $("quickPrompt").textContent = "Ajusta el nivel hasta apenas oír el tono y confirma";
+  $("quickMainBtn").textContent = "SÍ, LO ESCUCHÉ";
+  $("quickNoHearBtn").textContent = "NO LO ESCUCHÉ";
+  $("quickPrompt").textContent = "Responde después de cada tono: ¿lo escuchaste?";
   $("quickViewResultsBtn").style.display = "none";
-  $("quickStatus").textContent = `Tono activo: usa «− Bajar (−5)» o «+ Subir (+5)» para hallar el mínimo audible y pulsa «✓ OÍR SONIDO». Perfil: ${calibrationLabel(cal)}.`;
+  $("quickStatus").textContent = `La secuencia ajusta el nivel automáticamente: baja 10 unidades relativas tras oír y sube 5 tras no oír. Responde sí o no en cada presentación. Perfil: ${calibrationLabel(cal)}.`;
   $("quickStatus").className = "status";
   await playQuickTone();
 });
@@ -959,7 +996,8 @@ $("quickCancelBtn").addEventListener("click", () => {
   quickState.playing = false;
   quickState.ear = "right";
   quickState.index = 0;
-  quickState.level = 30;
+  quickState.level = 50;
+  quickState.tracker = null;
   quickState.session = null;
   $("quickMainBtn").textContent = "INICIAR PRUEBA";
   $("quickPrompt").textContent = "¿Puedes oír el tono? Ajusta hasta apenas escucharlo";
