@@ -812,14 +812,14 @@ async function playQuickTone() {
     frequencyHz: f,
     relativeLevel: quickState.level,
     ear: quickState.ear,
-    calibrationProfile: loadSavedCalibration()
+    calibrationProfile: quickState.calibrationProfile
   });
 }
 
 function confirmQuickPoint(heard) {
   if (!quickState.active || !quickState.session) return;
   const f = TEST_FREQUENCIES_HZ[quickState.index];
-  const cal = loadSavedCalibration();
+  const cal = quickState.calibrationProfile;
   const lvl = heard ? quickState.level : 100;
   const gain = relativeLevelToGain(lvl, { frequencyHz: f, calibrationProfile: cal });
 
@@ -859,9 +859,8 @@ function confirmQuickPoint(heard) {
     renderHistory();
     $("quickPrompt").textContent = "¡Audiometría simplificada completada (16/16)!";
     $("quickMainBtn").textContent = "NUEVA PRUEBA SIMPLIFICADA";
-    $("quickStatus").textContent += ` Perfil utilizado: ${calibrationLabel(quickState.calibrationProfile)}.`;
     $("quickViewResultsBtn").style.display = "inline-block";
-    $("quickStatus").textContent = "Ambos oídos (OD y OI) guardados en el historial.";
+    $("quickStatus").textContent = `Ambos oídos (OD y OI) guardados. Perfil utilizado: ${calibrationLabel(quickState.calibrationProfile)}.`;
     $("quickStatus").className = "status good";
     updateQuickUI();
   }
@@ -872,7 +871,8 @@ $("quickMainBtn").addEventListener("click", async () => {
     confirmQuickPoint(true);
     return;
   }
-  const cal = loadSavedCalibration();
+  const cal = snapshotCalibration(loadSavedCalibration());
+  quickState.calibrationProfile = cal;
   const rawAge = $("participantAge").value.trim();
   quickState.active = true;
   quickState.ear = "right";
@@ -885,6 +885,7 @@ $("quickMainBtn").addEventListener("click", async () => {
     validityState: "exploratory",
     audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
   });
+  quickState.session.calibration = { status: cal ? "experimental_reference" : "not_calibrated", reference: cal };
   $("quickMainBtn").textContent = "✓ OÍR SONIDO (Confirmar y siguiente)";
   $("quickPrompt").textContent = "Ajusta el nivel hasta apenas oír el tono y confirma";
   $("quickViewResultsBtn").style.display = "none";
@@ -1036,12 +1037,13 @@ function updateCompleteUI() {
 
 async function playCompleteTone() {
   try {
+    if (!compState.calibrationProfile) compState.calibrationProfile = snapshotCalibration(loadSavedCalibration());
     compState.playing = true;
     await engine.startPulsed({
       frequencyHz: compCurrentFreq(),
       relativeLevel: compState.level,
       ear: compState.ear,
-      calibrationProfile: loadSavedCalibration()
+      calibrationProfile: compState.calibrationProfile
     });
     updateCompleteUI();
   } catch (e) {
@@ -1057,7 +1059,7 @@ async function playCompleteTone() {
 function upsertCompleteSession() {
   const count = compCountTotal();
   if (count === 0) return null;
-  const cal = loadSavedCalibration();
+  const cal = compState.calibrationProfile;
   const rawAge = $("participantAge").value.trim();
   const session = createSession({
     participantName: $("participantName").value.trim(),
@@ -1066,6 +1068,7 @@ function upsertCompleteSession() {
     validityState: "exploratory",
     audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
   });
+  session.calibration = { status: cal ? "experimental_reference" : "not_calibrated", reference: snapshotCalibration(cal) };
   if (compState.sessionId) session.id = compState.sessionId;
   else compState.sessionId = session.id;
 
