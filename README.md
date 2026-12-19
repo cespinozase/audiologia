@@ -8,8 +8,8 @@ La rama `main` contiene:
 - Una interfaz responsive de prueba tonal con círculo de ocho frecuencias y selección de oído izquierdo/derecho.
 - Activación de Web Audio y reproducción de tonos senoidales.
 - Manifiesto instalable y caché de recursos estáticos para apertura offline de la interfaz.
-- Secuencia automática de ocho frecuencias por oído, primero OD y luego OI.
-- Registro exploratorio de tono percibido o no percibido; la sesión se cierra al completar los 16 puntos.
+- Secuencia automática de ocho frecuencias por oído, primero OD y luego OI. La liberación del botón registra el instante en que el usuario deja de percibir el tono y prepara inmediatamente la siguiente frecuencia.
+- Seguimiento perceptual exploratorio con rampa digital descendente; registra tiempo de liberación y ganancia digital relativa. La sesión se cierra al completar los 16 puntos.
 - Verificaciones manuales de preparación, audífonos y ambiente.
 - Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
 - Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
@@ -35,11 +35,11 @@ La rama `main` contiene:
 ## Etapas pendientes
 
 - Calibración electroacústica real por dispositivo, canal y transductor.
-- Algoritmo audiométrico adaptativo validado; la interfaz actual no estima umbrales.
+- Conectar y validar un algoritmo audiométrico adaptativo de presentaciones discretas; la interfaz actual registra un punto perceptual continuo por frecuencia, no estima umbrales.
 - Control de ruido con instrumento y procedimiento validados.
 - Integrar la puerta de seguridad clínica con el flujo futuro de medición, sin permitir excepciones desde la interfaz.
 - Conectar el audiograma a umbrales válidos únicamente después de calibración y validación electroacústica.
-- Prueba de dígitos, historial e informe PDF.
+- Generación de PDF descargable directo y flujo de compartir/WhatsApp.
 - Esquema de datos y políticas RLS propios.
 - Envío por WhatsApp con consentimiento y backend seguro.
 
