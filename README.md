@@ -9,7 +9,7 @@ La rama `main` contiene:
 - Activación de Web Audio y reproducción de tonos senoidales.
 - Manifiesto instalable y caché de recursos estáticos para apertura offline de la interfaz.
 - Secuencia automática de ocho frecuencias por oído, primero OD y luego OI. La liberación del botón registra el instante en que el usuario deja de percibir el tono y prepara inmediatamente la siguiente frecuencia.
-- Seguimiento perceptual exploratorio con rampa digital descendente; registra tiempo de liberación y ganancia digital relativa. La sesión se cierra al completar los 16 puntos.
+- Seguimiento perceptual exploratorio con rampa digital descendente: el usuario inicia el estímulo, presiona al percibirlo y libera al dejar de percibirlo. Se registran ambos instantes, sus ganancias digitales relativas y la hora del estímulo; la sesión se cierra al completar los 16 puntos.
 - Verificaciones manuales de preparación, audífonos y ambiente.
 - Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
 - Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
