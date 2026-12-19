@@ -97,7 +97,7 @@ Deno.serve(async (req: Request) => {
       if (phone && (phone.length < 8 || phone.length > 15)) return reply({ error: "Número WhatsApp inválido. Incluye código de país." }, 400);
       if (consent && !phone) return reply({ error: "Se requiere un número para autorizar el envío." }, 400);
 
-      const existingRes = await rest(`audiology_records?session_id=eq.${encodeURIComponent(session.id)}&select=id,report_token`);
+      const existingRes = await rest(`audiology_records?session_id=eq.${encodeURIComponent(session.id)}&select=id,report_token,whatsapp_status,whatsapp_phone`);
       if (!existingRes.ok) return reply({ error: "No se pudo verificar el registro." }, 500);
       const existing = await existingRes.json();
       const token = existing[0]?.report_token || crypto.randomUUID();
@@ -123,7 +123,9 @@ Deno.serve(async (req: Request) => {
       });
       if (!save.ok) return reply({ error: "No se pudo guardar el informe en la base de datos." }, 500);
       const savedRows = await save.json();
-      if (phone && consent) {
+      const alreadySent = Boolean(phone && consent && existing[0]?.whatsapp_status === "sent" && existing[0]?.whatsapp_phone === phone);
+      if (alreadySent) status = "sent";
+      if (phone && consent && !alreadySent) {
         const result = await sendWhatsApp(phone, name, token);
         status = result.status;
         sentId = result.messageId || null;
