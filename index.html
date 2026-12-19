@@ -910,16 +910,18 @@ function confirmQuickPoint(heard) {
   const result = quickState.tracker.result;
   const f = TEST_FREQUENCIES_HZ[quickState.index];
   const found = result.status === "threshold_found" || result.status === "heard_at_digital_floor";
+  const noResponse = result.status === "no_response_at_max_output";
   const lvl = found ? result.level : null;
   const gain = Number.isFinite(lvl) ? relativeLevelToGain(lvl, { frequencyHz: f, calibrationProfile: quickState.calibrationProfile }) : null;
   const detail = result.status === "threshold_found" ? "adaptive_threshold_found"
     : result.status === "heard_at_digital_floor" ? "heard_at_digital_floor"
-    : result.status === "no_response_at_max_output" ? "no_response_at_max_output" : "threshold_inconclusive";
+    : result.status === "no_response_at_max_output" ? "no_response_at_max_output"
+    : result.status === "variable_responses" ? "variable_responses" : "threshold_inconclusive";
 
   recordResponse(quickState.session, {
     ear: quickState.ear,
     frequencyHz: f,
-    response: found ? "heard" : "not_heard",
+    response: found ? "heard" : noResponse ? "not_heard" : "invalid",
     responseDetail: detail,
     latencyMs: null,
     relativeLevel: lvl,

@@ -48,6 +48,8 @@ export function describeResponseDetail(entry) {
     return "Seguía percibiendo al límite digital";
   }
   if (entry.responseDetail === "no_response_at_max_output") return "Sin respuesta al máximo nivel digital disponible (sin umbral numérico)";
+  if (entry.responseDetail === "variable_responses") return "Respuestas variables: no se confirmó un umbral reproducible";
+  if (entry.responseDetail === "threshold_inconclusive") return "Secuencia inconclusa: umbral no confirmado";
   if (entry.responseDetail === "no_perception_at_digital_floor" || entry.response === "not_heard") {
     return "Sin percepción hasta el límite seguro";
   }
