@@ -64,11 +64,14 @@ describe("núcleo de dominio audiológico", () => {
 
   it("conserva el inicio y el final del intervalo perceptual", () => {
     const session = createSession();
-    const result = recordResponse(session, { ear: "right", frequencyHz: 250, response: "heard", responseDetail: "perception_interval_recorded", perceptionOnsetMs: 420, digitalGainAtPerception: 0.012, latencyMs: 2100, digitalGainAtRelease: 0.0015 });
+    const result = recordResponse(session, { ear: "right", frequencyHz: 250, response: "heard", responseDetail: "perception_interval_recorded", perceptionOnsetMs: 420, digitalGainAtPerception: 0.012, latencyMs: 2100, digitalGainAtRelease: 0.0015, stimulusStartedAt: "2026-12-18T20:00:00.000Z", perceptionOnsetAt: "2026-12-18T20:00:00.420Z", stimulusEndedAt: "2026-12-18T20:00:02.100Z" });
     expect(result.response).toBe("heard");
     expect(result.perceptionOnsetMs).toBe(420);
     expect(result.digitalGainAtPerception).toBe(0.012);
     expect(result.digitalGainAtRelease).toBe(0.0015);
+    expect(result.stimulusStartedAt).toBe("2026-12-18T20:00:00.000Z");
+    expect(result.perceptionOnsetAt).toBe("2026-12-18T20:00:00.420Z");
+    expect(result.stimulusEndedAt).toBe("2026-12-18T20:00:02.100Z");
     expect(result.interpretation).toBe("exploratory_only");
   });
 
