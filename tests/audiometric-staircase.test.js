@@ -21,16 +21,24 @@ describe("exploratory adaptive staircase", () => {
     recordStaircaseResponse(s, "heard");
     expect(s.reversals).toBe(2);
   });
-  it("requires two heard ascending presentations at the same relative level", () => {
+  it("does not count misses as threshold responses", () => {
     const s = createStaircase();
-    // Two complete ascents return to level 75.
+    recordStaircaseResponse(s, "not_heard");
+    recordStaircaseResponse(s, "heard");
+    recordStaircaseResponse(s, "not_heard");
+    recordStaircaseResponse(s, "not_heard");
+    recordStaircaseResponse(s, "not_heard");
+    expect(s.completed).toBe(false);
+  });
+  it("stops after two heard ascending presentations at the same relative level", () => {
+    const s = createStaircase();
     recordStaircaseResponse(s, "not_heard"); // 70, starts ascent
     recordStaircaseResponse(s, "heard");     // 75, ascending hit #1
     recordStaircaseResponse(s, "not_heard"); // 65
-    recordStaircaseResponse(s, "not_heard"); // 70
-    recordStaircaseResponse(s, "not_heard"); // 75, ascending miss #2
-    recordStaircaseResponse(s, "heard");     // 80, ascending hit #1 at 80
-    expect(s.completed).toBe(false);
+    recordStaircaseResponse(s, "not_heard"); // 70, starts ascent
+    recordStaircaseResponse(s, "heard");     // 75, ascending hit #2
+    expect(s.completed).toBe(true);
+    expect(s.outcome).toBe("exploratory_2_of_3_same_level");
     expect(staircaseSummary(s).clinicalInterpretation).toBeNull();
   });
   it("rejects invalid responses and levels", () => {
