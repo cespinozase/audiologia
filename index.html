@@ -7,110 +7,24 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>AUDIOLOGÍA | Evaluación Auditiva Digital</title>
 <style>
-:root{color-scheme:dark;--bg:#07111c;--panel:#0e1f32;--panel2:#091624;--line:#223f58;--cyan:#3ed5e6;--muted:#99b0c4;--white:#eff7ff;--red:#ff5c6c;--blue:#5ea8ff;--amber:#f2c46e;--green:#32d296}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -15%,#16344a 0,#07111c 58%);color:var(--white);font:15px/1.48 Inter,system-ui,Segoe UI,sans-serif}
-header{padding:10px clamp(14px,3.5vw,44px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #1d3448;background:#07111ceb;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}
-.brand{display:flex;align-items:center;gap:11px}
-.brandmark{width:36px;height:36px;border:1px solid #36788a;border-radius:11px;display:grid;place-items:center;color:var(--cyan);font-size:20px}
-.brand strong{letter-spacing:.12em;font-size:13.5px;display:block}
-.brand small{color:var(--muted);font-size:11px}
-.top-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{border:1px solid #745d2f;color:#f4da9f;background:#2a2317;padding:5px 11px;border-radius:20px;font-size:11.5px;font-weight:600}
-.badge.ok{border-color:#26795a;color:#9ef5cf;background:#102e24}
-.noise-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #2a4c66;background:#0b1c2d;color:var(--white);padding:5px 11px;border-radius:20px;font-size:11.5px;cursor:pointer}
-.noise-pill .dot-ind{width:9px;height:9px;border-radius:50%;background:#6b8299}
-.noise-pill.acceptable{border-color:#26795a;background:#0f2c22}.noise-pill.acceptable .dot-ind{background:var(--green)}
-.noise-pill.caution{border-color:#8a6b2e;background:#2b2213}.noise-pill.caution .dot-ind{background:var(--amber)}
-.noise-pill.high{border-color:#a53c4a;background:#36141b}.noise-pill.high .dot-ind{background:var(--red)}
-.nav-link{color:var(--cyan);font-size:12px;text-decoration:none;border:1px solid #2a5b6f;padding:6px 12px;border-radius:20px;background:#0c2233;font-weight:600}
-.nav-link:hover{background:#13354d}
-main{max-width:1180px;margin:18px auto 50px;padding:0 16px}
-.notice{border:1px solid #6c572b;background:#262016;color:#f4dca7;padding:10px 14px;border-radius:11px;font-size:12.5px;margin-bottom:14px}
-.noise-banner{display:none;border:1px solid #a53c4a;background:#34151c;color:#ffd0d6;padding:10px 14px;border-radius:11px;font-size:12.5px;margin-bottom:14px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.noise-banner.show{display:flex}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
-.tab-btn{padding:11px 12px;border-radius:12px;border:1px solid #223f58;background:#0c1b2b;color:#bed3e5;font-weight:600;font-size:13px;cursor:pointer;text-align:center;transition:.15s}
-.tab-btn:hover{border-color:#3a6a8c;color:#fff}
-.tab-btn.active{background:linear-gradient(135deg,#114c61,#153559);border-color:var(--cyan);color:#fff;box-shadow:0 4px 18px #0004}
-.tab-panel{display:none}.tab-panel.active{display:block}
-.card{background:linear-gradient(155deg,#112438,#0c1928);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 14px 36px #0003}
-.card h2{margin:0 0 4px;font-size:18px}
-.sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
-button,input{font:inherit;color:var(--white);background:#091725;border:1px solid #2a4962;border-radius:10px;padding:10px 14px}
-button{cursor:pointer;transition:.15s}
-button:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
-button:disabled{opacity:.42;cursor:not-allowed}
-.primary{background:#0e6c7a;border-color:#3ed5e6;font-weight:700}
-.green-btn{background:linear-gradient(135deg,#189e6e,#14b882);border-color:#4ae5b1;color:#fff;font-weight:700}
-.red-btn{background:#52202a;border-color:#b8485a;color:#ffe6ea;font-weight:700}
-.soft{background:#122b40}
-.sm{padding:6px 10px;font-size:12px;border-radius:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.status{border:1px solid #26455d;background:#081623;padding:10px 13px;border-radius:10px;color:#c3d7e7;font-size:12.5px;margin-top:12px}
-.status.good{border-color:#256a50;color:#a9f5d2;background:#0d251e}
-.status.warn{border-color:#7c612a;color:#f6dea7;background:#262015}
-
-/* TAB 1: CALIBRACION BEKESY (calibracion.mp4) */
-.bekesy-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:16px;align-items:stretch}
-.svg-frame{background:#081420;border:1px solid #223e56;border-radius:12px;padding:10px}
-.bekesy-hold{width:100%;min-height:175px;border-radius:14px;border:2px solid #3c6988;background:linear-gradient(160deg,#16324a,#0c1f31);color:#fff;font-size:15px;font-weight:700;padding:18px;text-align:center;line-height:1.45;touch-action:none;user-select:none}
-.bekesy-hold.holding{border-color:var(--green);background:linear-gradient(160deg,#155e47,#0e3d2f);box-shadow:0 0 28px #32d29633}
-.bekesy-hold small{display:block;margin-top:8px;font-weight:500;color:#cfe4f5;font-size:12.5px}
-
-/* TAB 2: AUDIOMETRIA SIMPLIFICADA (examen de audiometria simplicado.mp4) */
-.quick-shell{max-width:540px;margin:0 auto;background:linear-gradient(175deg,#182a68,#101d4a 60%,#0b1536);border:1px solid #324a94;border-radius:22px;padding:20px;text-align:center}
-.quick-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
-.freq-chip{background:#213780;border:1px solid #4864b8;padding:7px 14px;border-radius:12px;text-align:left}
-.freq-chip strong{display:block;font-size:17px;line-height:1.1}
-.freq-chip small{color:#a9bcf5;font-size:11px}
-.wave-badge{width:42px;height:42px;border-radius:50%;border:1px solid #4f6bc2;background:#1b2f70;display:grid;place-items:center;font-size:18px}
-.wave-badge.playing{animation:pulseWave 1s infinite alternate;border-color:#50e3c2;background:#164a5b}
-@keyframes pulseWave{from{transform:scale(.95);box-shadow:0 0 0 0 #50e3c244}to{transform:scale(1.06);box-shadow:0 0 0 12px #50e3c200}}
-.q-circle-wrap{display:grid;place-items:center;margin:10px 0 14px}
-.q-circle{width:min(290px,74vw);aspect-ratio:1;position:relative;display:grid;place-items:center}
-.q-ring{position:absolute;inset:14px;border:2px dashed #4560b5;border-radius:50%;background:radial-gradient(circle,#26409644 0,#13235c33 65%,transparent 68%)}
-.q-node{position:absolute;width:36px;height:36px;border-radius:50%;border:2px solid #526dc4;background:#182a66;color:#d6e2ff;display:grid;place-items:center;font-size:10px;font-weight:700;z-index:2}
-.q-node.done{background:#188f68;border-color:#5ef2c0;color:#fff}
-.q-node.current{background:#3462eb;border-color:#98e8ff;transform:scale(1.14);box-shadow:0 0 16px #58c7ff88}
-.qn0{left:calc(50% - 18px);top:-2px}.qn1{right:14%;top:12%}.qn2{right:-2px;top:calc(50% - 18px)}.qn3{right:14%;bottom:12%}.qn4{left:calc(50% - 18px);bottom:-2px}.qn5{left:14%;bottom:12%}.qn6{left:-2px;top:calc(50% - 18px)}.qn7{left:14%;top:12%}
-.ear-visual{display:flex;gap:14px;align-items:center;justify-content:center;z-index:3}
-.ear-pod{width:62px;height:82px;border-radius:20px;border:2px solid #4960a8;background:#1a2b6688;display:grid;place-items:center;font-size:24px;font-weight:800;color:#7f95d6;opacity:.42;transition:.2s}
-.ear-pod.active-right{opacity:1;border-color:#ff7280;background:#4d1e32;color:#fff;box-shadow:0 0 22px #ff5c6c55}
-.ear-pod.active-left{opacity:1;border-color:#68b2ff;background:#173d70;color:#fff;box-shadow:0 0 22px #5ea8ff55}
-.q-level-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
-.q-level-controls button{padding:11px 10px;font-weight:700;background:#1d347d;border-color:#5373d4}
-.q-action{width:100%;padding:14px 18px;font-size:15.5px;border-radius:99px;margin-top:6px}
-
-/* TAB 3: AUDIOMETRIA COMPLETA (examen de audiometria completa.mp4) */
-.complete-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:16px;align-items:start}
-.ear-radio{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.ear-radio button{padding:10px;font-weight:700}
-.ear-radio button.active-right{background:#4d1f2b;border-color:var(--red);color:#ffe5e8}
-.ear-radio button.active-left{background:#16395c;border-color:var(--blue);color:#dff0ff}
-.tone-btn-stack{display:grid;gap:9px;margin:10px 0}
-.tone-btn-stack button{padding:13px 14px;font-size:14.5px;width:100%}
-.nav-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-
-/* TAB 4: RESULTADOS E HISTORIAL */
-.results-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.85fr);gap:16px;align-items:start}
-.field-row{display:grid;grid-template-columns:1fr 90px;gap:8px;margin:10px 0}
-.field-row label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-.field-row input{width:100%;padding:8px 10px;font-size:13px}
-.history-list{max-height:420px;overflow:auto}
-.history-item{border:1px solid #244057;background:#091725;border-radius:11px;padding:10px 12px;margin-bottom:8px;font-size:12px}
-.history-item.selected{border-color:var(--cyan);background:#0f273b}
-.history-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
-@media(max-width:900px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bekesy-grid,.complete-grid,.results-grid{grid-template-columns:1fr}}
-@media(max-width:520px){.tabs{grid-template-columns:1fr}.card{padding:14px}}
+:root{color-scheme:dark;--bg:#07111c;--panel:#0e1f32;--line:#223f58;--cyan:#3ed5e6;--muted:#99b0c4;--white:#eff7ff;--red:#ff5c6c;--blue:#5ea8ff;--amber:#f2c46e;--green:#32d296}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#16344a 0,#07111c 58%);color:var(--white);font:15px/1.48 Inter,system-ui,Segoe UI,sans-serif}header{padding:9px clamp(14px,3vw,38px);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #1d3448;background:#07111ceb;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px}.brandmark{width:34px;height:34px;border:1px solid #36788a;border-radius:10px;display:grid;place-items:center;color:var(--cyan);font-size:19px}.brand strong{letter-spacing:.12em;font-size:13px;display:block}.brand small{color:var(--muted);font-size:10.5px}.top-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.badge{border:1px solid #745d2f;color:#f4da9f;background:#2a2317;padding:4px 9px;border-radius:20px;font-size:10.5px;font-weight:600}.badge.ok{border-color:#26795a;color:#9ef5cf;background:#102e24}.noise-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #2a4c66;background:#0b1c2d;color:var(--white);padding:5px 10px;border-radius:20px;font-size:11px;cursor:pointer}.noise-pill .dot-ind{width:8px;height:8px;border-radius:50%;background:#6b8299}.noise-pill.acceptable{border-color:#26795a;background:#0f2c22}.noise-pill.acceptable .dot-ind{background:var(--green)}.noise-pill.caution{border-color:#8a6b2e;background:#2b2213}.noise-pill.caution .dot-ind{background:var(--amber)}.noise-pill.high{border-color:#a53c4a;background:#36141b}.noise-pill.high .dot-ind{background:var(--red)}.nav-link{color:var(--cyan);font-size:11px;text-decoration:none;border:1px solid #2a5b6f;padding:5px 10px;border-radius:20px;background:#0c2233;font-weight:600}
+main{max-width:1480px;margin:15px auto 42px;padding:0 18px}.notice{border:1px solid #6c572b;background:#262016;color:#f4dca7;padding:9px 12px;border-radius:10px;font-size:11.5px;margin-bottom:12px}.noise-banner{display:none;border:1px solid #a53c4a;background:#34151c;color:#ffd0d6;padding:9px 12px;border-radius:10px;font-size:11.5px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.noise-banner.show{display:flex}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:3px}.tab-btn{flex:1;min-width:140px;padding:8px 11px;border-radius:9px;border:1px solid #223f58;background:#0c1b2b;color:#bed3e5;font-weight:600;font-size:11.5px;cursor:pointer;text-align:center;white-space:nowrap}.tab-btn.active{background:linear-gradient(135deg,#114c61,#153559);border-color:var(--cyan);color:#fff}.tab-panel{display:none}.tab-panel.active{display:block}.card{background:linear-gradient(155deg,#112438,#0c1928);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 10px 28px #0002}.card h2{margin:0 0 3px;font-size:17px}.sub{color:var(--muted);font-size:11.5px;margin:0 0 11px}
+button,input,select{font:inherit;color:var(--white);background:#091725;border:1px solid #2a4962;border-radius:8px;padding:7px 10px}button{cursor:pointer;transition:.15s;font-size:12px}button:hover:not(:disabled){filter:brightness(1.13)}button:disabled{opacity:.42;cursor:not-allowed}.primary{background:#0e6c7a;border-color:#3ed5e6;font-weight:700}.green-btn{background:linear-gradient(135deg,#189e6e,#14b882);border-color:#4ae5b1;color:#fff;font-weight:700}.red-btn{background:#52202a;border-color:#b8485a;color:#ffe6ea;font-weight:700}.soft{background:#122b40}.sm{padding:5px 8px;font-size:10.5px;border-radius:7px}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.status{border:1px solid #26455d;background:#081623;padding:8px 11px;border-radius:9px;color:#c3d7e7;font-size:11.5px;margin-top:9px}.status.good{border-color:#256a50;color:#a9f5d2;background:#0d251e}.status.warn{border-color:#7c612a;color:#f6dea7;background:#262015}
+.bekesy-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,.8fr);gap:14px;align-items:stretch}.svg-frame{background:#081420;border:1px solid #223e56;border-radius:10px;padding:8px}.bekesy-hold{width:100%;min-height:112px;border-radius:11px;border:2px solid #3c6988;background:linear-gradient(160deg,#16324a,#0c1f31);color:#fff;font-size:14px;font-weight:700;padding:14px;text-align:center;line-height:1.4;touch-action:none;user-select:none}.bekesy-hold.holding{border-color:var(--green);background:linear-gradient(160deg,#155e47,#0e3d2f)}.bekesy-hold small{display:block;margin-top:6px;font-weight:500;color:#cfe4f5;font-size:11px}
+.quick-shell{max-width:900px;margin:0 auto;background:linear-gradient(175deg,#182a68,#101d4a 60%,#0b1536);border:1px solid #324a94;border-radius:16px;padding:14px;text-align:center}.quick-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}.freq-chip{background:#213780;border:1px solid #4864b8;padding:6px 11px;border-radius:10px;text-align:left}.freq-chip strong{display:block;font-size:15px;line-height:1.1}.freq-chip small{color:#a9bcf5;font-size:10px}.wave-badge{width:34px;height:34px;border-radius:50%;border:1px solid #4f6bc2;background:#1b2f70;display:grid;place-items:center;font-size:15px}.wave-badge.playing{animation:pulseWave 1s infinite alternate;border-color:#50e3c2;background:#164a5b}@keyframes pulseWave{from{transform:scale(.95)}to{transform:scale(1.05)}}.q-circle-wrap{display:grid;place-items:center;margin:0 auto 4px}.q-circle{width:min(260px,65vw);aspect-ratio:1;position:relative;display:grid;place-items:center}.q-ring{position:absolute;inset:12px;border:2px dashed #4560b5;border-radius:50%;background:radial-gradient(circle,#26409644 0,#13235c33 65%,transparent 68%)}.q-node{position:absolute;width:32px;height:32px;border-radius:50%;border:2px solid #526dc4;background:#182a66;color:#d6e2ff;display:grid;place-items:center;font-size:9px;font-weight:700;z-index:2}.q-node.done{background:#188f68;border-color:#5ef2c0;color:#fff}.q-node.current{background:#3462eb;border-color:#98e8ff;transform:scale(1.12);box-shadow:0 0 14px #58c7ff88}.qn0{left:calc(50% - 16px);top:-2px}.qn1{right:14%;top:12%}.qn2{right:-2px;top:calc(50% - 16px)}.qn3{right:14%;bottom:12%}.qn4{left:calc(50% - 16px);bottom:-2px}.qn5{left:14%;bottom:12%}.qn6{left:-2px;top:calc(50% - 16px)}.qn7{left:14%;top:12%}.ear-visual{display:flex;gap:12px;align-items:center;justify-content:center;z-index:3}.ear-pod{width:54px;height:68px;border-radius:17px;border:2px solid #4960a8;background:#1a2b6688;display:grid;place-items:center;font-size:21px;font-weight:800;color:#7f95d6;opacity:.42}.ear-pod.active-right{opacity:1;border-color:#ff7280;background:#4d1e32;color:#fff}.ear-pod.active-left{opacity:1;border-color:#68b2ff;background:#173d70;color:#fff}.q-level-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 5px}.q-level-controls button{padding:9px;font-weight:700;background:#1d347d;border-color:#5373d4}.q-action{width:auto;min-width:250px;padding:9px 18px;font-size:13px;border-radius:30px;margin-top:4px}
+.complete-grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(245px,.8fr);gap:14px;align-items:start}.ear-radio{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}.ear-radio button{padding:8px;font-weight:700}.ear-radio button.active-right{background:#4d1f2b;border-color:var(--red);color:#ffe5e8}.ear-radio button.active-left{background:#16395c;border-color:var(--blue);color:#dff0ff}.tone-btn-stack{display:grid;gap:7px;margin:8px 0}.tone-btn-stack button{padding:9px 10px;font-size:12px;width:100%}.nav-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.results-grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(250px,.75fr);gap:13px;align-items:start}.results-chart{width:100%;min-height:350px}.results-chart svg{width:100%;height:auto;max-height:70vh}.field-row{display:grid;grid-template-columns:1.5fr 100px;gap:7px;margin:8px 0}.field-row label{font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}.field-row input,.field-row select{width:100%;padding:7px 9px;font-size:12px}.history-list{max-height:520px;overflow:auto}.history-item{border:1px solid #244057;background:#091725;border-radius:9px;padding:9px 10px;margin-bottom:7px;font-size:11px}.history-item.selected{border-color:var(--cyan);background:#0f273b}.history-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.form-grid{display:grid;grid-template-columns:1.4fr .7fr .8fr 1.3fr;gap:8px}.form-grid label{font-size:10.5px;color:var(--muted);display:grid;gap:4px}.form-grid input,.form-grid select{width:100%;padding:8px 9px;font-size:12px}.consent-line{font-size:11px;color:#c7d9e8;display:flex;gap:8px;align-items:flex-start;margin-top:8px}.consent-line input{margin-top:2px}.admin-link{float:right;color:var(--cyan);font-size:11px;text-decoration:none}footer{margin-top:22px;color:#71889d;font-size:10.5px;text-align:center}
+@media(max-width:920px){.tabs{overflow:visible;flex-wrap:wrap}.tab-btn{min-width:calc(50% - 4px)}.bekesy-grid,.complete-grid,.results-grid{grid-template-columns:1fr}.results-chart{min-height:0}.history-list{max-height:280px}}@media(max-width:600px){main{padding:0 10px}.card{padding:11px}.form-grid{grid-template-columns:1fr 1fr}.field-row{grid-template-columns:1fr 85px}.tab-btn{min-width:calc(50% - 4px);font-size:10px;padding:7px 5px}header{position:relative}.top-tools{width:100%}.q-circle{width:min(235px,70vw)}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <div class="brandmark">◖</div>
-    <div><strong>AUDIOLOGÍA</strong><small>Evaluación Auditiva Digital · Sin registro</small></div>
+    <div><strong>AUDIOLOGÍA</strong><small>Evaluación Auditiva Digital · Informe exploratorio</small></div>
   </div>
   <div class="top-tools">
     <button type="button" class="noise-pill" id="toggleNoise" title="Indicador relativo de ruido ambiental (micrófono, sin grabar)">
@@ -120,7 +34,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
     <select id="activeProfileSelect" aria-label="Perfil de audífono activo" style="padding:5px 9px;font-size:11.5px;border-radius:18px;max-width:210px"></select>
     <button type="button" class="sm soft" id="detectHeadphoneBtn" title="Detectar audífono Bluetooth/USB conectado">🎧 Detectar</button>
     <span class="badge" id="undefined">AUDIO NO VERIFICADO</span>
-    <a class="nav-link" id="headerAudiogramLink" href="./audiogram.html">Ver audiograma</a>
+    <a class="nav-link" id="headerAudiogramLink" href="./audiogram.html">Audiograma</a><a class="nav-link" href="./owner.html">Panel propietario</a>
   </div>
 </header>
 
@@ -307,22 +221,24 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
   <section class="tab-panel" id="tab-results">
     <div class="results-grid">
       <section class="card">
-        <h2>4. Resultados, Audiograma e Informe</h2>
+        <a class="admin-link" href="./owner.html">Acceso propietario ↗</a><h2>4. Resultado e informe</h2>
         <p class="sub">Muestra ambos oídos (<b style="color:var(--red)">○ OD</b> y <b style="color:var(--blue)">× OI</b>) con los datos reales de la evaluación seleccionada o recién guardada.</p>
-        <div class="field-row">
-          <label>Nombre para el informe (opcional)<input type="text" id="participantName" placeholder="Ej. Ana Pérez" maxlength="80"></label>
-          <label>Edad<input type="number" id="participantAge" placeholder="—" min="1" max="120"></label>
+        <div class="form-grid">
+          <label>Nombre (opcional)<input type="text" id="participantName" placeholder="Nombre y apellidos" maxlength="80"></label>
+          <label>Edad (opcional)<input type="number" id="participantAge" placeholder="—" min="1" max="120"></label>
+          <label>Sexo (opcional)<select id="participantSex"><option value="">No especificado</option><option value="female">Femenino</option><option value="male">Masculino</option><option value="other">Otro</option><option value="prefer_not_to_say">Prefiero no decirlo</option></select></label>
+          <label>WhatsApp con código de país<input type="tel" id="participantPhone" placeholder="51987654321" inputmode="tel" maxlength="18"></label>
         </div>
-        <div id="resultsChartWrap" class="svg-frame" style="margin-top:10px"></div>
+        <label class="consent-line"><input type="checkbox" id="whatsappConsent"><span>Autorizo el envío de este informe exploratorio al número de WhatsApp indicado. Nombre, edad y sexo son opcionales.</span></label>
+        <div id="resultsChartWrap" class="svg-frame results-chart" style="margin-top:10px"></div>
         <div class="status" id="resultsSummary">Aún no has completado ni seleccionado una evaluación.</div>
         <div class="row" style="margin-top:12px">
           <button type="button" class="soft" id="resOpenAudiogram" disabled>Ver audiograma comparativo</button>
           <button type="button" class="primary" id="resPrintCompPdf" disabled>PDF Comparativo (Ambas)</button>
           <button type="button" class="soft" id="resPrintPdf" disabled>PDF Sesión activa</button>
-          <button type="button" class="green-btn" id="resShareWhatsApp" disabled>Enviar por WhatsApp</button>
-          <button type="button" class="soft" id="resExportJson" disabled>Descargar JSON</button>
+          <button type="button" class="green-btn" id="resShareWhatsApp" disabled>Guardar y enviar informe</button>
         </div>
-        <div class="status" id="shareHint" style="font-size:11.5px">En móviles compatibles, «Enviar por WhatsApp» comparte el archivo del informe directamente; en escritorio abre WhatsApp con el resumen y puedes adjuntar el PDF generado desde «Imprimir / Guardar PDF».</div>
+        <div class="status" id="shareHint" style="font-size:11.5px">El informe se guardará en la base de datos. Si indicas un WhatsApp y autorizas el envío, se remitirá automáticamente cuando el servicio esté configurado. También puedes generar el PDF aquí.</div>
       </section>
 
       <aside class="card">
@@ -330,13 +246,13 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
           <h2 style="margin:0">Evaluaciones guardadas</h2>
           <button type="button" class="sm soft" id="refreshHistory">Actualizar</button>
         </div>
-        <p class="sub">Guardadas localmente en este navegador, sin crear cuenta.</p>
+        <p class="sub">Historial de este dispositivo. El archivo centralizado está en el panel del propietario.</p>
         <div id="historyList" class="history-list">Cargando historial…</div>
       </aside>
     </div>
   </section>
 
-  <footer>AUDIOLOGÍA · Evaluación exploratoria · Sin registro · Sin calibración acústica trazable · No diagnóstico</footer>
+  <footer>AUDIOLOGÍA · Evaluación exploratoria · Registro protegido · Sin calibración acústica trazable · No diagnóstico</footer>
 </main>
 
 <script type="module">
@@ -365,6 +281,7 @@ import {
   escapeHtml
 } from "./js/report-builder.js";
 import { shareReportViaWhatsApp } from "./js/whatsapp-share.js";
+import { saveCloudRecord } from "./js/cloud-records.js";
 import {
   readHeadphoneProfiles,
   saveHeadphoneProfile,
@@ -1233,10 +1150,9 @@ function syncParticipantFieldsToSession(session) {
   const name = $("participantName").value.trim();
   const rawAge = $("participantAge").value.trim();
   const age = rawAge && Number.isInteger(Number(rawAge)) && Number(rawAge) >= 1 && Number(rawAge) <= 120 ? Number(rawAge) : null;
-  if (name || age !== null) {
-    session.participant = { name: name || session.participant?.name || "", age: age ?? session.participant?.age ?? null };
-    saveSessionToHistory(session);
-  }
+  const sex = $("participantSex").value || null;
+  session.participant = { ...(session.participant || {}), name, age, sex };
+  saveSessionToHistory(session);
 }
 
 function renderSelectedResult() {
@@ -1249,7 +1165,6 @@ function renderSelectedResult() {
   $("resPrintCompPdf").disabled = !(latestComplete || latestQuick);
   $("resPrintPdf").disabled = !enabled;
   $("resShareWhatsApp").disabled = !enabled;
-  $("resExportJson").disabled = !enabled;
 
   if (!enabled) {
     $("resultsChartWrap").innerHTML = `<div style="padding:36px 14px;text-align:center;color:var(--muted)">Sin datos aún. Realiza la Audiometría Simplificada o Completa para visualizar ambos oídos aquí.</div>`;
@@ -1281,24 +1196,46 @@ function openReportWindow(session) {
   w.document.close();
 }
 
-function downloadJson(session) {
-  syncParticipantFieldsToSession(session);
-  const payload = buildJsonExportPayload(session);
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `audiologia-${(session.id || "sesion").slice(0, 8)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 async function triggerWhatsApp(session) {
   syncParticipantFieldsToSession(session);
-  const html = buildPrintableReportHtml(session);
-  await shareReportViaWhatsApp(session, html);
+  const phone = $("participantPhone").value.trim();
+  const consent = $("whatsappConsent").checked;
+  if (phone && !consent) {
+    $("shareHint").textContent = "Para enviar por WhatsApp debes marcar la autorización de envío.";
+    $("shareHint").className = "status warn";
+    return;
+  }
+  if (consent && !phone) {
+    $("shareHint").textContent = "Ingresa el número de WhatsApp con código de país o desmarca la autorización para guardar sin enviar.";
+    $("shareHint").className = "status warn";
+    return;
+  }
+  const button = $("resShareWhatsApp");
+  button.disabled = true;
+  button.textContent = "Guardando informe…";
+  $("shareHint").textContent = "Guardando la sesión y preparando el envío seguro…";
+  try {
+    const result = await saveCloudRecord(session, { participant: session.participant, whatsappPhone: phone, whatsappConsent: consent });
+    if (result.whatsapp_status === "sent") {
+      $("shareHint").textContent = "Informe guardado y enviado por WhatsApp correctamente.";
+      $("shareHint").className = "status good";
+    } else if (result.whatsapp_status === "api_not_configured") {
+      $("shareHint").textContent = "Informe guardado en la base de datos. El envío automático está pendiente de configurar la API oficial de WhatsApp Business.";
+      $("shareHint").className = "status warn";
+    } else if (!phone) {
+      $("shareHint").textContent = "Informe guardado en la base de datos. No se envió WhatsApp porque no se indicó un número.";
+      $("shareHint").className = "status good";
+    } else {
+      $("shareHint").textContent = "Informe guardado, pero WhatsApp no confirmó el envío. Revisa el número o la configuración del servicio.";
+      $("shareHint").className = "status warn";
+    }
+  } catch (error) {
+    $("shareHint").textContent = "No se pudo guardar en la base de datos: " + (error.message || "error de conexión") + ". El registro local se conserva.";
+    $("shareHint").className = "status warn";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Guardar y enviar informe";
+  }
 }
 
 function renderHistory() {
@@ -1354,10 +1291,6 @@ $("resPrintPdf").addEventListener("click", () => {
 $("resShareWhatsApp").addEventListener("click", () => {
   const s = getSelectedSession();
   if (s) triggerWhatsApp(s);
-});
-$("resExportJson").addEventListener("click", () => {
-  const s = getSelectedSession();
-  if (s) downloadJson(s);
 });
 $("refreshHistory").addEventListener("click", () => {
   renderHistory();
