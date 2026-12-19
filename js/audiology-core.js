@@ -4,6 +4,13 @@
  */
 export const TEST_FREQUENCIES_HZ = Object.freeze([250, 500, 1000, 2000, 3000, 4000, 6000, 8000]);
 export const EARS = Object.freeze(["right", "left"]);
+export const VALIDITY_STATES = Object.freeze([
+  "demo",
+  "exploratory",
+  "calibrated_pending_validation",
+  "clinically_validated"
+]);
+export const PROTOCOL_VERSION = "exploratory-v2";
 
 // Envolvente digital experimental: no representa dB SPL ni dB HL.
 export const EXPLORATORY_STIMULUS = Object.freeze({
@@ -40,22 +47,62 @@ export function calculateExploratoryFadeDurationMs({
   return 20 * Math.log10(startGain / floorGain) / attenuationDbPerSecond * 1000;
 }
 
-export function createSession({ participantName = "", age = null } = {}) {
+export function createSession({
+  participantName = "",
+  age = null,
+  modality = "pure_tone_exploratory",
+  validityState = "exploratory",
+  audioPreparation = null,
+  ambientNoise = null,
+  observations = ""
+} = {}) {
+  const safeValidity = VALIDITY_STATES.includes(validityState) ? validityState : "exploratory";
   return {
     id: globalThis.crypto?.randomUUID?.() ?? `session-${Date.now()}`,
     createdAt: new Date().toISOString(),
+    protocolVersion: PROTOCOL_VERSION,
+    modality: String(modality || "pure_tone_exploratory"),
+    validityState: safeValidity,
     participant: {
       name: String(participantName).trim(),
       age: Number.isInteger(Number(age)) && Number(age) >= 1 && Number(age) <= 120 ? Number(age) : null
     },
     status: "in_progress",
     calibration: { status: "not_calibrated", reference: null },
+    audioPreparation: audioPreparation && typeof audioPreparation === "object" ? audioPreparation : null,
+    ambientNoise: ambientNoise && typeof ambientNoise === "object" ? ambientNoise : null,
+    observations: String(observations ?? "").trim(),
     device: {
       userAgent: globalThis.navigator?.userAgent ?? "unknown",
       audioOutput: "not_verified"
     },
+    incidents: [],
     responses: []
   };
+}
+
+export function recordSessionIncident(session, {
+  type = "general",
+  message = "",
+  ear = null,
+  frequencyHz = null,
+  metadata = null
+} = {}) {
+  if (!session || typeof session !== "object") {
+    throw new Error("Sesión no válida para registrar incidencia.");
+  }
+  if (!Array.isArray(session.incidents)) session.incidents = [];
+  const incident = {
+    id: globalThis.crypto?.randomUUID?.() ?? `incident-${session.incidents.length + 1}`,
+    type: String(type || "general"),
+    message: String(message || "").trim(),
+    ear: EARS.includes(ear) ? ear : null,
+    frequencyHz: TEST_FREQUENCIES_HZ.includes(Number(frequencyHz)) ? Number(frequencyHz) : null,
+    metadata: metadata && typeof metadata === "object" ? metadata : null,
+    recordedAt: new Date().toISOString()
+  };
+  session.incidents.push(incident);
+  return incident;
 }
 
 export function recordResponse(session, {

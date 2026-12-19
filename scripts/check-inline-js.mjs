@@ -12,7 +12,18 @@ for (const htmlPath of ["index.html", "audiogram.html"]) {
     sources.push({ label: htmlPath + " inline script " + (index + 1), source: match[2] });
   }
 }
-for (const jsPath of ["sw.js", "js/audiology-core.js", "js/session-quality.js", "js/audiogram-classification.js", "js/clinical-readiness.js"]) {
+for (const jsPath of [
+  "sw.js",
+  "js/audiology-core.js",
+  "js/session-quality.js",
+  "js/audiogram-classification.js",
+  "js/audiometric-staircase.js",
+  "js/clinical-readiness.js",
+  "js/session-history.js",
+  "js/ambient-noise.js",
+  "js/report-builder.js",
+  "js/whatsapp-share.js"
+]) {
   sources.push({
     label: jsPath,
     source: readFileSync(new URL("../" + jsPath, import.meta.url), "utf8")

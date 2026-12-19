@@ -10,9 +10,10 @@ La rama `main` contiene:
 - Manifiesto instalable y caché de recursos estáticos para apertura offline de la interfaz.
 - Secuencia automática de ocho frecuencias por oído, primero OD y luego OI. La liberación del botón registra el instante en que el usuario deja de percibir el tono y prepara inmediatamente la siguiente frecuencia.
 - Seguimiento perceptual exploratorio con rampa digital descendente: el usuario inicia el estímulo, presiona al percibirlo y libera al dejar de percibirlo. Se registran ambos instantes, sus ganancias digitales relativas y la hora del estímulo; la sesión se cierra al completar los 16 puntos.
-- Comprobación inicial sencilla: reproduce un tono de prueba de 1 kHz y la persona confirma si lo escucha; si no, puede subir un punto el volumen y repetir. No pide datos ni conocimientos técnicos. Esta comprobación funcional no sustituye una calibración electroacústica.
-- Conservación local de la sesión en el navegador, sin registro ni inicio de sesión.
-- Diagrama final que lee la última sesión local y representa las respuestas de OD/OI por frecuencia, con simbología de círculos y cruces. El eje vertical expresa únicamente ganancia digital relativa, no dB HL: [audiogram.html](./audiogram.html).
+- Comprobación inicial guiada (Paso 1): verificación funcional de audífonos con tono de 1 kHz con rampas anti-clic, prueba por oído (OD/OI/ambos), ajuste sencillo de nivel cómodo y práctica del botón `PERCIBO`. No pide datos ni conocimientos técnicos y no sustituye una calibración electroacústica.
+- Indicador opcional de ruido ambiental relativo en dBFS mediante micrófono (sin grabar ni guardar audio; no equivale a un sonómetro calibrado en dB SPL).
+- Conservación local de la sesión en el navegador, sin registro ni inicio de sesión, con recuperación de historial, exportación JSON, informe imprimible/PDF con gráfico embebido y envío de resumen por WhatsApp hacia un número de destino configurable en `js/whatsapp-share.js` (`WHATSAPP_CONFIG.destinationPhone`).
+- Diagrama final que lee la sesión local (o cualquier sesión del historial vía `?session=<id>`) y representa las respuestas reales de OD/OI por frecuencia, con simbología de círculos rojos y cruces azules, estado de integridad y tabla detallada. El eje vertical expresa únicamente ganancia digital relativa, no dB HL: [audiogram.html](./audiogram.html).
 - Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
 - Resultados locales y exploratorios; la aplicación no afirma calibración electroacústica ni expresa resultados en dB HL.
 - Evaluación de integridad del registro: 16 puntos esperados, ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.
