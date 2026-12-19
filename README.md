@@ -11,7 +11,7 @@ La rama `main` contiene:
 - Secuencia automática de ocho frecuencias por oído, primero OD y luego OI. La liberación del botón registra el instante en que el usuario deja de percibir el tono y prepara inmediatamente la siguiente frecuencia.
 - Seguimiento perceptual exploratorio con rampa digital descendente: el usuario inicia el estímulo, presiona al percibirlo y libera al dejar de percibirlo. Se registran ambos instantes, sus ganancias digitales relativas y la hora del estímulo; la sesión se cierra al completar los 16 puntos.
 - Preparación simplificada sin registro de cuenta: activación del audio y verificación manual de audífonos, comodidad y ambiente. No solicita certificados ni datos técnicos de calibración.
-- Exportación local del registro de sesión en JSON, conservando el orden de respuestas y condiciones declaradas.
+- Conservación local de la sesión en el navegador, sin registro ni inicio de sesión.
 - Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
 - Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
 - Resultados locales y exploratorios; la aplicación no afirma calibración electroacústica ni expresa resultados en dB HL.
@@ -40,8 +40,8 @@ La rama `main` contiene:
 - Control de ruido con instrumento y procedimiento validados.
 - Integrar la puerta de seguridad clínica con el flujo futuro de medición, sin permitir excepciones desde la interfaz.
 - Conectar el audiograma a umbrales válidos únicamente después de calibración y validación electroacústica.
-- Generación de PDF descargable directo y flujo de compartir/WhatsApp.
-- Integración de envío de informes por WhatsApp al finalizar la sesión (pendiente).
+- Informe final y acción para compartir el resumen por WhatsApp al completar los 16 puntos.
+- El botón de WhatsApp prepara el resumen y abre la aplicación para que el usuario elija a quién enviarlo; no requiere cuenta ni número guardado en el sistema.
 - Envío por WhatsApp con consentimiento y backend seguro.
 
 ## Publicación
