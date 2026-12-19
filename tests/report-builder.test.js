@@ -47,7 +47,7 @@ describe("report-builder", () => {
     const html = buildPrintableReportHtml(session);
     expect(html).not.toContain("<script>alert(1)</script>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
-    expect(html).toContain("NO es una audiometría clínica");
+    expect(html).toContain("No es una audiometría clínica");
     expect(html).toContain("Ruido elevado de prueba");
 
     const jsonPayload = buildJsonExportPayload(session);

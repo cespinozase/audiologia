@@ -39,7 +39,7 @@ describe("whatsapp-share", () => {
     expect(text).toContain("\nOÍDO DERECHO (OD):\n");
     expect(text).toContain("\nOÍDO IZQUIERDO (OI):\n");
     expect(text).not.toContain("\\n");
-    expect(text).toContain("No equivale a una audiometría clínica");
+    expect(text).toContain("NO es audiometría clínica");
   });
 
   it("construye URL wa.me sin número cuando no está configurado y con número cuando se provee", () => {

@@ -15,6 +15,7 @@ for (const htmlPath of ["index.html", "audiogram.html"]) {
 for (const jsPath of [
   "sw.js",
   "js/audiology-core.js",
+  "js/audio-engine.js",
   "js/session-quality.js",
   "js/audiogram-classification.js",
   "js/audiometric-staircase.js",

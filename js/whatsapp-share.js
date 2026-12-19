@@ -1,11 +1,10 @@
 import { TEST_FREQUENCIES_HZ } from "./audiology-core.js";
 import { assessSessionQuality } from "./session-quality.js";
+import { modalityLabel, getResponseRelativeLevel } from "./report-builder.js";
 
 /**
  * Configuración desacoplada del número de WhatsApp de destino.
- * Dejar vacío hasta que el responsable del proyecto defina el número final.
- * Cuando se configure (ej. "51999999999", con código de país sin "+"),
- * el enlace wa.me dirigirá el resumen a ese número sin modificar el algoritmo de prueba.
+ * Dejar vacío hasta definir el número final (ej. "51999999999").
  */
 export const WHATSAPP_CONFIG = Object.freeze({
   destinationPhone: ""
@@ -17,17 +16,12 @@ export function normalizeWhatsAppPhone(phone) {
 
 function responseLabel(entry) {
   if (!entry) return "Sin registro";
-  if (entry.responseDetail === "perception_interval_recorded") {
-    return "Percibió el tono (inicio y fin registrados)";
-  }
-  if (entry.responseDetail === "perceived_at_digital_floor") {
-    return "Percibió el tono hasta el límite digital";
-  }
+  const lvl = getResponseRelativeLevel(entry);
   if (entry.response === "heard") {
-    return "Percibió el tono";
+    return lvl !== null ? `Percibido (nivel rel. ${lvl})` : "Percibió el tono";
   }
   if (entry.response === "not_heard") {
-    return "Sin percepción al límite digital";
+    return "Sin percepción hasta límite seguro";
   }
   return "Ensayo no válido";
 }
@@ -47,18 +41,15 @@ export function buildWhatsAppSummaryText(session, quality = assessSessionQuality
   });
 
   const qualityText = quality.status === "complete"
-    ? `Registro íntegro (${quality.recordedResponses}/${quality.expectedResponses} puntos)`
-    : quality.status === "review_required"
-      ? `Requiere revisión (${quality.recordedResponses}/${quality.expectedResponses} puntos)`
-      : `Incompleto (${quality.recordedResponses}/${quality.expectedResponses} puntos)`;
+    ? `Completo (${quality.recordedResponses}/${quality.expectedResponses} puntos)`
+    : `Parcial (${quality.recordedResponses}/${quality.expectedResponses} puntos)`;
 
   const lines = [
-    "RESULTADO DE EVALUACIÓN AUDITIVA EXPLORATORIA — AUDIOLOGÍA",
+    "INFORME AUDITIVO EXPLORATORIO — AUDIOLOGÍA",
     `Fecha: ${dateText}`,
     participantLine,
-    `Modalidad: ${session.modality === "pure_tone_exploratory" ? "Prueba tonal exploratoria (16 puntos)" : (session.modality || "Prueba tonal exploratoria")}`,
-    `Estado de integridad: ${qualityText}`,
-    `Estado de validez: ${session.validityState || "exploratory"} (no calibrado electroacústicamente)`,
+    `Modalidad: ${modalityLabel(session.modality)}`,
+    `Estado: ${qualityText} · Validez: ${session.validityState || "exploratory"}`,
     "",
     "OÍDO DERECHO (OD):",
     ...formatEar("right"),
@@ -66,8 +57,7 @@ export function buildWhatsAppSummaryText(session, quality = assessSessionQuality
     "OÍDO IZQUIERDO (OI):",
     ...formatEar("left"),
     "",
-    "AVISO IMPORTANTE:",
-    "Este resumen refleja respuestas exploratorias con ganancia digital relativa. No equivale a una audiometría clínica en dB HL ni sustituye evaluación profesional."
+    "AVISO: Resultado exploratorio en nivel relativo (NO es audiometría clínica ni dB HL). Si guardaste el informe PDF desde «Imprimir / Guardar PDF», puedes adjuntarlo en este chat."
   ];
 
   return lines.join("\n");
@@ -81,4 +71,37 @@ export function buildWhatsAppShareUrl(session, {
   const digits = normalizeWhatsAppPhone(destinationPhone);
   const base = digits ? `https://wa.me/${digits}` : "https://wa.me/";
   return `${base}?text=${encodeURIComponent(text)}`;
+}
+
+/**
+ * Intenta compartir el archivo HTML/informe directamente usando Web Share API (móviles compatibles);
+ * si el navegador no soporta compartir archivos, abre WhatsApp (wa.me) con el resumen estructurado.
+ */
+export async function shareReportViaWhatsApp(session, reportHtml, {
+  destinationPhone = WHATSAPP_CONFIG.destinationPhone,
+  quality = assessSessionQuality(session)
+} = {}) {
+  const summaryText = buildWhatsAppSummaryText(session, quality);
+  if (typeof File !== "undefined" && globalThis.navigator?.canShare && globalThis.navigator?.share && reportHtml) {
+    try {
+      const file = new File(
+        [reportHtml],
+        `informe-audiologia-${(session.id || "sesion").slice(0, 8)}.html`,
+        { type: "text/html" }
+      );
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: "Informe Auditivo Exploratorio — AUDIOLOGÍA",
+          text: summaryText,
+          files: [file]
+        });
+        return { method: "web_share_file" };
+      }
+    } catch (err) {
+      if (err?.name === "AbortError") return { method: "cancelled" };
+    }
+  }
+  const url = buildWhatsAppShareUrl(session, { destinationPhone, quality });
+  globalThis.open?.(url, "_blank", "noopener,noreferrer");
+  return { method: "wa_me_text", url };
 }
