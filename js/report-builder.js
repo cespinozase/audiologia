@@ -14,9 +14,9 @@ export function escapeHtml(value) {
 }
 
 export function modalityLabel(modality) {
-  if (modality === "pure_tone_complete") return "Audiometría completa de tonos puros (exploratoria)";
-  if (modality === "simplified_quick") return "Audiometría simplificada (exploratoria)";
-  return "Prueba tonal exploratoria (16 puntos)";
+  if (modality === "pure_tone_complete") return "Prueba tonal extendida (exploratoria)";
+  if (modality === "simplified_quick") return "Prueba tonal simplificada (exploratoria)";
+  return "Prueba tonal exploratoria";
 }
 
 export function getResponseRelativeLevel(entry) {
