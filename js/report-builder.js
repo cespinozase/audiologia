@@ -3,21 +3,6 @@ import { assessSessionQuality } from "./session-quality.js";
 
 export const ALL_DISPLAY_FREQUENCIES_HZ = EXTENDED_FREQUENCIES_HZ;
 
-/**
- * Franjas orientativas basadas en Clark (1981) / ASHA.
- * Se muestran únicamente como referencia visual educativa mientras el equipo no esté
- * calibrado electroacústicamente según ISO 389-1.
- */
-export const REFERENCE_BANDS = Object.freeze([
-  { label: "Normal (0–15)", min: 0, max: 15, darkFill: "#133a2c", lightFill: "#dcfce7" },
-  { label: "Ligera (16–25)", min: 15, max: 25, darkFill: "#1b3a30", lightFill: "#ecfccb" },
-  { label: "Leve (26–40)", min: 25, max: 40, darkFill: "#33341b", lightFill: "#fef9c3" },
-  { label: "Moderada (41–55)", min: 40, max: 55, darkFill: "#3d2c18", lightFill: "#ffedd5" },
-  { label: "Mod. severa (56–70)", min: 55, max: 70, darkFill: "#42221a", lightFill: "#fed7aa" },
-  { label: "Severa (71–90)", min: 70, max: 90, darkFill: "#451b22", lightFill: "#fecaca" },
-  { label: "Profunda (91–100)", min: 90, max: 100, darkFill: "#3a1426", lightFill: "#f5d0fe" }
-]);
-
 export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;",
@@ -82,7 +67,7 @@ export function getSessionFrequencies(session) {
  * Incluye opcionalmente franjas orientativas (Clark/ASHA) claramente rotuladas como referencia
  * visual no diagnóstica.
  */
-export function buildExploratoryAudiogramSvg(session, { theme = "dark", showBands = true } = {}) {
+export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
   const responses = Array.isArray(session?.responses) ? session.responses : [];
   const freqs = getSessionFrequencies(session);
   const x0 = 86;
@@ -119,15 +104,6 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark", showBand
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 478" role="img" aria-label="Audiograma exploratorio por frecuencia y oído" style="width:100%;height:auto;display:block;background:${colors.bg};border-radius:10px">`);
   parts.push(`<text x="450" y="25" fill="${colors.text}" text-anchor="middle" font-size="13.5" font-family="system-ui,Arial,sans-serif" font-weight="700">AUDIOGRAMA EXPLORATORIO · FRECUENCIA (Hz)</text>`);
 
-  if (showBands) {
-    for (const band of REFERENCE_BANDS) {
-      const by0 = yOf(band.min);
-      const by1 = yOf(band.max);
-      const fill = theme === "light" ? band.lightFill : band.darkFill;
-      parts.push(`<rect x="${x0}" y="${by0.toFixed(1)}" width="${x1 - x0}" height="${(by1 - by0).toFixed(1)}" fill="${fill}" opacity="${theme === "light" ? "0.75" : "0.52"}"/>`);
-      parts.push(`<text x="${x1 + 8}" y="${((by0 + by1) / 2 + 4).toFixed(1)}" fill="${colors.muted}" font-size="10" font-family="system-ui,Arial,sans-serif">${band.label}</text>`);
-    }
-  }
 
   for (let lvl = 0; lvl <= 100; lvl += 10) {
     const y = yOf(lvl);
@@ -144,7 +120,7 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark", showBand
     parts.push(`<text x="${x.toFixed(1)}" y="${y1 + 22}" fill="${colors.text}" text-anchor="middle" font-size="11.5" font-family="system-ui,Arial,sans-serif" font-weight="600">${label}</text>`);
   });
 
-  parts.push(`<text x="450" y="462" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif">Franjas orientativas (Clark/ASHA) solo ilustrativas · Eje vertical en nivel relativo (NO equivale a dB HL calibrado)</text>`);
+  parts.push(`<text x="450" y="462" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif">Eje vertical: nivel digital relativo 0–100 · No equivale a dB HL</text>`);
 
   for (const ear of ["right", "left"]) {
     const color = ear === "right" ? colors.right : colors.left;
@@ -211,7 +187,7 @@ export function buildComparativeReportHtml(completeSession, quickSession) {
     if (!session) {
       return `<div class="box" style="margin-bottom:14px"><h3>${escapeHtml(title)}</h3><p>No existe todavía una evaluación guardada de esta modalidad.</p></div>`;
     }
-    const svg = buildExploratoryAudiogramSvg(session, { theme: "light", showBands: true });
+    const svg = buildExploratoryAudiogramSvg(session, { theme: "light" });
     const freqs = getSessionFrequencies(session);
     const responses = Array.isArray(session.responses) ? session.responses : [];
     const avgOd = computeExploratoryFourFreqAverage(session, "right");
@@ -301,7 +277,7 @@ th{background:#f1f5f9}
  */
 export function buildPrintableReportHtml(session, quality = assessSessionQuality(session)) {
   const dateText = new Date(session?.completedAt || session?.createdAt || Date.now()).toLocaleString("es-PE");
-  const svg = buildExploratoryAudiogramSvg(session, { theme: "light", showBands: true });
+  const svg = buildExploratoryAudiogramSvg(session, { theme: "light" });
   const responses = Array.isArray(session?.responses) ? session.responses : [];
   const freqs = getSessionFrequencies(session);
 
@@ -320,7 +296,7 @@ export function buildPrintableReportHtml(session, quality = assessSessionQuality
   });
 
   const calBadge = session?.audioPreparation?.completed
-    ? "Ajuste biológico Békésy completado (NO calibración ISO 389-1)"
+    ? "Preparación experimental por barrido completada (NO es calibración acústica)"
     : "No calibrado (evaluación exploratoria)";
 
   const participantName = session?.participant?.name || "Anónimo (sin registro)";
@@ -390,7 +366,7 @@ tr{break-inside:avoid}
   </div>
 
   <div class="warning">
-    <b>AVISO IMPORTANTE:</b> Este documento corresponde a una evaluación exploratoria con niveles digitales relativos. <b>No es una audiometría clínica ni constituye diagnóstico médico</b>, y las franjas de color son únicamente orientativas (escala Clark/ASHA) hasta contar con calibración electroacústica ISO 389-1.
+    <b>AVISO IMPORTANTE:</b> Este documento corresponde a una evaluación exploratoria con niveles digitales relativos. <b>No es una audiometría clínica ni constituye diagnóstico médico</b>. El nivel mostrado no equivale a dB HL.
   </div>
 
   <div class="grid">
