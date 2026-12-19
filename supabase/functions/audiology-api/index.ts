@@ -174,10 +174,39 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "resend_whatsapp") {
+      const email = await ownerEmail(req);
+      if (!email) return reply({ error: "Acceso no autorizado. Tu correo no está habilitado como propietario." }, 403);
+      const sessionId = String(body.session_id || "").trim().slice(0, 120);
+      if (!sessionId) return reply({ error: "Falta el código de sesión." }, 400);
+      const lookup = await rest(`audiology_records?session_id=eq.${encodeURIComponent(sessionId)}&select=session_id,participant_name,report_token,whatsapp_phone,whatsapp_consent`);
+      if (!lookup.ok) return reply({ error: "No se pudo recuperar la evaluación." }, 500);
+      const rows = await lookup.json();
+      if (!rows.length) return reply({ error: "Evaluación no encontrada." }, 404);
+      const record = rows[0];
+      if (!record.whatsapp_consent || !record.whatsapp_phone) {
+        return reply({ error: "No existe autorización y número de WhatsApp para este informe." }, 409);
+      }
+      const result = await sendWhatsApp(record.whatsapp_phone, record.participant_name || "Participante", record.report_token);
+      const updatedAt = new Date().toISOString();
+      const patch = await rest(`audiology_records?session_id=eq.${encodeURIComponent(sessionId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          whatsapp_status: result.status,
+          whatsapp_message_id: result.messageId || null,
+          whatsapp_error: result.error || null,
+          whatsapp_sent_at: result.status === "sent" ? updatedAt : null,
+          updated_at: updatedAt
+        })
+      });
+      if (!patch.ok) return reply({ error: "WhatsApp fue procesado, pero no se pudo actualizar el estado del informe." }, 500);
+      return reply({ whatsapp_status: result.status, message_id: result.messageId || null, error: result.error || null });
+    }
+
     if (action === "list") {
       const email = await ownerEmail(req);
       if (!email) return reply({ error: "Acceso no autorizado. Tu correo no está habilitado como propietario." }, 403);
-      const result = await rest("audiology_records?select=id,session_id,participant_name,participant_age,participant_sex,whatsapp_phone,whatsapp_status,whatsapp_error,created_at,session_data&order=created_at.desc&limit=500");
+      const result = await rest("audiology_records?select=id,session_id,participant_name,participant_age,participant_sex,whatsapp_phone,whatsapp_consent,whatsapp_status,whatsapp_error,report_token,created_at,session_data&order=created_at.desc&limit=500");
       if (!result.ok) return reply({ error: "No se pudieron consultar los registros." }, 500);
       return reply({ records: await result.json(), owner: email });
     }
