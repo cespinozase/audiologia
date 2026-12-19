@@ -26,3 +26,71 @@ export async function getCurrentUser() {
   if (error && error.name !== "AuthSessionMissingError") throw error;
   return data.user ?? null;
 }
+
+function calibrationRecord() {
+  try { return JSON.parse(localStorage.getItem("audiologia.calibration.record.v1") || "{}"); }
+  catch { return {}; }
+}
+
+/**
+ * Cloud sync is opt-in per session. RLS binds every write to auth.uid().
+ * Never use a service-role key in this browser module.
+ */
+export async function syncSessionToCloud(session, user, { environment = {} } = {}) {
+  if (!user?.id) throw new Error("Inicia sesión antes de sincronizar.");
+  if (!session?.id || !Array.isArray(session.responses)) throw new Error("Sesión no válida.");
+  const parent = {
+    id: session.id,
+    owner_id: user.id,
+    participant_name: session.participant?.name || "",
+    participant_age: session.participant?.age ?? null,
+    session_status: session.status === "completed" ? "completed" : "in_progress",
+    result_validity: "exploratory_only",
+    calibration_status: session.calibration?.status || "not_calibrated",
+    calibration_record: calibrationRecord(),
+    device_metadata: session.device || {},
+    environment_metadata: environment,
+    protocol_version: "exploratory-v1",
+    started_at: session.createdAt || new Date().toISOString(),
+    completed_at: session.completedAt || null,
+    updated_at: new Date().toISOString()
+  };
+  const { error: parentError } = await supabase
+    .from("audiology_sessions")
+    .upsert(parent, { onConflict: "id" });
+  if (parentError) throw parentError;
+
+  if (session.responses.length) {
+    const responses = session.responses.map((r, index) => ({
+      session_id: session.id,
+      ear: r.ear,
+      frequency_hz: Number(r.frequencyHz),
+      response: r.response,
+      trial_number: 1,
+      relative_digital_level: r.digitalGainAtRelease ?? null,
+      latency_ms: r.latencyMs ?? null,
+      stimulus_metadata: {
+        stimulus_id: r.stimulusId ?? null,
+        interpretation: "exploratory_only",
+        recorded_at: r.recordedAt ?? null,
+        sequence_index: index
+      }
+    }));
+    const { error: responseError } = await supabase
+      .from("audiology_responses")
+      .upsert(responses, { onConflict: "session_id,ear,frequency_hz,trial_number" });
+    if (responseError) throw responseError;
+  }
+  return { sessionId: session.id, responsesSynced: session.responses.length };
+}
+
+export async function loadSessionsFromCloud(user) {
+  if (!user?.id) throw new Error("Inicia sesión antes de consultar el historial.");
+  const { data, error } = await supabase
+    .from("audiology_sessions")
+    .select("id,participant_name,participant_age,session_status,result_validity,started_at,completed_at,created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data || [];
+}
