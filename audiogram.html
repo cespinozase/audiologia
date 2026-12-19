@@ -66,7 +66,11 @@ footer{padding:22px;color:#7890a4;text-align:center;font-size:11.5px}
         <button type="button" class="soft" id="btnModeSingle">Ver sesión individual</button>
       </div></div>
 
-    <div id="comparePickerRow" style="display:none;margin:10px 0;gap:8px;flex-wrap:wrap">\n      <label>Comparar audiometría A <select id="compareSessionA"></select></label>\n      <label>con audiometría B <select id="compareSessionB"></select></label>\n    </div>\n    <div id="singlePickerRow" style="display:none;margin-bottom:10px">
+    <div id="comparePickerRow" style="display:none;margin:10px 0;gap:8px;flex-wrap:wrap">
+      <label>Comparar audiometría A <select id="compareSessionA"></select></label>
+      <label>con audiometría B <select id="compareSessionB"></select></label>
+    </div>
+    <div id="singlePickerRow" style="display:none;margin-bottom:10px">
       <select id="sessionPicker" aria-label="Seleccionar evaluación guardada"></select>
     </div>
 
@@ -108,7 +112,10 @@ import { shareReportViaWhatsApp } from "./js/whatsapp-share.js";
 
 const btnModeCompare = document.getElementById("btnModeCompare");
 const btnModeSingle = document.getElementById("btnModeSingle");
-const singlePickerRow = document.getElementById("singlePickerRow");\nconst comparePickerRow = document.getElementById("comparePickerRow");\nconst compareSessionA = document.getElementById("compareSessionA");\nconst compareSessionB = document.getElementById("compareSessionB");
+const singlePickerRow = document.getElementById("singlePickerRow");
+const comparePickerRow = document.getElementById("comparePickerRow");
+const compareSessionA = document.getElementById("compareSessionA");
+const compareSessionB = document.getElementById("compareSessionB");
 const picker = document.getElementById("sessionPicker");
 const contentArea = document.getElementById("contentArea");
 const compPdfBtn = document.getElementById("compPdfBtn");
@@ -120,7 +127,21 @@ const latestComplete = sessions.find((s) => s.modality === "pure_tone_complete")
 const latestQuick = sessions.find((s) => s.modality === "simplified_quick") || null;
 const params = new URLSearchParams(window.location.search);
 let currentId = params.get("session") || sessions[0]?.id || "";
-let viewMode = (latestComplete && latestQuick) || !params.get("session") ? "compare" : "single";\nconst normalRefSession = sessions.find(s => s.calibration?.reference?.calibratedBy === "normal_hearing_reference");\nconst personalRefSession = sessions.find(s => s.calibration?.reference?.calibratedBy === "self_reference");\nlet compareAId = normalRefSession?.id || latestComplete?.id || sessions[0]?.id || "";\nlet compareBId = personalRefSession?.id || latestQuick?.id || sessions[1]?.id || compareAId;\nfunction populateComparePickers() {\n  const options = sessions.map(s => {\n    const ref = s.calibration?.reference;\n    const who = ref ? (ref.calibratedBy === "normal_hearing_reference" ? "Ref. audición normal" : "Ref. personal") : "Sin referencia";\n    const modality = s.modality === "pure_tone_complete" ? "Completa" : "Simplificada";\n    return `<option value="${escapeHtml(s.id)}">[${who}] ${modality} · ${escapeHtml(new Date(s.completedAt || s.createdAt).toLocaleString("es-PE"))}</option>`;\n  }).join("");\n  compareSessionA.innerHTML = options; compareSessionB.innerHTML = options;\n  compareSessionA.value = compareAId; compareSessionB.value = compareBId;\n}
+let viewMode = (latestComplete && latestQuick) || !params.get("session") ? "compare" : "single";
+const normalRefSession = sessions.find(s => s.calibration?.reference?.calibratedBy === "normal_hearing_reference");
+const personalRefSession = sessions.find(s => s.calibration?.reference?.calibratedBy === "self_reference");
+let compareAId = normalRefSession?.id || latestComplete?.id || sessions[0]?.id || "";
+let compareBId = personalRefSession?.id || latestQuick?.id || sessions[1]?.id || compareAId;
+function populateComparePickers() {
+  const options = sessions.map(s => {
+    const ref = s.calibration?.reference;
+    const who = ref ? (ref.calibratedBy === "normal_hearing_reference" ? "Ref. audición normal" : "Ref. personal") : "Sin referencia";
+    const modality = s.modality === "pure_tone_complete" ? "Completa" : "Simplificada";
+    return `<option value="${escapeHtml(s.id)}">[${who}] ${modality} · ${escapeHtml(new Date(s.completedAt || s.createdAt).toLocaleString("es-PE"))}</option>`;
+  }).join("");
+  compareSessionA.innerHTML = options; compareSessionB.innerHTML = options;
+  compareSessionA.value = compareAId; compareSessionB.value = compareBId;
+}
 
 function populatePicker() {
   if (!sessions.length) {
@@ -147,12 +168,15 @@ function renderCardBlock(title, session) {
   const oiCount = session.responses.filter((r) => r.ear === "left").length;
   const avgOd = computeExploratoryFourFreqAverage(session, "right");
   const avgOi = computeExploratoryFourFreqAverage(session, "left");
-  const svg = buildExploratoryAudiogramSvg(session, { theme: "dark" });\n  const ref = session.calibration?.reference;\n  const refLabel = ref ? `${ref.calibratedBy === "normal_hearing_reference" ? "Referencia de audición normal" : "Referencia personal"} · ${ref.modelName || "Audífono sin nombre"}` : "Sin perfil de referencia registrado";
+  const svg = buildExploratoryAudiogramSvg(session, { theme: "dark" });
+  const ref = session.calibration?.reference;
+  const refLabel = ref ? `${ref.calibratedBy === "normal_hearing_reference" ? "Referencia de audición normal" : "Referencia personal"} · ${ref.modelName || "Audífono sin nombre"}` : "Sin perfil de referencia registrado";
   return `
     <div class="sub-card">
       <h2>${escapeHtml(title)}</h2>
       <div class="avg-strip">
-        <span><b>Fecha:</b> ${escapeHtml(dateStr)}</span>\n        <span><b>Perfil:</b> ${escapeHtml(refLabel)}</span>
+        <span><b>Fecha:</b> ${escapeHtml(dateStr)}</span>
+        <span><b>Perfil:</b> ${escapeHtml(refLabel)}</span>
         <span><b>OD:</b> ${odCount} pts (prom. 500–4k: ${avgOd ?? "—"})</span>
         <span><b>OI:</b> ${oiCount} pts (prom. 500–4k: ${avgOi ?? "—"})</span>
       </div>
@@ -163,7 +187,8 @@ function renderCardBlock(title, session) {
 function render() {
   btnModeCompare.className = viewMode === "compare" ? "" : "soft";
   btnModeSingle.className = viewMode === "single" ? "" : "soft";
-  singlePickerRow.style.display = viewMode === "single" ? "block" : "none";\n  comparePickerRow.style.display = viewMode === "compare" ? "flex" : "none";
+  singlePickerRow.style.display = viewMode === "single" ? "block" : "none";
+  comparePickerRow.style.display = viewMode === "compare" ? "flex" : "none";
 
   compPdfBtn.disabled = !(latestComplete || latestQuick);
   const activeSession = sessions.find((s) => s.id === currentId) || sessions[0] || null;
@@ -201,7 +226,9 @@ function render() {
   }
 }
 
-btnModeCompare.addEventListener("click", () => { viewMode = "compare"; render(); });\ncompareSessionA.addEventListener("change", () => { compareAId = compareSessionA.value; render(); });\ncompareSessionB.addEventListener("change", () => { compareBId = compareSessionB.value; render(); });
+btnModeCompare.addEventListener("click", () => { viewMode = "compare"; render(); });
+compareSessionA.addEventListener("change", () => { compareAId = compareSessionA.value; render(); });
+compareSessionB.addEventListener("change", () => { compareBId = compareSessionB.value; render(); });
 btnModeSingle.addEventListener("click", () => { viewMode = "single"; render(); });
 picker.addEventListener("change", () => { currentId = picker.value; render(); });
 
@@ -209,7 +236,9 @@ compPdfBtn.addEventListener("click", () => {
   const w = window.open("", "_blank");
   if (!w) return;
   w.document.open();
-  const a = sessions.find(s => s.id === compareAId) || latestComplete;\n  const b = sessions.find(s => s.id === compareBId) || latestQuick;\n  w.document.write(buildComparativeReportHtml(a, b));
+  const a = sessions.find(s => s.id === compareAId) || latestComplete;
+  const b = sessions.find(s => s.id === compareBId) || latestQuick;
+  w.document.write(buildComparativeReportHtml(a, b));
   w.document.close();
 });
 
