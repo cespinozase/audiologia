@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>AUDIOLOGÍA | Evaluación Auditiva Digital</title>
 <style>
-:root{color-scheme:dark;--bg:#07111c;--panel:#0e1f32;--panel2:#091624;--line:#223f58;--cyan:#3ed5e6;--indigo:#4f7cff;--muted:#99b0c4;--white:#eff7ff;--red:#ff5c6c;--blue:#5ea8ff;--amber:#f2c46e;--green:#32d296}
+:root{color-scheme:dark;--bg:#07111c;--panel:#0e1f32;--panel2:#091624;--line:#223f58;--cyan:#3ed5e6;--muted:#99b0c4;--white:#eff7ff;--red:#ff5c6c;--blue:#5ea8ff;--amber:#f2c46e;--green:#32d296}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% -15%,#16344a 0,#07111c 58%);color:var(--white);font:15px/1.48 Inter,system-ui,Segoe UI,sans-serif}
 header{padding:10px clamp(14px,3.5vw,44px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #1d3448;background:#07111ceb;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}
@@ -18,7 +18,6 @@ header{padding:10px clamp(14px,3.5vw,44px);display:flex;align-items:center;justi
 .top-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .badge{border:1px solid #745d2f;color:#f4da9f;background:#2a2317;padding:5px 11px;border-radius:20px;font-size:11.5px;font-weight:600}
 .badge.ok{border-color:#26795a;color:#9ef5cf;background:#102e24}
-.badge.alert{border-color:#a53c4a;color:#ffc4cb;background:#33141a}
 .noise-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #2a4c66;background:#0b1c2d;color:var(--white);padding:5px 11px;border-radius:20px;font-size:11.5px;cursor:pointer}
 .noise-pill .dot-ind{width:9px;height:9px;border-radius:50%;background:#6b8299}
 .noise-pill.acceptable{border-color:#26795a;background:#0f2c22}.noise-pill.acceptable .dot-ind{background:var(--green)}
@@ -45,7 +44,6 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .primary{background:#0e6c7a;border-color:#3ed5e6;font-weight:700}
 .green-btn{background:linear-gradient(135deg,#189e6e,#14b882);border-color:#4ae5b1;color:#fff;font-weight:700}
 .red-btn{background:#52202a;border-color:#b8485a;color:#ffe6ea;font-weight:700}
-.amber-btn{background:#5e4617;border-color:#e0b254;color:#fff3d6;font-weight:700}
 .soft{background:#122b40}
 .sm{padding:6px 10px;font-size:12px;border-radius:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -53,15 +51,15 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .status.good{border-color:#256a50;color:#a9f5d2;background:#0d251e}
 .status.warn{border-color:#7c612a;color:#f6dea7;background:#262015}
 
-/* CALIBRACION BEKESY (calibracion.mp4) */
+/* TAB 1: CALIBRACION BEKESY (calibracion.mp4) */
 .bekesy-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:16px;align-items:stretch}
 .svg-frame{background:#081420;border:1px solid #223e56;border-radius:12px;padding:10px}
 .bekesy-hold{width:100%;min-height:175px;border-radius:14px;border:2px solid #3c6988;background:linear-gradient(160deg,#16324a,#0c1f31);color:#fff;font-size:15px;font-weight:700;padding:18px;text-align:center;line-height:1.45;touch-action:none;user-select:none}
 .bekesy-hold.holding{border-color:var(--green);background:linear-gradient(160deg,#155e47,#0e3d2f);box-shadow:0 0 28px #32d29633}
 .bekesy-hold small{display:block;margin-top:8px;font-weight:500;color:#cfe4f5;font-size:12.5px}
 
-/* AUDIOMETRIA SIMPLIFICADA (examen de audiometria simplicado.mp4) */
-.quick-shell{max-width:520px;margin:0 auto;background:linear-gradient(175deg,#182a68,#101d4a 60%,#0b1536);border:1px solid #324a94;border-radius:22px;padding:20px;text-align:center}
+/* TAB 2: AUDIOMETRIA SIMPLIFICADA (examen de audiometria simplicado.mp4) */
+.quick-shell{max-width:540px;margin:0 auto;background:linear-gradient(175deg,#182a68,#101d4a 60%,#0b1536);border:1px solid #324a94;border-radius:22px;padding:20px;text-align:center}
 .quick-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
 .freq-chip{background:#213780;border:1px solid #4864b8;padding:7px 14px;border-radius:12px;text-align:left}
 .freq-chip strong{display:block;font-size:17px;line-height:1.1}
@@ -69,8 +67,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .wave-badge{width:42px;height:42px;border-radius:50%;border:1px solid #4f6bc2;background:#1b2f70;display:grid;place-items:center;font-size:18px}
 .wave-badge.playing{animation:pulseWave 1s infinite alternate;border-color:#50e3c2;background:#164a5b}
 @keyframes pulseWave{from{transform:scale(.95);box-shadow:0 0 0 0 #50e3c244}to{transform:scale(1.06);box-shadow:0 0 0 12px #50e3c200}}
-.q-circle-wrap{display:grid;place-items:center;margin:12px 0 16px}
-.q-circle{width:min(295px,76vw);aspect-ratio:1;position:relative;display:grid;place-items:center}
+.q-circle-wrap{display:grid;place-items:center;margin:10px 0 14px}
+.q-circle{width:min(290px,74vw);aspect-ratio:1;position:relative;display:grid;place-items:center}
 .q-ring{position:absolute;inset:14px;border:2px dashed #4560b5;border-radius:50%;background:radial-gradient(circle,#26409644 0,#13235c33 65%,transparent 68%)}
 .q-node{position:absolute;width:36px;height:36px;border-radius:50%;border:2px solid #526dc4;background:#182a66;color:#d6e2ff;display:grid;place-items:center;font-size:10px;font-weight:700;z-index:2}
 .q-node.done{background:#188f68;border-color:#5ef2c0;color:#fff}
@@ -80,9 +78,11 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .ear-pod{width:62px;height:82px;border-radius:20px;border:2px solid #4960a8;background:#1a2b6688;display:grid;place-items:center;font-size:24px;font-weight:800;color:#7f95d6;opacity:.42;transition:.2s}
 .ear-pod.active-right{opacity:1;border-color:#ff7280;background:#4d1e32;color:#fff;box-shadow:0 0 22px #ff5c6c55}
 .ear-pod.active-left{opacity:1;border-color:#68b2ff;background:#173d70;color:#fff;box-shadow:0 0 22px #5ea8ff55}
-.q-action{width:100%;padding:15px 18px;font-size:16px;border-radius:99px;margin-top:8px}
+.q-level-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
+.q-level-controls button{padding:11px 10px;font-weight:700;background:#1d347d;border-color:#5373d4}
+.q-action{width:100%;padding:14px 18px;font-size:15.5px;border-radius:99px;margin-top:6px}
 
-/* AUDIOMETRIA COMPLETA (examen de audiometria completa.mp4) */
+/* TAB 3: AUDIOMETRIA COMPLETA (examen de audiometria completa.mp4) */
 .complete-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:16px;align-items:start}
 .ear-radio{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .ear-radio button{padding:10px;font-weight:700}
@@ -92,7 +92,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .tone-btn-stack button{padding:13px 14px;font-size:14.5px;width:100%}
 .nav-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 
-/* RESULTADOS E HISTORIAL */
+/* TAB 4: RESULTADOS E HISTORIAL */
 .results-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.85fr);gap:16px;align-items:start}
 .field-row{display:grid;grid-template-columns:1fr 90px;gap:8px;margin:10px 0}
 .field-row label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
@@ -124,7 +124,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
 
 <main>
   <div class="notice">
-    <b>Aviso importante:</b> las pruebas están habilitadas inmediatamente (la calibración es opcional y nunca bloquea los exámenes). Esta plataforma es <b>exploratoria</b> con niveles digitales relativos (no equivale a dB HL calibrado en laboratorio ni a diagnóstico médico). Usa un volumen cómodo en tus audífonos.
+    <b>Aviso importante:</b> la calibración biológica es el primer paso recomendado pero <b>no bloquea</b> ninguna prueba (puedes ir directo a la pestaña 2 o 3). Los resultados son exploratorios en nivel digital relativo (no sustituyen calibración ISO 389-1 de laboratorio ni diagnóstico médico).
   </div>
 
   <div class="noise-banner" id="noiseBanner">
@@ -136,51 +136,36 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Módulos de evaluación">
-    <button type="button" class="tab-btn active" data-tab="tab-complete" id="btnTabComplete">1. Audiometría Completa</button>
+    <button type="button" class="tab-btn active" data-tab="tab-cal" id="btnTabCal">1. Calibración (Barrido)</button>
     <button type="button" class="tab-btn" data-tab="tab-quick" id="btnTabQuick">2. Audiometría Simplificada</button>
-    <button type="button" class="tab-btn" data-tab="tab-cal" id="btnTabCal">3. Calibración (Barrido)</button>
+    <button type="button" class="tab-btn" data-tab="tab-complete" id="btnTabComplete">3. Audiometría Completa</button>
     <button type="button" class="tab-btn" data-tab="tab-results" id="btnTabResults">4. Resultados, Informe e Historial</button>
   </nav>
 
-  <!-- TAB 1: AUDIOMETRIA COMPLETA (examen de audiometria completa.mp4) -->
-  <section class="tab-panel active" id="tab-complete">
+  <!-- TAB 1: CALIBRACION POR BARRIDO BEKESY (calibracion.mp4) -->
+  <section class="tab-panel active" id="tab-cal">
     <div class="card">
-      <h2>Audiometría Completa de Tonos Puros</h2>
-      <p class="sub">Ajusta cada frecuencia con «PUEDO OÍRLO» (baja el volumen) y «NO PUEDO OÍRLO» (sube el volumen). Cuando llegues al nivel más suave que alcances a oír, pulsa «APENAS PUEDO OÍRLO» para registrar el punto y pasar a la siguiente frecuencia.</p>
-      <div class="complete-grid">
+      <h2>1. Calibración biológica por barrido frecuencial (Békésy)</h2>
+      <p class="sub">Recorre de 125 Hz a 10 kHz en escala real dBFS (−108 dBFS silencio hasta −18 dBFS). <b>Mantén presionado</b> cuando escuches el tono (baja hasta quedar inaudible); <b>suelta</b> cuando dejes de oírlo (sube hasta volver a escucharlo). Al guardar, tu referencia biológica por frecuencia se aplica a las pruebas 2 y 3.</p>
+      <div class="bekesy-grid">
         <div>
-          <div class="svg-frame" id="completeChartWrap"></div>
+          <div class="svg-frame" id="calChartWrap"></div>
           <div class="row" style="justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted)">
-            <span><b style="color:var(--red)">○</b> Oído Derecho (OD) &nbsp;&nbsp; <b style="color:var(--blue)">×</b> Oído Izquierdo (OI)</span>
-            <span id="completeProgressText">0 / 16 frecuencias confirmadas</span>
+            <span id="calFreqReadout">Frecuencia: 125 Hz · Salida: -65.0 dBFS</span>
+            <span id="calProgressReadout">Progreso: 0%</span>
           </div>
         </div>
-        <div>
-          <div class="ear-radio">
-            <button type="button" id="compEarRight" class="active-right">Oído Derecho (OD)</button>
-            <button type="button" id="compEarLeft">Oído Izquierdo (OI)</button>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="row">
+            <button type="button" class="primary" id="calStartStopBtn" style="flex:1">▶ Iniciar barrido</button>
+            <button type="button" class="soft" id="calResetBtn">Reiniciar</button>
           </div>
-          <div class="status" id="compCurrentInfo" style="margin-top:0">
-            Frecuencia activa: <b>1000 Hz</b> · Nivel relativo: <b>45</b> · Tono detenido
-          </div>
-          <div class="row" style="margin-top:10px">
-            <button type="button" class="primary" id="compPlayBtn" style="flex:1">▶ Iniciar / Reproducir tono</button>
-            <button type="button" class="red-btn" id="compStopBtn">■ Detener</button>
-          </div>
-          <div class="tone-btn-stack">
-            <button type="button" class="soft" id="compCanHear">PUEDO OÍRLO (más suave −5)</button>
-            <button type="button" class="soft" id="compCannotHear">NO PUEDO OÍRLO (más fuerte +5)</button>
-            <button type="button" class="green-btn" id="compBarelyHear">✓ APENAS PUEDO OÍRLO (Confirmar punto)</button>
-          </div>
-          <div class="nav-pair">
-            <button type="button" class="soft" id="compPrevFreq">« Frecuencia anterior</button>
-            <button type="button" class="soft" id="compNextFreq">Siguiente frecuencia »</button>
-          </div>
-          <div class="row" style="margin-top:12px">
-            <button type="button" class="primary" id="compSaveBtn" style="flex:1">Guardar audiometría</button>
-            <button type="button" class="soft" id="compResetBtn">Reiniciar</button>
-          </div>
-          <div class="status" id="compStatus">Consejo: pulsa «Iniciar / Reproducir tono» y luego «Apenas puedo oírlo» cuando el sonido sea apenas audible.</div>
+          <button type="button" class="bekesy-hold" id="calHoldBtn" disabled>
+            No puedo oírlo.
+            <small>PRESIONE Y MANTENGA CUANDO EL SONIDO SEA AUDIBLE</small>
+          </button>
+          <button type="button" class="green-btn" id="calSaveBtn" disabled>Guardar ajuste biológico</button>
+          <div class="status" id="calStatus" style="margin-top:0">Pulsa «Iniciar barrido». Si mantienes presionado, la señal bajará hasta silencio real (−108 dBFS) para encontrar tu umbral mínimo en cada frecuencia.</div>
         </div>
       </div>
     </div>
@@ -192,7 +177,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
       <div class="quick-top">
         <div class="freq-chip">
           <strong id="quickFreqTitle">250 Hz</strong>
-          <small id="quickEarSubtitle">Oído Derecho · 0 / 16</small>
+          <small id="quickEarSubtitle">Oído Derecho · Nivel: 30 · 0 / 16</small>
         </div>
         <div class="wave-badge" id="quickWave" title="Estado del sonido">🔊</div>
         <button type="button" class="sm soft" id="quickCancelBtn">Reiniciar</button>
@@ -216,40 +201,59 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
         </div>
       </div>
 
-      <div id="quickPrompt" style="font-size:15px;font-weight:600;margin-bottom:6px">¿Puedes oír un sonido?</div>
-      <button type="button" class="green-btn q-action" id="quickMainBtn">INICIAR PRUEBA</button>
+      <div id="quickPrompt" style="font-size:15px;font-weight:600;margin-bottom:4px">¿Puedes oír el tono? Ajusta hasta apenas escucharlo</div>
+      <div class="q-level-controls">
+        <button type="button" id="quickLevelDown" disabled>− Bajar volumen (−5)</button>
+        <button type="button" id="quickLevelUp" disabled>+ Subir volumen (+5)</button>
+      </div>
+      <button type="button" class="green-btn q-action" id="quickMainBtn">INICIAR PRUEBA SIMPLIFICADA</button>
       <div class="row" style="justify-content:center;margin-top:10px">
-        <button type="button" class="sm soft" id="quickSkipBtn" disabled>No lo escucho / Siguiente</button>
+        <button type="button" class="sm soft" id="quickNoHearBtn" disabled>No lo escucho (marcar límite)</button>
         <button type="button" class="sm primary" id="quickViewResultsBtn" style="display:none">Ver resultados y audiograma</button>
       </div>
-      <div class="status" id="quickStatus" style="text-align:left">Pulsa «INICIAR PRUEBA». El tono comenzará suave y subirá progresivamente; toca «OÍR SONIDO» apenas lo escuches.</div>
+      <div class="status" id="quickStatus" style="text-align:left">Pulsa «INICIAR PRUEBA SIMPLIFICADA». Usa «− Bajar» y «+ Subir» para encontrar exactamente dónde empiezas o dejas de oír, y luego pulsa «✓ OÍR SONIDO» para confirmar y avanzar.</div>
     </div>
   </section>
 
-  <!-- TAB 3: CALIBRACION POR BARRIDO BEKESY (calibracion.mp4) -->
-  <section class="tab-panel" id="tab-cal">
+  <!-- TAB 3: AUDIOMETRIA COMPLETA (examen de audiometria completa.mp4) -->
+  <section class="tab-panel" id="tab-complete">
     <div class="card">
-      <h2>Calibración biológica por barrido de frecuencias</h2>
-      <p class="sub">Réplica del barrido interactivo (125 Hz a 10 kHz). Presiona y mantén el botón cuando escuches el sonido (el volumen baja); suéltalo cuando dejes de oírlo (el volumen sube). Es un ajuste funcional de audífonos y <b>no</b> bloquea las pruebas.</p>
-      <div class="bekesy-grid">
+      <h2>3. Audiometría Completa de Tonos Puros</h2>
+      <p class="sub">Ambos oídos se muestran siempre en el gráfico (<b style="color:var(--red)">○ OD rojo</b> y <b style="color:var(--blue)">× OI azul</b>). Baja con «PUEDO OÍRLO (−5)» o sube con «NO PUEDO OÍRLO (+5)» hasta el mínimo audible y pulsa «APENAS PUEDO OÍRLO» para confirmar el punto (se guarda automáticamente).</p>
+      <div class="complete-grid">
         <div>
-          <div class="svg-frame" id="calChartWrap"></div>
+          <div class="svg-frame" id="completeChartWrap"></div>
           <div class="row" style="justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted)">
-            <span id="calFreqReadout">Frecuencia: 125 Hz · Nivel relativo: 40</span>
-            <span id="calProgressReadout">Progreso: 0%</span>
+            <span><b style="color:var(--red)">○</b> Oído Derecho (OD) &nbsp;&nbsp; <b style="color:var(--blue)">×</b> Oído Izquierdo (OI)</span>
+            <span id="completeProgressText">0 / 16 frecuencias confirmadas (OD: 0 · OI: 0)</span>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <div class="row">
-            <button type="button" class="primary" id="calStartStopBtn" style="flex:1">▶ Iniciar barrido</button>
-            <button type="button" class="soft" id="calResetBtn">Reiniciar</button>
+        <div>
+          <div class="ear-radio">
+            <button type="button" id="compEarRight" class="active-right">○ Oído Derecho (OD)</button>
+            <button type="button" id="compEarLeft">× Oído Izquierdo (OI)</button>
           </div>
-          <button type="button" class="bekesy-hold" id="calHoldBtn" disabled>
-            No puedo oírlo.
-            <small>PRESIONE Y MANTENGA EL BOTÓN CUANDO EL SONIDO SEA AUDIBLE</small>
-          </button>
-          <button type="button" class="green-btn" id="calSaveBtn" disabled>Guardar ajuste de audífonos</button>
-          <div class="status" id="calStatus" style="margin-top:0">Pulsa «Iniciar barrido» para recorrer de 125 Hz a 10 kHz. Nota: el ajuste biológico no sustituye calibración electroacústica de laboratorio.</div>
+          <div class="status" id="compCurrentInfo" style="margin-top:0">
+            Frecuencia activa: <b>1000 Hz</b> · Nivel: <b>35</b> · Tono detenido
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="primary" id="compPlayBtn" style="flex:1">▶ Iniciar / Reproducir tono</button>
+            <button type="button" class="red-btn" id="compStopBtn">■ Detener</button>
+          </div>
+          <div class="tone-btn-stack">
+            <button type="button" class="soft" id="compCanHear">PUEDO OÍRLO (bajar −5)</button>
+            <button type="button" class="soft" id="compCannotHear">NO PUEDO OÍRLO (subir +5)</button>
+            <button type="button" class="green-btn" id="compBarelyHear">✓ APENAS PUEDO OÍRLO (Confirmar punto)</button>
+          </div>
+          <div class="nav-pair">
+            <button type="button" class="soft" id="compPrevFreq">« Frecuencia anterior</button>
+            <button type="button" class="soft" id="compNextFreq">Siguiente frecuencia »</button>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button type="button" class="primary" id="compSaveBtn" style="flex:1">Guardar y ver resultados</button>
+            <button type="button" class="soft" id="compResetBtn">Reiniciar</button>
+          </div>
+          <div class="status" id="compStatus">Cada punto confirmado en OD y OI se guarda automáticamente en la misma sesión para que ambos oídos aparezcan en tu reporte completo.</div>
         </div>
       </div>
     </div>
@@ -259,14 +263,14 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
   <section class="tab-panel" id="tab-results">
     <div class="results-grid">
       <section class="card">
-        <h2>Resultados, Audiograma e Informe</h2>
-        <p class="sub">Visualización en tiempo real de la evaluación seleccionada o recién culminada (únicamente datos reales registrados).</p>
+        <h2>4. Resultados, Audiograma e Informe</h2>
+        <p class="sub">Muestra ambos oídos (<b style="color:var(--red)">○ OD</b> y <b style="color:var(--blue)">× OI</b>) con los datos reales de la evaluación seleccionada o recién guardada.</p>
         <div class="field-row">
           <label>Nombre para el informe (opcional)<input type="text" id="participantName" placeholder="Ej. Ana Pérez" maxlength="80"></label>
           <label>Edad<input type="number" id="participantAge" placeholder="—" min="1" max="120"></label>
         </div>
         <div id="resultsChartWrap" class="svg-frame" style="margin-top:10px"></div>
-        <div class="status" id="resultsSummary">Aún no has completado ni seleccionado una evaluación. Realiza la Audiometría Completa o Simplificada y guárdala.</div>
+        <div class="status" id="resultsSummary">Aún no has completado ni seleccionado una evaluación.</div>
         <div class="row" style="margin-top:12px">
           <button type="button" class="soft" id="resOpenAudiogram" disabled>Ver audiograma completo</button>
           <button type="button" class="primary" id="resPrintPdf" disabled>Imprimir / Guardar PDF</button>
@@ -287,21 +291,25 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
     </div>
   </section>
 
-  <footer>AUDIOLOGÍA · Evaluación exploratoria · Sin registro · No calibrado en dB HL · No diagnóstico</footer>
+  <footer>AUDIOLOGÍA · Evaluación exploratoria · Sin registro · No calibrado ISO 389-1 · No diagnóstico</footer>
 </main>
 
 <script type="module">
 import {
   createSession,
   recordResponse,
-  recordSessionIncident,
   completeSession,
   TEST_FREQUENCIES_HZ
 } from "./js/audiology-core.js";
 import { assessSessionQuality } from "./js/session-quality.js";
 import { readSessionHistory, saveSessionToHistory, deleteSessionFromHistory } from "./js/session-history.js";
 import { createAmbientNoiseMonitor } from "./js/ambient-noise.js";
-import { createAudioEngine, relativeLevelToGain } from "./js/audio-engine.js";
+import {
+  createAudioEngine,
+  relativeLevelToGain,
+  extractBekesyReferenceProfile,
+  AUDIO_LIMITS
+} from "./js/audio-engine.js";
 import {
   buildExploratoryAudiogramSvg,
   buildPrintableReportHtml,
@@ -312,10 +320,10 @@ import {
 import { shareReportViaWhatsApp } from "./js/whatsapp-share.js";
 
 const $ = (id) => document.getElementById(id);
-const CAL_STORAGE_KEY = "audiologia.biological-calibration.v1";
+const CAL_STORAGE_KEY = "audiologia.biological-calibration.v2";
 const engine = createAudioEngine();
+let selectedSessionId = null;
 
-// --- ESTADO DE CALIBRACION GUARDADA (OPCIONAL, NUNCA BLOQUEA) ---
 function loadSavedCalibration() {
   try { return JSON.parse(localStorage.getItem(CAL_STORAGE_KEY) || "null"); } catch { return null; }
 }
@@ -334,10 +342,11 @@ function refreshCalBadge() {
 // --- NAVEGACION POR PESTAÑAS ---
 function switchTab(tabId) {
   engine.stop();
-  stopQuickTimers();
   stopCalSweep(false);
   compState.playing = false;
+  quickState.playing = false;
   updateCompleteUI();
+  updateQuickUI();
   document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === tabId));
   if (tabId === "tab-results") {
@@ -349,7 +358,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
-// --- MONITOR DE RUIDO AMBIENTAL (2.1 / 2.2) ---
+// --- MONITOR DE RUIDO AMBIENTAL ---
 let noiseDismissed = false;
 const noiseMonitor = createAmbientNoiseMonitor({
   onUpdate(info) {
@@ -374,7 +383,6 @@ const noiseMonitor = createAmbientNoiseMonitor({
     alert(err?.message || "No se pudo acceder al micrófono. Puedes continuar realizando la prueba en un lugar tranquilo.");
   }
 });
-
 $("toggleNoise").addEventListener("click", async () => {
   if (noiseMonitor.isRunning()) {
     noiseMonitor.stop();
@@ -390,9 +398,10 @@ $("toggleNoise").addEventListener("click", async () => {
 $("pauseByNoise").addEventListener("click", () => {
   engine.stop();
   compState.playing = false;
-  updateCompleteUI();
-  stopQuickTimers();
+  quickState.playing = false;
   stopCalSweep(false);
+  updateCompleteUI();
+  updateQuickUI();
   $("noiseBanner").classList.remove("show");
 });
 $("dismissNoiseBanner").addEventListener("click", () => {
@@ -401,396 +410,17 @@ $("dismissNoiseBanner").addEventListener("click", () => {
 });
 
 // ============================================================================
-// MODULO 1: AUDIOMETRIA COMPLETA DE TONOS PUROS (examen de audiometria completa.mp4)
+// TAB 1: CALIBRACION BIOLOGICA POR BARRIDO BEKESY EN dBFS REALES (-108 a -18)
 // ============================================================================
-const COMPLETE_ORDER = [1000, 2000, 3000, 4000, 6000, 8000, 500, 250];
-const compState = {
-  ear: "right",
-  orderIdx: 0,
-  level: 45,
-  playing: false,
-  points: { right: {}, left: {} }, // { [freqHz]: relativeLevel }
-  savedSessionId: null
-};
-
-function compCurrentFreq() {
-  return COMPLETE_ORDER[compState.orderIdx];
-}
-
-function compCountTotal() {
-  return Object.keys(compState.points.right).length + Object.keys(compState.points.left).length;
-}
-
-function buildCompleteLiveSvg() {
-  const freqs = TEST_FREQUENCIES_HZ;
-  const x0 = 76, x1 = 760, y0 = 42, y1 = 362;
-  const xs = freqs.map((_, i) => x0 + (i * (x1 - x0)) / (freqs.length - 1));
-  const yOf = (lvl) => y0 + (Math.max(0, Math.min(100, lvl)) / 100) * (y1 - y0);
-  const parts = [];
-  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" style="width:100%;height:auto;display:block">`);
-  parts.push(`<text x="418" y="22" fill="#e2eef8" text-anchor="middle" font-size="13" font-weight="700">AUDIOMETRÍA DE TONOS PUROS (NIVEL RELATIVO EXPLORATORIO)</text>`);
-  for (let l = 0; l <= 100; l += 10) {
-    const y = yOf(l);
-    parts.push(`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${l % 20 === 0 ? "#2c4962" : "#1c3144"}" stroke-width="1"/>`);
-    parts.push(`<text x="${x0 - 10}" y="${y + 4}" fill="#93abc0" text-anchor="end" font-size="11">${l}</text>`);
-  }
-  const activeFreq = compCurrentFreq();
-  xs.forEach((x, i) => {
-    const isAct = freqs[i] === activeFreq;
-    if (isAct) {
-      parts.push(`<rect x="${x - 16}" y="${y0}" width="32" height="${y1 - y0}" fill="#3ed5e616"/>`);
-    }
-    parts.push(`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="${isAct ? "#3ed5e666" : "#1e3448"}" stroke-width="1"/>`);
-    const lbl = freqs[i] >= 1000 ? `${freqs[i] / 1000}k` : String(freqs[i]);
-    parts.push(`<text x="${x}" y="${y1 + 22}" fill="${isAct ? "#3ed5e6" : "#d6e4f0"}" text-anchor="middle" font-size="12" font-weight="${isAct ? "800" : "600"}">${lbl}</text>`);
-  });
-
-  for (const ear of ["right", "left"]) {
-    const color = ear === "right" ? "#ff5c6c" : "#5ea8ff";
-    const confirmed = freqs.filter((f) => Number.isFinite(compState.points[ear][f]));
-    if (confirmed.length > 1) {
-      const pts = confirmed.map((f) => `${xs[freqs.indexOf(f)]},${yOf(compState.points[ear][f])}`).join(" ");
-      parts.push(`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.4"/>`);
-    }
-    for (const f of confirmed) {
-      const x = xs[freqs.indexOf(f)];
-      const y = yOf(compState.points[ear][f]);
-      if (ear === "right") {
-        parts.push(`<circle cx="${x}" cy="${y}" r="7.5" fill="#081420" stroke="${color}" stroke-width="3"/>`);
-      } else {
-        parts.push(`<line x1="${x - 7}" y1="${y - 7}" x2="${x + 7}" y2="${y + 7}" stroke="${color}" stroke-width="3"/>`);
-        parts.push(`<line x1="${x + 7}" y1="${y - 7}" x2="${x - 7}" y2="${y + 7}" stroke="${color}" stroke-width="3"/>`);
-      }
-    }
-  }
-
-  // Cursor actual en prueba
-  const curX = xs[freqs.indexOf(activeFreq)];
-  const curY = yOf(compState.level);
-  const curColor = compState.ear === "right" ? "#ff5c6c" : "#5ea8ff";
-  parts.push(`<circle cx="${curX}" cy="${curY}" r="11" fill="${curColor}33" stroke="${curColor}" stroke-width="2" stroke-dasharray="3 2"/>`);
-  parts.push(`<text x="418" y="398" fill="#8fa7bc" text-anchor="middle" font-size="11">0 = más suave · 100 = techo seguro (no dB HL calibrado)</text>`);
-  parts.push(`</svg>`);
-  return parts.join("");
-}
-
-function updateCompleteUI() {
-  $("compEarRight").className = compState.ear === "right" ? "active-right" : "";
-  $("compEarLeft").className = compState.ear === "left" ? "active-left" : "";
-  $("compCurrentInfo").innerHTML = `Frecuencia activa: <b>${compCurrentFreq()} Hz</b> (${compState.ear === "right" ? "OD" : "OI"}) · Nivel relativo: <b>${compState.level}</b> · ${compState.playing ? "<b style='color:var(--green)'>Sonando (pulsos)</b>" : "Detenido"}`;
-  $("completeProgressText").textContent = `${compCountTotal()} / 16 frecuencias confirmadas`;
-  $("completeChartWrap").innerHTML = buildCompleteLiveSvg();
-}
-
-async function playCompleteTone() {
-  try {
-    compState.playing = true;
-    await engine.startPulsed({ frequencyHz: compCurrentFreq(), relativeLevel: compState.level, ear: compState.ear });
-    updateCompleteUI();
-  } catch (e) {
-    compState.playing = false;
-    $("compStatus").textContent = "No se pudo iniciar el sonido: " + (e?.message || "verifica tu audio.");
-    $("compStatus").className = "status warn";
-  }
-}
-
-$("compPlayBtn").addEventListener("click", playCompleteTone);
-$("compStopBtn").addEventListener("click", () => {
-  engine.stop();
-  compState.playing = false;
-  updateCompleteUI();
-  $("compStatus").textContent = "Tono detenido.";
-});
-
-$("compEarRight").addEventListener("click", () => {
-  compState.ear = "right";
-  updateCompleteUI();
-  if (compState.playing) playCompleteTone();
-});
-$("compEarLeft").addEventListener("click", () => {
-  compState.ear = "left";
-  updateCompleteUI();
-  if (compState.playing) playCompleteTone();
-});
-
-$("compCanHear").addEventListener("click", () => {
-  compState.level = Math.max(0, compState.level - 5);
-  $("compStatus").textContent = `Nivel bajado a ${compState.level}. Si apenas lo escuchas, pulsa «APENAS PUEDO OÍRLO».`;
-  $("compStatus").className = "status";
-  playCompleteTone();
-});
-
-$("compCannotHear").addEventListener("click", () => {
-  compState.level = Math.min(100, compState.level + 5);
-  $("compStatus").textContent = `Nivel subido a ${compState.level}. Cuando logres escucharlo apenas, pulsa «APENAS PUEDO OÍRLO».`;
-  $("compStatus").className = "status";
-  playCompleteTone();
-});
-
-$("compBarelyHear").addEventListener("click", () => {
-  const f = compCurrentFreq();
-  compState.points[compState.ear][f] = compState.level;
-  const totalNow = compCountTotal();
-  if (compState.orderIdx < COMPLETE_ORDER.length - 1) {
-    compState.orderIdx += 1;
-    compState.level = 45;
-    $("compStatus").textContent = `Punto confirmado (${compState.ear === "right" ? "OD" : "OI"} · ${f} Hz). Avanzando a ${compCurrentFreq()} Hz.`;
-    $("compStatus").className = "status good";
-    if (compState.playing) playCompleteTone();
-    else updateCompleteUI();
-  } else if (compState.ear === "right" && Object.keys(compState.points.left).length < COMPLETE_ORDER.length) {
-    compState.ear = "left";
-    compState.orderIdx = 0;
-    compState.level = 45;
-    $("compStatus").textContent = "Oído derecho completado. Cambiando automáticamente al oído izquierdo (1000 Hz).";
-    $("compStatus").className = "status good";
-    if (compState.playing) playCompleteTone();
-    else updateCompleteUI();
-  } else {
-    engine.stop();
-    compState.playing = false;
-    updateCompleteUI();
-    if (totalNow >= 16) {
-      saveCompleteSession(true);
-    } else {
-      $("compStatus").textContent = `Punto guardado (${totalNow}/16). Puedes completar los faltantes o pulsar «Guardar audiometría».`;
-      $("compStatus").className = "status good";
-    }
-  }
-});
-
-$("compPrevFreq").addEventListener("click", () => {
-  compState.orderIdx = (compState.orderIdx - 1 + COMPLETE_ORDER.length) % COMPLETE_ORDER.length;
-  const existing = compState.points[compState.ear][compCurrentFreq()];
-  compState.level = Number.isFinite(existing) ? existing : 45;
-  updateCompleteUI();
-  if (compState.playing) playCompleteTone();
-});
-
-$("compNextFreq").addEventListener("click", () => {
-  compState.orderIdx = (compState.orderIdx + 1) % COMPLETE_ORDER.length;
-  const existing = compState.points[compState.ear][compCurrentFreq()];
-  compState.level = Number.isFinite(existing) ? existing : 45;
-  updateCompleteUI();
-  if (compState.playing) playCompleteTone();
-});
-
-function saveCompleteSession(autoSwitch = false) {
-  const count = compCountTotal();
-  if (count === 0) {
-    $("compStatus").textContent = "Confirma al menos una frecuencia con «APENAS PUEDO OÍRLO» antes de guardar.";
-    $("compStatus").className = "status warn";
-    return;
-  }
-  const cal = loadSavedCalibration();
-  const rawAge = $("participantAge").value.trim();
-  const session = createSession({
-    participantName: $("participantName").value.trim(),
-    age: rawAge ? Number(rawAge) : null,
-    modality: "pure_tone_complete",
-    validityState: "exploratory",
-    audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
-  });
-
-  for (const ear of ["right", "left"]) {
-    for (const freq of TEST_FREQUENCIES_HZ) {
-      const lvl = compState.points[ear][freq];
-      if (Number.isFinite(lvl)) {
-        const gain = relativeLevelToGain(lvl);
-        recordResponse(session, {
-          ear,
-          frequencyHz: freq,
-          response: "heard",
-          responseDetail: "barely_heard_confirmed",
-          latencyMs: 0,
-          relativeLevel: lvl,
-          digitalGainAtPerception: gain,
-          digitalGainAtRelease: gain
-        });
-      }
-    }
-  }
-  if (session.responses.length === 16) {
-    completeSession(session);
-  }
-  saveSessionToHistory(session);
-  compState.savedSessionId = session.id;
-  selectedSessionId = session.id;
-  $("headerAudiogramLink").href = "./audiogram.html?session=" + encodeURIComponent(session.id);
-  renderHistory();
-  $("compStatus").textContent = `Audiometría guardada en el historial (${session.responses.length}/16 puntos). Ve a «Resultados, Informe e Historial» o «Ver audiograma».`;
-  $("compStatus").className = "status good";
-  if (autoSwitch) {
-    switchTab("tab-results");
-  }
-}
-
-$("compSaveBtn").addEventListener("click", () => saveCompleteSession(false));
-$("compResetBtn").addEventListener("click", () => {
-  engine.stop();
-  compState.ear = "right";
-  compState.orderIdx = 0;
-  compState.level = 45;
-  compState.playing = false;
-  compState.points = { right: {}, left: {} };
-  updateCompleteUI();
-  $("compStatus").textContent = "Audiometría completa reiniciada.";
-  $("compStatus").className = "status";
-});
-
-// ============================================================================
-// MODULO 2: AUDIOMETRIA SIMPLIFICADA (examen de audiometria simplicado.mp4)
-// ============================================================================
-const quickState = {
-  running: false,
-  ear: "right",
-  index: 0,
-  startedAt: 0,
-  durationMs: 5500,
-  timeoutId: null,
-  session: null
-};
-
-function stopQuickTimers() {
-  if (quickState.timeoutId) clearTimeout(quickState.timeoutId);
-  quickState.timeoutId = null;
-  quickState.running = false;
-  $("quickWave").classList.remove("playing");
-}
-
-function updateQuickUI() {
-  const f = TEST_FREQUENCIES_HZ[quickState.index];
-  const recorded = quickState.session?.responses?.length || 0;
-  $("quickFreqTitle").textContent = f >= 1000 ? `${f / 1000}k Hz` : `${f} Hz`;
-  $("quickEarSubtitle").textContent = `${quickState.ear === "right" ? "Oído Derecho" : "Oído Izquierdo"} · ${recorded} / 16`;
-  $("quickPodRight").className = "ear-pod" + (quickState.ear === "right" ? " active-right" : "");
-  $("quickPodLeft").className = "ear-pod" + (quickState.ear === "left" ? " active-left" : "");
-  document.querySelectorAll(".q-node").forEach((n) => {
-    const i = Number(n.dataset.qi);
-    const freq = TEST_FREQUENCIES_HZ[i];
-    const done = Boolean(quickState.session?.responses?.some((r) => r.ear === quickState.ear && r.frequencyHz === freq));
-    n.classList.toggle("done", done);
-    n.classList.toggle("current", i === quickState.index && recorded < 16);
-  });
-}
-
-async function runQuickNode() {
-  const f = TEST_FREQUENCIES_HZ[quickState.index];
-  quickState.running = true;
-  quickState.startedAt = performance.now();
-  $("quickWave").classList.add("playing");
-  $("quickMainBtn").textContent = "✓ OÍR SONIDO";
-  $("quickSkipBtn").disabled = false;
-  $("quickPrompt").textContent = "¿Puedes oír un sonido?";
-  updateQuickUI();
-  await engine.startAscendingTone({
-    frequencyHz: f,
-    ear: quickState.ear,
-    durationMs: quickState.durationMs,
-    startLevel: 12,
-    endLevel: 92
-  });
-  quickState.timeoutId = setTimeout(() => recordQuickPoint(false), quickState.durationMs + 100);
-}
-
-function recordQuickPoint(heard) {
-  if (!quickState.running || !quickState.session) return;
-  const elapsed = Math.max(0, performance.now() - quickState.startedAt);
-  const ratio = Math.min(1, elapsed / quickState.durationMs);
-  const relLevel = heard ? Math.round(12 + ratio * 80) : 100;
-  const gain = relativeLevelToGain(relLevel);
-  stopQuickTimers();
-  engine.stop();
-
-  const f = TEST_FREQUENCIES_HZ[quickState.index];
-  recordResponse(quickState.session, {
-    ear: quickState.ear,
-    frequencyHz: f,
-    response: heard ? "heard" : "not_heard",
-    responseDetail: heard ? "quick_heard" : "no_perception_at_digital_floor",
-    latencyMs: Math.round(elapsed),
-    relativeLevel: relLevel,
-    digitalGainAtPerception: heard ? gain : null,
-    digitalGainAtRelease: gain
-  });
-  saveSessionToHistory(quickState.session);
-
-  if (quickState.index < TEST_FREQUENCIES_HZ.length - 1) {
-    quickState.index += 1;
-    $("quickStatus").textContent = `${f} Hz registrado (${heard ? "percibido" : "sin respuesta"}). Continuando…`;
-    $("quickStatus").className = "status good";
-    setTimeout(() => { if (quickState.session) runQuickNode(); }, 220);
-  } else if (quickState.ear === "right") {
-    quickState.ear = "left";
-    quickState.index = 0;
-    $("quickStatus").textContent = "Oído derecho completado. Cambiando al oído izquierdo…";
-    $("quickStatus").className = "status good";
-    setTimeout(() => { if (quickState.session) runQuickNode(); }, 320);
-  } else {
-    completeSession(quickState.session);
-    saveSessionToHistory(quickState.session);
-    selectedSessionId = quickState.session.id;
-    $("headerAudiogramLink").href = "./audiogram.html?session=" + encodeURIComponent(quickState.session.id);
-    renderHistory();
-    $("quickPrompt").textContent = "¡Prueba de audición completada!";
-    $("quickMainBtn").textContent = "NUEVA PRUEBA RÁPIDA";
-    $("quickSkipBtn").disabled = true;
-    $("quickViewResultsBtn").style.display = "inline-block";
-    $("quickStatus").textContent = "Evaluación simplificada guardada en tu historial (16/16).";
-    $("quickStatus").className = "status good";
-    updateQuickUI();
-  }
-}
-
-$("quickMainBtn").addEventListener("click", async () => {
-  if (quickState.running) {
-    recordQuickPoint(true);
-    return;
-  }
-  const cal = loadSavedCalibration();
-  const rawAge = $("participantAge").value.trim();
-  quickState.ear = "right";
-  quickState.index = 0;
-  quickState.session = createSession({
-    participantName: $("participantName").value.trim(),
-    age: rawAge ? Number(rawAge) : null,
-    modality: "simplified_quick",
-    validityState: "exploratory",
-    audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
-  });
-  $("quickViewResultsBtn").style.display = "none";
-  $("quickStatus").textContent = "Escucha atentamente y pulsa «OÍR SONIDO» apenas escuches el tono.";
-  $("quickStatus").className = "status";
-  await runQuickNode();
-});
-
-$("quickSkipBtn").addEventListener("click", () => recordQuickPoint(false));
-$("quickViewResultsBtn").addEventListener("click", () => switchTab("tab-results"));
-$("quickCancelBtn").addEventListener("click", () => {
-  stopQuickTimers();
-  engine.stop();
-  quickState.ear = "right";
-  quickState.index = 0;
-  quickState.session = null;
-  $("quickMainBtn").textContent = "INICIAR PRUEBA";
-  $("quickPrompt").textContent = "¿Puedes oír un sonido?";
-  $("quickSkipBtn").disabled = true;
-  $("quickViewResultsBtn").style.display = "none";
-  $("quickStatus").textContent = "Prueba simplificada reiniciada.";
-  $("quickStatus").className = "status";
-  updateQuickUI();
-});
-
-// ============================================================================
-// MODULO 3: CALIBRACION POR BARRIDO BEKESY (calibracion.mp4)
-// ============================================================================
-const CAL_FREQS_AXIS = [125, 250, 500, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000];
+const CAL_FREQS_AXIS = [125, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000];
+const CAL_MIN_DBFS = AUDIO_LIMITS.minDbfs; // -108 dBFS (silencio práctico)
+const CAL_MAX_DBFS = -18;                  // -18 dBFS (techo seguro en calibración)
 const calState = {
   running: false,
   holding: false,
-  progress: 0, // 0..1 across 125 Hz .. 10000 Hz (log scale)
-  level: 40,   // 0..100
-  trace: [],   // [{ p, freq, level }]
+  progress: 0,
+  dbfs: -68,
+  trace: [], // [{ p, freq, dbfs, holding }]
   timer: null
 };
 
@@ -800,48 +430,48 @@ function calProgressToFreq(p) {
 }
 
 function renderCalSvg() {
-  const x0 = 58, x1 = 762, y0 = 36, y1 = 330;
+  const x0 = 64, x1 = 766, y0 = 36, y1 = 330;
   const fMin = 125, fMax = 10000;
   const xForFreq = (f) => x0 + (Math.log(f / fMin) / Math.log(fMax / fMin)) * (x1 - x0);
-  const yForLvl = (lvl) => y0 + (Math.max(0, Math.min(100, lvl)) / 100) * (y1 - y0);
+  // Arriba = más silencioso (-108 dBFS), abajo = más fuerte (-18 dBFS), igual a convención audiométrica
+  const yForDbfs = (db) => y0 + ((Math.max(CAL_MIN_DBFS, Math.min(CAL_MAX_DBFS, db)) - CAL_MIN_DBFS) / (CAL_MAX_DBFS - CAL_MIN_DBFS)) * (y1 - y0);
+
   const parts = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 375" style="width:100%;height:auto;display:block">`);
-  parts.push(`<text x="410" y="20" fill="#e2eef8" text-anchor="middle" font-size="12.5" font-weight="700">BARRIDO DE CALIBRACIÓN BIOLÓGICA (125 Hz – 10 kHz)</text>`);
-  for (let l = 0; l <= 100; l += 20) {
-    const y = yForLvl(l);
-    parts.push(`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#233f57" stroke-width="1"/>`);
-    parts.push(`<text x="${x0 - 8}" y="${y + 4}" fill="#8fa7bc" text-anchor="end" font-size="10.5">${l}</text>`);
+  parts.push(`<text x="415" y="20" fill="#e2eef8" text-anchor="middle" font-size="12.5" font-weight="700">BARRIDO BÉKÉSY EN dBFS (125 Hz – 10 kHz)</text>`);
+  for (let db = -108; db <= -18; db += 18) {
+    const y = yForDbfs(db);
+    parts.push(`<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="#233f57" stroke-width="1"/>`);
+    parts.push(`<text x="${x0 - 8}" y="${(y + 4).toFixed(1)}" fill="#8fa7bc" text-anchor="end" font-size="10.5">${db} dB</text>`);
   }
   for (const f of CAL_FREQS_AXIS) {
     const x = xForFreq(f);
     parts.push(`<line x1="${x.toFixed(1)}" y1="${y0}" x2="${x.toFixed(1)}" y2="${y1}" stroke="#1c3348" stroke-width="1"/>`);
     const lbl = f >= 1000 ? `${f / 1000}k` : String(f);
-    parts.push(`<text x="${x.toFixed(1)}" y="${y1 + 19}" fill="#c9dceb" text-anchor="middle" font-size="10.5">${lbl}</text>`);
+    parts.push(`<text x="${x.toFixed(1)}" y="${y1 + 19}" fill="#c9dceb" text-anchor="middle" font-size="10">${lbl}</text>`);
   }
   if (calState.trace.length > 1) {
-    const pts = calState.trace.map((pt) => `${xForFreq(pt.freq).toFixed(1)},${yForLvl(pt.level).toFixed(1)}`).join(" ");
+    const pts = calState.trace.map((pt) => `${xForFreq(pt.freq).toFixed(1)},${yForDbfs(pt.dbfs).toFixed(1)}`).join(" ");
     parts.push(`<polyline points="${pts}" fill="none" stroke="#f2c46e" stroke-width="2.2"/>`);
   }
   const curFreq = calProgressToFreq(calState.progress);
   const cx = xForFreq(curFreq);
-  const cy = yForLvl(calState.level);
+  const cy = yForDbfs(calState.dbfs);
   parts.push(`<line x1="${(cx - 7).toFixed(1)}" y1="${(cy - 7).toFixed(1)}" x2="${(cx + 7).toFixed(1)}" y2="${(cy + 7).toFixed(1)}" stroke="#3ed5e6" stroke-width="3"/>`);
   parts.push(`<line x1="${(cx + 7).toFixed(1)}" y1="${(cy - 7).toFixed(1)}" x2="${(cx - 7).toFixed(1)}" y2="${(cy + 7).toFixed(1)}" stroke="#3ed5e6" stroke-width="3"/>`);
-  parts.push(`<text x="410" y="366" fill="#8fa7bc" text-anchor="middle" font-size="11">Mantén presionado cuando oigas (sube la línea / baja volumen) · Suelta cuando no oigas (baja la línea / sube volumen)</text>`);
+  parts.push(`<text x="415" y="366" fill="#8fa7bc" text-anchor="middle" font-size="11">Mantén presionado = atenúa hasta silencio (−108 dBFS) · Suelta = aumenta intensidad</text>`);
   parts.push(`</svg>`);
   $("calChartWrap").innerHTML = parts.join("");
-  $("calFreqReadout").textContent = `Frecuencia: ${curFreq} Hz · Nivel relativo: ${Math.round(calState.level)}`;
+  $("calFreqReadout").textContent = `Frecuencia: ${curFreq} Hz · Salida: ${calState.dbfs.toFixed(1)} dBFS`;
   $("calProgressReadout").textContent = `Progreso: ${Math.round(calState.progress * 100)}%`;
 }
 
 function updateCalHoldLabel() {
   const btn = $("calHoldBtn");
   btn.classList.toggle("holding", calState.holding);
-  if (calState.holding) {
-    btn.innerHTML = `Puedo oírlo.<small>SUELTE EL BOTÓN CUANDO EL SONIDO YA NO SEA AUDIBLE</small>`;
-  } else {
-    btn.innerHTML = `No puedo oírlo.<small>PRESIONE Y MANTENGA EL BOTÓN CUANDO EL SONIDO SEA AUDIBLE</small>`;
-  }
+  btn.innerHTML = calState.holding
+    ? `Puedo oírlo.<small>SUELTE EL BOTÓN CUANDO DEJE DE ESCUCHAR EL TONO</small>`
+    : `No puedo oírlo.<small>PRESIONE Y MANTENGA CUANDO EL SONIDO SEA AUDIBLE</small>`;
 }
 
 function stopCalSweep(completed = false) {
@@ -855,7 +485,7 @@ function stopCalSweep(completed = false) {
   updateCalHoldLabel();
   if (completed) {
     $("calSaveBtn").disabled = false;
-    $("calStatus").textContent = "Barrido completado (125 Hz a 10 kHz). Pulsa «Guardar ajuste de audífonos» para activar el perfil biológico.";
+    $("calStatus").textContent = "Barrido completado. Pulsa «Guardar ajuste biológico» para aplicar tu curva de referencia por frecuencia a las pruebas 2 y 3.";
     $("calStatus").className = "status good";
   }
 }
@@ -863,13 +493,13 @@ function stopCalSweep(completed = false) {
 $("calStartStopBtn").addEventListener("click", async () => {
   if (calState.running) {
     stopCalSweep(false);
-    $("calStatus").textContent = "Barrido detenido. Puedes reanudarlo o guardar el tramo recorrido.";
-    $("calSaveBtn").disabled = calState.trace.length < 5;
+    $("calStatus").textContent = "Barrido detenido. Puedes reanudarlo o guardar el perfil capturado.";
+    $("calSaveBtn").disabled = calState.trace.length < 4;
     return;
   }
   if (calState.progress >= 1) {
     calState.progress = 0;
-    calState.level = 40;
+    calState.dbfs = -68;
     calState.trace = [];
   }
   try {
@@ -878,27 +508,25 @@ $("calStartStopBtn").addEventListener("click", async () => {
     $("calStartStopBtn").textContent = "■ Detener";
     $("calHoldBtn").disabled = false;
     updateCalHoldLabel();
-    await engine.startContinuous({ frequencyHz: calProgressToFreq(calState.progress), relativeLevel: calState.level, ear: "both" });
-    $("calStatus").textContent = "Barrido en curso: presiona y mantén el botón cuando escuches el tono, y suéltalo cuando deje de oírse.";
+    await engine.startContinuousDbfs({ frequencyHz: calProgressToFreq(calState.progress), dbfs: calState.dbfs, ear: "both" });
+    $("calStatus").textContent = "Barrido activo: mantén presionado cuando oigas (bajará hasta desaparecer) y suelta cuando ya no lo escuches.";
     $("calStatus").className = "status good";
     calState.timer = setInterval(() => {
       if (!calState.running) return;
-      calState.progress = Math.min(1, calState.progress + 0.0045);
-      // Si mantiene presionado (lo oye) -> baja nivel (línea sube); si suelta (no lo oye) -> sube nivel (línea baja)
-      calState.level = calState.holding
-        ? Math.max(2, calState.level - 1.35)
-        : Math.min(96, calState.level + 1.35);
+      calState.progress = Math.min(1, calState.progress + 0.004);
+      // Velocidad ~13 dB/s: si mantiene presionado -> baja dBFS hacia silencio (-108); si suelta -> sube dBFS hacia -18
+      calState.dbfs = calState.holding
+        ? Math.max(CAL_MIN_DBFS, calState.dbfs - 1.2)
+        : Math.min(CAL_MAX_DBFS, calState.dbfs + 1.2);
       const f = calProgressToFreq(calState.progress);
-      calState.trace.push({ p: calState.progress, freq: f, level: Math.round(calState.level) });
-      engine.updateContinuous({ frequencyHz: f, relativeLevel: calState.level });
+      calState.trace.push({ p: calState.progress, freq: f, dbfs: Number(calState.dbfs.toFixed(1)), holding: calState.holding });
+      engine.updateContinuousDbfs({ frequencyHz: f, dbfs: calState.dbfs });
       renderCalSvg();
-      if (calState.progress >= 1) {
-        stopCalSweep(true);
-      }
+      if (calState.progress >= 1) stopCalSweep(true);
     }, 90);
   } catch (e) {
     stopCalSweep(false);
-    $("calStatus").textContent = "No se pudo iniciar el barrido de audio: " + (e?.message || "error de audio.");
+    $("calStatus").textContent = "No se pudo iniciar el barrido: " + (e?.message || "error de audio.");
     $("calStatus").className = "status warn";
   }
 });
@@ -923,7 +551,7 @@ calHoldBtn.addEventListener("lostpointercapture", releaseCalHold);
 $("calResetBtn").addEventListener("click", () => {
   stopCalSweep(false);
   calState.progress = 0;
-  calState.level = 40;
+  calState.dbfs = -68;
   calState.trace = [];
   $("calSaveBtn").disabled = true;
   renderCalSvg();
@@ -932,24 +560,430 @@ $("calResetBtn").addEventListener("click", () => {
 });
 
 $("calSaveBtn").addEventListener("click", () => {
+  const referenceDbfsByFreq = extractBekesyReferenceProfile(calState.trace);
   const payload = {
     completed: true,
     savedAt: new Date().toISOString(),
     pointsCount: calState.trace.length,
+    referenceDbfsByFreq,
     isElectroacousticCalibration: false,
-    note: "Ajuste biológico por barrido de frecuencias (no sustituye calibración electroacústica de laboratorio)."
+    note: "Ajuste biológico Békésy por frecuencia en dBFS (no sustituye ISO 389-1 de laboratorio)."
   };
   localStorage.setItem(CAL_STORAGE_KEY, JSON.stringify(payload));
   refreshCalBadge();
-  $("calStatus").textContent = "Ajuste biológico guardado localmente. El indicador superior ahora muestra «AJUSTE BIOLÓGICO ACTIVO».";
+  $("calStatus").textContent = `Ajuste biológico guardado (${Object.keys(referenceDbfsByFreq).length} bandas calibradas en dBFS). Ahora las pruebas 2 y 3 usarán esta referencia.`;
   $("calStatus").className = "status good";
 });
 
 // ============================================================================
-// MODULO 4: RESULTADOS, INFORME PDF, WHATSAPP E HISTORIAL
+// TAB 2: AUDIOMETRIA SIMPLIFICADA CON CONTROL INTERACTIVO DE NIVEL
 // ============================================================================
-let selectedSessionId = null;
+const quickState = {
+  active: false,
+  playing: false,
+  ear: "right",
+  index: 0,
+  level: 30,
+  session: null
+};
 
+function updateQuickUI() {
+  const f = TEST_FREQUENCIES_HZ[quickState.index];
+  const recorded = quickState.session?.responses?.length || 0;
+  $("quickFreqTitle").textContent = f >= 1000 ? `${f / 1000}k Hz` : `${f} Hz`;
+  $("quickEarSubtitle").textContent = `${quickState.ear === "right" ? "Oído Derecho (OD)" : "Oído Izquierdo (OI)"} · Nivel: ${quickState.level} · ${recorded} / 16`;
+  $("quickPodRight").className = "ear-pod" + (quickState.ear === "right" ? " active-right" : "");
+  $("quickPodLeft").className = "ear-pod" + (quickState.ear === "left" ? " active-left" : "");
+  $("quickWave").classList.toggle("playing", quickState.playing);
+  $("quickLevelDown").disabled = !quickState.active;
+  $("quickLevelUp").disabled = !quickState.active;
+  $("quickNoHearBtn").disabled = !quickState.active;
+  document.querySelectorAll(".q-node").forEach((n) => {
+    const i = Number(n.dataset.qi);
+    const freq = TEST_FREQUENCIES_HZ[i];
+    const done = Boolean(quickState.session?.responses?.some((r) => r.ear === quickState.ear && r.frequencyHz === freq));
+    n.classList.toggle("done", done);
+    n.classList.toggle("current", i === quickState.index && recorded < 16);
+  });
+}
+
+async function playQuickTone() {
+  const f = TEST_FREQUENCIES_HZ[quickState.index];
+  quickState.playing = true;
+  updateQuickUI();
+  await engine.startPulsed({
+    frequencyHz: f,
+    relativeLevel: quickState.level,
+    ear: quickState.ear,
+    calibrationProfile: loadSavedCalibration()
+  });
+}
+
+function confirmQuickPoint(heard) {
+  if (!quickState.active || !quickState.session) return;
+  const f = TEST_FREQUENCIES_HZ[quickState.index];
+  const cal = loadSavedCalibration();
+  const lvl = heard ? quickState.level : 100;
+  const gain = relativeLevelToGain(lvl, { frequencyHz: f, calibrationProfile: cal });
+
+  recordResponse(quickState.session, {
+    ear: quickState.ear,
+    frequencyHz: f,
+    response: heard ? "heard" : "not_heard",
+    responseDetail: heard ? "quick_heard" : "no_perception_at_digital_floor",
+    latencyMs: 0,
+    relativeLevel: lvl,
+    digitalGainAtPerception: heard ? gain : null,
+    digitalGainAtRelease: gain
+  });
+  saveSessionToHistory(quickState.session);
+  selectedSessionId = quickState.session.id;
+  $("headerAudiogramLink").href = "./audiogram.html?session=" + encodeURIComponent(quickState.session.id);
+
+  if (quickState.index < TEST_FREQUENCIES_HZ.length - 1) {
+    quickState.index += 1;
+    quickState.level = 30;
+    $("quickStatus").textContent = `${quickState.ear === "right" ? "OD" : "OI"} · ${f} Hz confirmado (nivel ${lvl}). Ajusta la siguiente frecuencia.`;
+    $("quickStatus").className = "status good";
+    playQuickTone();
+  } else if (quickState.ear === "right") {
+    quickState.ear = "left";
+    quickState.index = 0;
+    quickState.level = 30;
+    $("quickStatus").textContent = "Oído derecho completado (8/8). Cambiando al oído izquierdo (250 Hz).";
+    $("quickStatus").className = "status good";
+    playQuickTone();
+  } else {
+    engine.stop();
+    quickState.active = false;
+    quickState.playing = false;
+    completeSession(quickState.session);
+    saveSessionToHistory(quickState.session);
+    renderHistory();
+    $("quickPrompt").textContent = "¡Audiometría simplificada completada (16/16)!";
+    $("quickMainBtn").textContent = "NUEVA PRUEBA SIMPLIFICADA";
+    $("quickViewResultsBtn").style.display = "inline-block";
+    $("quickStatus").textContent = "Ambos oídos (OD y OI) guardados en el historial.";
+    $("quickStatus").className = "status good";
+    updateQuickUI();
+  }
+}
+
+$("quickMainBtn").addEventListener("click", async () => {
+  if (quickState.active) {
+    confirmQuickPoint(true);
+    return;
+  }
+  const cal = loadSavedCalibration();
+  const rawAge = $("participantAge").value.trim();
+  quickState.active = true;
+  quickState.ear = "right";
+  quickState.index = 0;
+  quickState.level = 30;
+  quickState.session = createSession({
+    participantName: $("participantName").value.trim(),
+    age: rawAge ? Number(rawAge) : null,
+    modality: "simplified_quick",
+    validityState: "exploratory",
+    audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
+  });
+  $("quickMainBtn").textContent = "✓ OÍR SONIDO (Confirmar y siguiente)";
+  $("quickPrompt").textContent = "Ajusta el nivel hasta apenas oír el tono y confirma";
+  $("quickViewResultsBtn").style.display = "none";
+  $("quickStatus").textContent = "Tono activo: usa «− Bajar (−5)» o «+ Subir (+5)» para hallar el mínimo audible y pulsa «✓ OÍR SONIDO».";
+  $("quickStatus").className = "status";
+  await playQuickTone();
+});
+
+$("quickLevelDown").addEventListener("click", () => {
+  if (!quickState.active) return;
+  quickState.level = Math.max(0, quickState.level - 5);
+  $("quickStatus").textContent = `Nivel bajado a ${quickState.level}. Si dejaste de oírlo, sube +5 y confirma con «✓ OÍR SONIDO».`;
+  playQuickTone();
+});
+$("quickLevelUp").addEventListener("click", () => {
+  if (!quickState.active) return;
+  quickState.level = Math.min(100, quickState.level + 5);
+  $("quickStatus").textContent = `Nivel subido a ${quickState.level}. Cuando apenas lo escuches, pulsa «✓ OÍR SONIDO».`;
+  playQuickTone();
+});
+$("quickNoHearBtn").addEventListener("click", () => confirmQuickPoint(false));
+$("quickViewResultsBtn").addEventListener("click", () => switchTab("tab-results"));
+$("quickCancelBtn").addEventListener("click", () => {
+  engine.stop();
+  quickState.active = false;
+  quickState.playing = false;
+  quickState.ear = "right";
+  quickState.index = 0;
+  quickState.level = 30;
+  quickState.session = null;
+  $("quickMainBtn").textContent = "INICIAR PRUEBA SIMPLIFICADA";
+  $("quickPrompt").textContent = "¿Puedes oír el tono? Ajusta hasta apenas escucharlo";
+  $("quickViewResultsBtn").style.display = "none";
+  $("quickStatus").textContent = "Prueba simplificada reiniciada.";
+  $("quickStatus").className = "status";
+  updateQuickUI();
+});
+
+// ============================================================================
+// TAB 3: AUDIOMETRIA COMPLETA DE TONOS PUROS (AMBOS OIDOS + CURSOR X / O + AUTOGUARDADO)
+// ============================================================================
+const COMPLETE_ORDER = [1000, 2000, 3000, 4000, 6000, 8000, 500, 250];
+const compState = {
+  ear: "right",
+  orderIdx: 0,
+  level: 35,
+  playing: false,
+  points: { right: {}, left: {} },
+  sessionId: null
+};
+
+function compCurrentFreq() {
+  return COMPLETE_ORDER[compState.orderIdx];
+}
+function compCountEar(ear) {
+  return Object.keys(compState.points[ear]).length;
+}
+function compCountTotal() {
+  return compCountEar("right") + compCountEar("left");
+}
+
+function buildCompleteLiveSvg() {
+  const freqs = TEST_FREQUENCIES_HZ;
+  const x0 = 76, x1 = 760, y0 = 42, y1 = 362;
+  const xs = freqs.map((_, i) => x0 + (i * (x1 - x0)) / (freqs.length - 1));
+  const yOf = (lvl) => y0 + (Math.max(0, Math.min(100, lvl)) / 100) * (y1 - y0);
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" style="width:100%;height:auto;display:block">`);
+  parts.push(`<text x="418" y="22" fill="#e2eef8" text-anchor="middle" font-size="13" font-weight="700">AUDIOMETRÍA DE TONOS PUROS · AMBOS OÍDOS EN VIVO</text>`);
+  for (let l = 0; l <= 100; l += 10) {
+    const y = yOf(l);
+    parts.push(`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${l % 20 === 0 ? "#2c4962" : "#1c3144"}" stroke-width="1"/>`);
+    parts.push(`<text x="${x0 - 10}" y="${y + 4}" fill="#93abc0" text-anchor="end" font-size="11">${l}</text>`);
+  }
+  const activeFreq = compCurrentFreq();
+  xs.forEach((x, i) => {
+    const isAct = freqs[i] === activeFreq;
+    if (isAct) parts.push(`<rect x="${x - 16}" y="${y0}" width="32" height="${y1 - y0}" fill="#3ed5e616"/>`);
+    parts.push(`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="${isAct ? "#3ed5e666" : "#1e3448"}" stroke-width="1"/>`);
+    const lbl = freqs[i] >= 1000 ? `${freqs[i] / 1000}k` : String(freqs[i]);
+    parts.push(`<text x="${x}" y="${y1 + 22}" fill="${isAct ? "#3ed5e6" : "#d6e4f0"}" text-anchor="middle" font-size="12" font-weight="${isAct ? "800" : "600"}">${lbl}</text>`);
+  });
+
+  // Siempre dibujar AMBOS oídos simultáneamente: OD rojo (○) y OI azul (×)
+  for (const ear of ["right", "left"]) {
+    const color = ear === "right" ? "#ff5c6c" : "#5ea8ff";
+    const confirmed = freqs.filter((f) => Number.isFinite(compState.points[ear][f]));
+    if (confirmed.length > 1) {
+      const pts = confirmed.map((f) => `${xs[freqs.indexOf(f)]},${yOf(compState.points[ear][f])}`).join(" ");
+      parts.push(`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5"/>`);
+    }
+    for (const f of confirmed) {
+      const x = xs[freqs.indexOf(f)];
+      const y = yOf(compState.points[ear][f]);
+      if (ear === "right") {
+        parts.push(`<circle cx="${x}" cy="${y}" r="7.5" fill="#081420" stroke="${color}" stroke-width="3"/>`);
+      } else {
+        parts.push(`<line x1="${x - 7.5}" y1="${y - 7.5}" x2="${x + 7.5}" y2="${y + 7.5}" stroke="${color}" stroke-width="3"/>`);
+        parts.push(`<line x1="${x + 7.5}" y1="${y - 7.5}" x2="${x - 7.5}" y2="${y + 7.5}" stroke="${color}" stroke-width="3"/>`);
+      }
+    }
+  }
+
+  // Cursor activo: círculo rojo (○) cuando evalúa OD; equis azul (×) cuando evalúa OI (NUNCA punto para OI)
+  const curX = xs[freqs.indexOf(activeFreq)];
+  const curY = yOf(compState.level);
+  if (compState.ear === "right") {
+    parts.push(`<circle cx="${curX}" cy="${curY}" r="11" fill="#ff5c6c28" stroke="#ff5c6c" stroke-width="2.2" stroke-dasharray="3 2"/>`);
+  } else {
+    parts.push(`<line x1="${curX - 11}" y1="${curY - 11}" x2="${curX + 11}" y2="${curY + 11}" stroke="#5ea8ff" stroke-width="2.6" stroke-dasharray="3 2"/>`);
+    parts.push(`<line x1="${curX + 11}" y1="${curY - 11}" x2="${curX - 11}" y2="${curY + 11}" stroke="#5ea8ff" stroke-width="2.6" stroke-dasharray="3 2"/>`);
+  }
+  parts.push(`<text x="418" y="398" fill="#8fa7bc" text-anchor="middle" font-size="11">0 = umbral mínimo / silencio · 100 = techo seguro (nivel relativo exploratorio)</text>`);
+  parts.push(`</svg>`);
+  return parts.join("");
+}
+
+function updateCompleteUI() {
+  $("compEarRight").className = compState.ear === "right" ? "active-right" : "";
+  $("compEarLeft").className = compState.ear === "left" ? "active-left" : "";
+  $("compCurrentInfo").innerHTML = `Frecuencia activa: <b>${compCurrentFreq()} Hz</b> (${compState.ear === "right" ? "○ OD" : "× OI"}) · Nivel: <b>${compState.level}</b> · ${compState.playing ? "<b style='color:var(--green)'>Sonando (pulsos)</b>" : "Detenido"}`;
+  $("completeProgressText").textContent = `${compCountTotal()} / 16 confirmadas (OD: ${compCountEar("right")}/8 · OI: ${compCountEar("left")}/8)`;
+  $("completeChartWrap").innerHTML = buildCompleteLiveSvg();
+}
+
+async function playCompleteTone() {
+  try {
+    compState.playing = true;
+    await engine.startPulsed({
+      frequencyHz: compCurrentFreq(),
+      relativeLevel: compState.level,
+      ear: compState.ear,
+      calibrationProfile: loadSavedCalibration()
+    });
+    updateCompleteUI();
+  } catch (e) {
+    compState.playing = false;
+    $("compStatus").textContent = "No se pudo iniciar el sonido: " + (e?.message || "verifica tu audio.");
+    $("compStatus").className = "status warn";
+  }
+}
+
+/**
+ * Crea o actualiza SIEMPRE la misma sesión con TODOS los puntos de OD y OI confirmados hasta el momento.
+ */
+function upsertCompleteSession() {
+  const count = compCountTotal();
+  if (count === 0) return null;
+  const cal = loadSavedCalibration();
+  const rawAge = $("participantAge").value.trim();
+  const session = createSession({
+    participantName: $("participantName").value.trim(),
+    age: rawAge ? Number(rawAge) : null,
+    modality: "pure_tone_complete",
+    validityState: "exploratory",
+    audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
+  });
+  if (compState.sessionId) session.id = compState.sessionId;
+  else compState.sessionId = session.id;
+
+  for (const ear of ["right", "left"]) {
+    for (const freq of TEST_FREQUENCIES_HZ) {
+      const lvl = compState.points[ear][freq];
+      if (Number.isFinite(lvl)) {
+        const gain = relativeLevelToGain(lvl, { frequencyHz: freq, calibrationProfile: cal });
+        recordResponse(session, {
+          ear,
+          frequencyHz: freq,
+          response: "heard",
+          responseDetail: "barely_heard_confirmed",
+          latencyMs: 0,
+          relativeLevel: lvl,
+          digitalGainAtPerception: gain,
+          digitalGainAtRelease: gain
+        });
+      }
+    }
+  }
+  if (session.responses.length === 16) completeSession(session);
+  saveSessionToHistory(session);
+  selectedSessionId = session.id;
+  $("headerAudiogramLink").href = "./audiogram.html?session=" + encodeURIComponent(session.id);
+  renderHistory();
+  return session;
+}
+
+$("compPlayBtn").addEventListener("click", playCompleteTone);
+$("compStopBtn").addEventListener("click", () => {
+  engine.stop();
+  compState.playing = false;
+  updateCompleteUI();
+  $("compStatus").textContent = "Tono detenido.";
+});
+
+$("compEarRight").addEventListener("click", () => {
+  compState.ear = "right";
+  const existing = compState.points.right[compCurrentFreq()];
+  compState.level = Number.isFinite(existing) ? existing : 35;
+  updateCompleteUI();
+  if (compState.playing) playCompleteTone();
+});
+$("compEarLeft").addEventListener("click", () => {
+  compState.ear = "left";
+  const existing = compState.points.left[compCurrentFreq()];
+  compState.level = Number.isFinite(existing) ? existing : 35;
+  updateCompleteUI();
+  if (compState.playing) playCompleteTone();
+});
+
+$("compCanHear").addEventListener("click", () => {
+  compState.level = Math.max(0, compState.level - 5);
+  $("compStatus").textContent = `Nivel bajado a ${compState.level}. Si apenas lo oyes, pulsa «APENAS PUEDO OÍRLO».`;
+  $("compStatus").className = "status";
+  playCompleteTone();
+});
+$("compCannotHear").addEventListener("click", () => {
+  compState.level = Math.min(100, compState.level + 5);
+  $("compStatus").textContent = `Nivel subido a ${compState.level}. Cuando apenas lo escuches, pulsa «APENAS PUEDO OÍRLO».`;
+  $("compStatus").className = "status";
+  playCompleteTone();
+});
+
+$("compBarelyHear").addEventListener("click", () => {
+  const f = compCurrentFreq();
+  compState.points[compState.ear][f] = compState.level;
+  upsertCompleteSession(); // Guarda siempre ambos oídos en la misma sesión
+  const totalNow = compCountTotal();
+  if (compState.orderIdx < COMPLETE_ORDER.length - 1) {
+    compState.orderIdx += 1;
+    const existing = compState.points[compState.ear][compCurrentFreq()];
+    compState.level = Number.isFinite(existing) ? existing : 35;
+    $("compStatus").textContent = `Confirmado (${compState.ear === "right" ? "OD" : "OI"} · ${f} Hz). Avanzando a ${compCurrentFreq()} Hz.`;
+    $("compStatus").className = "status good";
+    if (compState.playing) playCompleteTone();
+    else updateCompleteUI();
+  } else if (compState.ear === "right" && compCountEar("left") < COMPLETE_ORDER.length) {
+    compState.ear = "left";
+    compState.orderIdx = 0;
+    const existing = compState.points.left[compCurrentFreq()];
+    compState.level = Number.isFinite(existing) ? existing : 35;
+    $("compStatus").textContent = "Oído derecho completado (8/8). Cambiando automáticamente al oído izquierdo (× OI · 1000 Hz).";
+    $("compStatus").className = "status good";
+    if (compState.playing) playCompleteTone();
+    else updateCompleteUI();
+  } else {
+    engine.stop();
+    compState.playing = false;
+    updateCompleteUI();
+    $("compStatus").textContent = totalNow >= 16
+      ? "Audiometría completa finalizada (16/16: OD y OI guardados)."
+      : `Punto guardado (${totalNow}/16). Puedes completar los faltantes o ver tus resultados.`;
+    $("compStatus").className = "status good";
+    if (totalNow >= 16) switchTab("tab-results");
+  }
+});
+
+$("compPrevFreq").addEventListener("click", () => {
+  compState.orderIdx = (compState.orderIdx - 1 + COMPLETE_ORDER.length) % COMPLETE_ORDER.length;
+  const existing = compState.points[compState.ear][compCurrentFreq()];
+  compState.level = Number.isFinite(existing) ? existing : 35;
+  updateCompleteUI();
+  if (compState.playing) playCompleteTone();
+});
+$("compNextFreq").addEventListener("click", () => {
+  compState.orderIdx = (compState.orderIdx + 1) % COMPLETE_ORDER.length;
+  const existing = compState.points[compState.ear][compCurrentFreq()];
+  compState.level = Number.isFinite(existing) ? existing : 35;
+  updateCompleteUI();
+  if (compState.playing) playCompleteTone();
+});
+
+$("compSaveBtn").addEventListener("click", () => {
+  const s = upsertCompleteSession();
+  if (!s) {
+    $("compStatus").textContent = "Confirma al menos una frecuencia con «APENAS PUEDO OÍRLO» antes de guardar.";
+    $("compStatus").className = "status warn";
+    return;
+  }
+  switchTab("tab-results");
+});
+
+$("compResetBtn").addEventListener("click", () => {
+  engine.stop();
+  compState.ear = "right";
+  compState.orderIdx = 0;
+  compState.level = 35;
+  compState.playing = false;
+  compState.points = { right: {}, left: {} };
+  compState.sessionId = null;
+  updateCompleteUI();
+  $("compStatus").textContent = "Audiometría completa reiniciada.";
+  $("compStatus").className = "status";
+});
+
+// ============================================================================
+// TAB 4: RESULTADOS, INFORME PDF, WHATSAPP E HISTORIAL
+// ============================================================================
 function getSelectedSession() {
   const items = readSessionHistory();
   if (!items.length) return null;
@@ -981,7 +1015,7 @@ function renderSelectedResult() {
   $("resExportJson").disabled = !enabled;
 
   if (!enabled) {
-    $("resultsChartWrap").innerHTML = `<div style="padding:36px 14px;text-align:center;color:var(--muted)">Sin datos aún. Completa y guarda una Audiometría Completa o Simplificada para visualizar tu audiograma real aquí.</div>`;
+    $("resultsChartWrap").innerHTML = `<div style="padding:36px 14px;text-align:center;color:var(--muted)">Sin datos aún. Realiza la Audiometría Simplificada o Completa para visualizar ambos oídos aquí.</div>`;
     $("resultsSummary").textContent = "Todavía no hay evaluaciones guardadas en este navegador.";
     $("resultsSummary").className = "status";
     return;
@@ -989,9 +1023,11 @@ function renderSelectedResult() {
 
   $("headerAudiogramLink").href = "./audiogram.html?session=" + encodeURIComponent(session.id);
   const quality = assessSessionQuality(session);
+  const odCount = session.responses.filter((r) => r.ear === "right").length;
+  const oiCount = session.responses.filter((r) => r.ear === "left").length;
   $("resultsChartWrap").innerHTML = buildExploratoryAudiogramSvg(session, { theme: "dark" });
   const dateStr = new Date(session.completedAt || session.createdAt).toLocaleString("es-PE");
-  $("resultsSummary").textContent = `${modalityLabel(session.modality)} · ${dateStr} · ${session.responses.length}/16 puntos (${quality.status === "complete" ? "Completo" : "Parcial"}).`;
+  $("resultsSummary").textContent = `${modalityLabel(session.modality)} · ${dateStr} · OD: ${odCount}/8 · OI: ${oiCount}/8 (${quality.status === "complete" ? "Completo" : "Parcial"}).`;
   $("resultsSummary").className = "status " + (quality.status === "complete" ? "good" : "warn");
 }
 
@@ -1041,14 +1077,15 @@ function renderHistory() {
   target.innerHTML = items.map((item) => {
     const dateStr = new Date(item.completedAt || item.createdAt).toLocaleString("es-PE");
     const nameStr = escapeHtml(item.participant?.name || "Anónimo");
-    const count = item.responses?.length || 0;
+    const od = (item.responses || []).filter((r) => r.ear === "right").length;
+    const oi = (item.responses || []).filter((r) => r.ear === "left").length;
     const mod = item.modality === "pure_tone_complete" ? "Completa" : item.modality === "simplified_quick" ? "Simplificada" : "Tonal";
     const safeId = escapeHtml(item.id);
     const selClass = item.id === selectedSessionId ? " selected" : "";
     return `
       <div class="history-item${selClass}" data-id="${safeId}">
         <b>${escapeHtml(dateStr)}</b> · <span style="color:var(--cyan)">${mod}</span><br>
-        ${nameStr} · ${count}/16 puntos · ${item.status === "completed" ? "Completa" : "Parcial"}
+        ${nameStr} · OD: ${od}/8 · OI: ${oi}/8 · ${item.status === "completed" ? "Completa" : "Parcial"}
         <div class="history-actions">
           <button type="button" class="sm soft" data-act="select" data-id="${safeId}">Ver</button>
           <button type="button" class="sm soft" data-act="audiogram" data-id="${safeId}">Audiograma</button>
@@ -1111,16 +1148,14 @@ if ("serviceWorker" in navigator) {
 }
 window.addEventListener("pagehide", () => {
   engine.stop();
-  stopQuickTimers();
   stopCalSweep(false);
   noiseMonitor.stop();
 });
 
-// Inicializacion limpia
 refreshCalBadge();
-updateCompleteUI();
-updateQuickUI();
 renderCalSvg();
+updateQuickUI();
+updateCompleteUI();
 renderHistory();
 renderSelectedResult();
 </script>
