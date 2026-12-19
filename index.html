@@ -21,6 +21,11 @@ button,input,select{font:inherit;color:var(--white);background:#091725;border:1p
 
 /* ===== Rediseño de jerarquía visual AUDIOLOGÍA ===== */
 main{max-width:1760px;padding-inline:clamp(14px,2vw,30px);margin-top:12px}
+.quick-shell{max-width:1380px}
+.results-grid{grid-template-columns:minmax(0,4fr) minmax(220px,.55fr)}
+.results-chart{padding:14px;min-height:0}
+.results-chart svg{width:100%;max-width:none;height:auto}
+@media(max-width:1100px){.results-grid{grid-template-columns:1fr}}
 header{padding:8px clamp(14px,2vw,30px)}
 .card{padding:16px}
 .tabs{gap:6px;margin-bottom:10px}
@@ -267,7 +272,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
         </div>
 
         <div class="quick-controls-card">
-          <div class="quick-controls-heading"><span>01</span><div><b>Ajusta el sonido</b><small>Busca el nivel más bajo que todavía puedes escuchar.</small></div></div>
+          <div class="quick-controls-heading"><span>01</span><div><b>Ajusta el sonido</b><small>El sistema cambia el nivel automáticamente según tus respuestas.</small></div></div>
           <div class="quick-step-select">
             <button type="button" class="sm primary" id="quickStep5">Ajuste normal · 5</button>
             <button type="button" class="sm soft" id="quickStep25">Ajuste fino · 2.5</button>
@@ -276,8 +281,8 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
             <button type="button" id="quickLevelDown" disabled>− Bajar intensidad</button>
             <button type="button" id="quickLevelUp" disabled>+ Subir intensidad</button>
           </div>
-          <div class="quick-control-hint">Si dejas de oír el tono, aumenta poco a poco. Cuando apenas lo percibas, confirma.</div>
-          <button type="button" class="quick-nohear" id="quickNoHearBtn" disabled>No lo escucho en el nivel mínimo</button>
+          <div class="quick-control-hint">Responde «Sí, lo escuché» o «No lo escuché». El sistema repetirá ascensos para comprobar consistencia.</div>
+          <button type="button" class="quick-nohear" id="quickNoHearBtn" disabled>NO LO ESCUCHÉ</button>
           <button type="button" class="quick-results-btn" id="quickViewResultsBtn" style="display:none">Ver mi audiograma →</button>
         </div>
       </div>
@@ -1000,9 +1005,9 @@ $("quickCancelBtn").addEventListener("click", () => {
   quickState.tracker = null;
   quickState.session = null;
   $("quickMainBtn").textContent = "INICIAR PRUEBA";
-  $("quickPrompt").textContent = "¿Puedes oír el tono? Ajusta hasta apenas escucharlo";
+  $("quickPrompt").textContent = "¿Escuchaste el tono? Responde sí o no";
   $("quickViewResultsBtn").style.display = "none";
-  $("quickStatus").textContent = "Prueba simplificada reiniciada.";
+  $("quickStatus").textContent = "Prueba simplificada reiniciada. La secuencia automática está lista.";
   $("quickStatus").className = "status";
   updateQuickUI();
 });
