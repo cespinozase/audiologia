@@ -1,4 +1,4 @@
-const CACHE_NAME = "audiologia-shell-v1";
+const CACHE_NAME = "audiologia-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const APP_SHELL = [
   "./assets/audiologia-icon.svg",
   "./js/audiology-core.js",
   "./js/session-quality.js",
-  "./js/audiogram-classification.js"
+  "./js/audiogram-classification.js",\n  "./js/audiometric-staircase.js",\n  "./js/session-history.js"
 ];
 
 self.addEventListener("install", event => {
