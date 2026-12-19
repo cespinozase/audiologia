@@ -18,6 +18,7 @@ La rama `main` contiene:
 - Evaluación de integridad del registro: 16 puntos esperados, ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.
 - Resumen de calidad incluido en la exportación JSON.
 - Revisión documentada de repositorios abiertos y límites de reutilización: [REFERENCIAS_REPOSITORIOS](./docs/REFERENCIAS_REPOSITORIOS.md).
+- Análisis comparativo del APK y video de Hearing Test 1.1.1, con hallazgos verificados, límites de evidencia y decisiones de seguridad para la intensidad: [ANALISIS_HEARING_TEST_REFERENCIA](./docs/ANALISIS_HEARING_TEST_REFERENCIA.md).
 - Núcleo de dominio y pruebas unitarias con Vitest.
 - Flujo de GitHub Actions para ejecutar las pruebas al recibir cambios.
 
