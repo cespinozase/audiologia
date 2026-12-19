@@ -27,6 +27,7 @@ describe("secuencia adaptativa exploratoria", () => {
   it("no inventa un umbral numérico si no hay respuesta al máximo", () => {
     let s = createThresholdTracker(90);
     s = answerThresholdTrial(s, false);
+    s = answerThresholdTrial(s, false);
     expect(s.finished).toBe(true);
     expect(s.result).toMatchObject({ status: "no_response_at_max_output", level: null });
   });
