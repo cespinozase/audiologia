@@ -46,7 +46,7 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 <p class="sub">Crea una cuenta o inicia sesión para preparar la sincronización de tus sesiones. El acceso a los registros está protegido por políticas RLS por propietario.</p>
 <div class="field"><label>Correo electrónico<input id="authEmail" type="email" autocomplete="email" placeholder="correo@ejemplo.com"></label><label>Contraseña<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres"></label></div>
 <div class="controls"><button class="primary" id="signIn">Iniciar sesión</button><button class="soft" id="signUp">Crear cuenta</button><button class="danger" id="signOut" hidden>Cerrar sesión</button></div>
-<div class="status" id="authStatus" role="status">No has iniciado sesión. El historial local sigue disponible.</div>
+<label class="check" style="margin-top:12px"><input type="checkbox" id="cloudConsent"> Autorizo guardar esta sesión exploratoria en mi cuenta Supabase. No incluyas datos identificables de pacientes sin consentimiento y base legal.</label><div class="status" id="authStatus" role="status">No has iniciado sesión. El historial local sigue disponible.</div>
 </section>
 <div class="warning"><b>Importante:</b> esta aplicación aún no está calibrada electroacústicamente. No entrega resultados en dB HL, no sustituye un audiómetro clínico y no debe utilizarse para diagnóstico. Usa un volumen cómodo; detén la prueba ante cualquier molestia.</div>
 <section class="card" style="margin-bottom:18px;border-color:#8b6c35">
@@ -91,7 +91,7 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 </main>
 <script type="module">
 import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, calculateExploratoryGain, calculateExploratoryFadeDurationMs, EXPLORATORY_STIMULUS } from "./js/audiology-core.js";
-import { supabase, signUp, signIn, signOut, getCurrentUser } from "./js/supabase-client.js";
+import { supabase, signUp, signIn, signOut, getCurrentUser, syncSessionToCloud, loadSessionsFromCloud } from "./js/supabase-client.js";
 import { assessSessionQuality } from "./js/session-quality.js";
 import { readSessionHistory, saveSessionToHistory } from "./js/session-history.js";
 const $=id=>document.getElementById(id);
@@ -102,7 +102,7 @@ function renderAuth(user){
  authenticatedUser=user;
  $("signIn").hidden=!!user;$("signUp").hidden=!!user;$("signOut").hidden=!user;
  $("authEmail").disabled=!!user;$("authPassword").disabled=!!user;
- showAuthStatus(user?("Sesión iniciada: "+user.email+". La cuenta está lista; el historial local continúa disponible mientras se termina la sincronización cloud."):"No has iniciado sesión. El historial local sigue disponible.",user?"good":"");
+ showAuthStatus(user?("Sesión iniciada: "+user.email+". La cuenta está lista. La sincronización requiere tu autorización explícita en cada sesión."):"No has iniciado sesión. El historial local sigue disponible.",user?"good":"");
 }
 $("signUp").addEventListener("click",async()=>{
  const email=$("authEmail").value.trim(),password=$("authPassword").value;
@@ -124,8 +124,8 @@ $("signOut").addEventListener("click",async()=>{
  try{const {error}=await signOut();if(error)throw error;renderAuth(null);}
  catch(e){showAuthStatus("No se pudo cerrar sesión: "+e.message,"warn");}
 });
-supabase.auth.onAuthStateChange((_event,session)=>renderAuth(session?.user??null));
-getCurrentUser().then(renderAuth).catch(e=>showAuthStatus("No se pudo consultar la sesión: "+e.message,"warn"));
+supabase.auth.onAuthStateChange((_event,session)=>{renderAuth(session?.user??null);if(session?.user)void refreshCloudHistory();});
+getCurrentUser().then(user=>{renderAuth(user);if(user)void refreshCloudHistory();}).catch(e=>showAuthStatus("No se pudo consultar la sesión: "+e.message,"warn"));
 
 const calibrationStoreKey="audiologia.calibration.record.v1";
 const calibrationDialog=$("calibrationDialog");
@@ -163,6 +163,24 @@ function renderHistory(){
  if(!items.length){target.textContent="Todavía no hay sesiones guardadas en este navegador.";return;}
  target.innerHTML=items.map(item=>'<div class="status" style="margin:7px 0"><b>'+new Date(item.createdAt).toLocaleString()+'</b><br>'+(item.participant?.name||"Sin nombre")+' · '+(item.responses?.length||0)+'/16 respuestas · '+(item.status==="completed"?"Completada":"En curso")+'</div>').join("");
 }
+async function saveSessionEverywhere(session){
+ saveSessionToHistory(session);
+ renderHistory();
+ if(!authenticatedUser||!$("cloudConsent").checked)return;
+ try{
+  await syncSessionToCloud(session,authenticatedUser,{environment:{quiet:$("quiet").checked,headphones:$("headphones").checked,comfortableVolume:$("comfortable").checked}});
+  showAuthStatus("Sesión guardada en este navegador y sincronizada con tu cuenta.","good");
+ }catch(error){
+  showAuthStatus("Sesión guardada localmente. La sincronización cloud falló: "+error.message,"warn");
+ }
+}
+async function refreshCloudHistory(){
+ if(!authenticatedUser||!$("cloudConsent").checked)return;
+ try{
+  const cloud=await loadSessionsFromCloud(authenticatedUser);
+  showAuthStatus("Cuenta activa. "+cloud.length+" sesiones encontradas en la nube. Las sesiones locales siguen disponibles.","good");
+ }catch(error){showAuthStatus("No se pudo consultar el historial cloud: "+error.message,"warn");}
+}
 $("refreshHistory").onclick=renderHistory;
 function checkReady(){const ready=$("quiet").checked&&$("headphones").checked&&$("comfortable").checked&&state.ctx;
  $("hold").disabled=!ready||allDone()||hasCurrentResponse();$("environmentStatus").textContent=ready?"Preparación completada. La prueba exploratoria está habilitada.":"Completa las tres verificaciones y activa el audio para habilitar la prueba."; $("environmentStatus").className="status "+(ready?"good":"warn");}
@@ -174,9 +192,9 @@ if(!state.session)state.session=createSession({participantName:$("name").value,a
 if(hasCurrentResponse()){setStatus("Esta frecuencia ya tiene un registro para este oído. Cambia de oído o reinicia la sesión.","warn");update();checkReady();return}
 const response=mode==="heard"?"heard":"not_heard";
 const entry=recordResponse(state.session,{ear:state.ear,frequencyHz:currentFrequency(),response,latencyMs:latency,digitalGainAtRelease});
-state.records[state.ear].push(entry);saveSessionToHistory(state.session);renderHistory();setStatus(mode==="timeout"?"Se alcanzó el límite del estímulo en "+currentFrequency()+" Hz; se registró sin respuesta.": "Punto registrado en "+currentFrequency()+" Hz. La siguiente frecuencia ya está lista.","good");
+state.records[state.ear].push(entry);void saveSessionEverywhere(state.session);setStatus(mode==="timeout"?"Se alcanzó el límite del estímulo en "+currentFrequency()+" Hz; se registró sin respuesta.": "Punto registrado en "+currentFrequency()+" Hz. La siguiente frecuencia ya está lista.","good");
 if(state.index<7)state.index++;else if(state.ear==="right"){state.ear="left";state.index=0;setStatus("Hemiciclo derecho completado. Continúa automáticamente con el oído izquierdo.","good")}else{setStatus("Secuencia exploratoria completada. Descarga el registro si deseas conservarlo.","good")}
-if(allDone()){completeSession(state.session);saveSessionToHistory(state.session);renderHistory();$("hold").textContent="SESIÓN\nTERMINADA";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
+if(allDone()){completeSession(state.session);void saveSessionEverywhere(state.session);$("hold").textContent="SESIÓN\nTERMINADA";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
 const hold=$("hold");hold.addEventListener("pointerdown",e=>{e.preventDefault();hold.setPointerCapture?.(e.pointerId);startTone()});hold.addEventListener("pointerup",e=>{e.preventDefault();finishTone("heard")});hold.addEventListener("pointercancel",()=>finishTone("invalid"));hold.addEventListener("lostpointercapture",()=>{if(state.holding)finishTone("invalid")});
 
 $("reset").onclick=()=>{stopTone();state.ear="right";state.index=0;state.session=null;state.records={left:[],right:[]};$("hold").innerHTML="INICIAR<br>TONO";update();checkReady();setStatus("Sesión reiniciada.")}
