@@ -39,7 +39,15 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 <body>
 <header><div class="brand"><div class="brandmark">◖</div><div><strong>AUDIOLOGÍA</strong><small>PLATAFORMA DE TAMIZAJE DIGITAL</small></div></div><div style="display:flex;align-items:center;gap:12px"><a href="./audiogram.html" style="color:var(--cyan);font-size:12px;text-decoration:none">Ver audiograma</a><span class="badge">PROTOTIPO · NO CALIBRADO</span></div></header>
 <main>
-<div class="intro"><div><div class="eyebrow">EVALUACIÓN AUDITIVA</div><h1>Prueba tonal exploratoria</h1><p>Interfaz de trabajo para evaluar respuestas a tonos por oído y frecuencia. Completa la preparación antes de comenzar.</p></div><span class="badge">Sesión local · No se envían datos</span></div>
+<div class="intro"><div><div class="eyebrow">EVALUACIÓN AUDITIVA</div><h1>Prueba tonal exploratoria</h1><p>Interfaz de trabajo para evaluar respuestas a tonos por oído y frecuencia. Completa la preparación antes de comenzar.</p></div><span class="badge">Sesión local + cuenta opcional</span></div>
+<section class="card" style="margin-bottom:18px">
+<div class="step"><span>↔</span> CUENTA Y SINCRONIZACIÓN</div>
+<h2>Acceso seguro al historial en la nube</h2>
+<p class="sub">Crea una cuenta o inicia sesión para preparar la sincronización de tus sesiones. El acceso a los registros está protegido por políticas RLS por propietario.</p>
+<div class="field"><label>Correo electrónico<input id="authEmail" type="email" autocomplete="email" placeholder="correo@ejemplo.com"></label><label>Contraseña<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres"></label></div>
+<div class="controls"><button class="primary" id="signIn">Iniciar sesión</button><button class="soft" id="signUp">Crear cuenta</button><button class="danger" id="signOut" hidden>Cerrar sesión</button></div>
+<div class="status" id="authStatus" role="status">No has iniciado sesión. El historial local sigue disponible.</div>
+</section>
 <div class="warning"><b>Importante:</b> esta aplicación aún no está calibrada electroacústicamente. No entrega resultados en dB HL, no sustituye un audiómetro clínico y no debe utilizarse para diagnóstico. Usa un volumen cómodo; detén la prueba ante cualquier molestia.</div>
 <section class="card" style="margin-bottom:18px;border-color:#8b6c35">
 <div class="step"><span>0</span> CALIBRACIÓN PREVIA OBLIGATORIA</div>
@@ -83,9 +91,42 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 </main>
 <script type="module">
 import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, calculateExploratoryGain, calculateExploratoryFadeDurationMs, EXPLORATORY_STIMULUS } from "./js/audiology-core.js";
+import { supabase, signUp, signIn, signOut, getCurrentUser } from "./js/supabase-client.js";
 import { assessSessionQuality } from "./js/session-quality.js";
 import { readSessionHistory, saveSessionToHistory } from "./js/session-history.js";
 const $=id=>document.getElementById(id);
+const authStatus=$("authStatus");
+let authenticatedUser=null;
+function showAuthStatus(message,kind=""){authStatus.textContent=message;authStatus.className="status "+kind;}
+function renderAuth(user){
+ authenticatedUser=user;
+ $("signIn").hidden=!!user;$("signUp").hidden=!!user;$("signOut").hidden=!user;
+ $("authEmail").disabled=!!user;$("authPassword").disabled=!!user;
+ showAuthStatus(user?("Sesión iniciada: "+user.email+". La cuenta está lista; el historial local continúa disponible mientras se termina la sincronización cloud."):"No has iniciado sesión. El historial local sigue disponible.",user?"good":"");
+}
+$("signUp").addEventListener("click",async()=>{
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||password.length<8){showAuthStatus("Ingresa un correo válido y una contraseña de al menos 8 caracteres.","warn");return;}
+ $("signUp").disabled=true;
+ try{const {data,error}=await signUp(email,password);if(error)throw error;renderAuth(data.user);showAuthStatus(data.session?"Cuenta creada e iniciada.":"Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.", "good");}
+ catch(e){showAuthStatus("No se pudo crear la cuenta: "+e.message,"warn");}
+ finally{$("signUp").disabled=false;}
+});
+$("signIn").addEventListener("click",async()=>{
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password){showAuthStatus("Ingresa tu correo y contraseña.","warn");return;}
+ $("signIn").disabled=true;
+ try{const {data,error}=await signIn(email,password);if(error)throw error;renderAuth(data.user);showAuthStatus("Sesión iniciada correctamente.","good");}
+ catch(e){showAuthStatus("No se pudo iniciar sesión: "+e.message,"warn");}
+ finally{$("signIn").disabled=false;}
+});
+$("signOut").addEventListener("click",async()=>{
+ try{const {error}=await signOut();if(error)throw error;renderAuth(null);}
+ catch(e){showAuthStatus("No se pudo cerrar sesión: "+e.message,"warn");}
+});
+supabase.auth.onAuthStateChange((_event,session)=>renderAuth(session?.user??null));
+getCurrentUser().then(renderAuth).catch(e=>showAuthStatus("No se pudo consultar la sesión: "+e.message,"warn"));
+
 const calibrationStoreKey="audiologia.calibration.record.v1";
 const calibrationDialog=$("calibrationDialog");
 $("openCalibration").onclick=()=>calibrationDialog.showModal();
