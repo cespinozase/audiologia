@@ -16,5 +16,10 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check WhatsApp webhook
+        run: deno check supabase/functions/whatsapp-webhook/index.ts
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
