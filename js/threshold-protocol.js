@@ -7,7 +7,7 @@ export function answerThresholdTrial(state, heard) {
   const done=(status,level=null)=>{n.finished=true;n.result={status,level,candidateLevels:[...n.candidateLevels],ascendingSeries:n.ascendingSeries};return n;};
   if(n.trials>40)return done("inconclusive");
   if(n.phase==="familiarization"){
-    if(heard){n.phase="descending";n.level=Math.max(0,n.level-10);if(n.level===0)return done("heard_at_digital_floor",0);}
+    if(heard){n.phase="descending";n.level=Math.max(0,n.level-10);}
     else {n.level=Math.min(100,n.level+10);if(n.level===100)return done("no_response_at_max_output");}
     return n;
   }
