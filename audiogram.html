@@ -4,21 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111d">
-<title>Audiograma exploratorio · AUDIOLOGÍA</title>
+<title>Audiograma Comparativo · AUDIOLOGÍA</title>
 <style>
 :root{color-scheme:dark;--bg:#07111d;--panel:#0d1c2b;--line:#294157;--text:#e7f0f7;--muted:#9bb0c2;--red:#ff5c6c;--blue:#5ea8ff;--cyan:#3ed5e6;--green:#32d296}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif}
-header,main{max-width:1060px;margin:auto;padding:16px}
+header,main{max-width:1120px;margin:auto;padding:16px}
 header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3144;gap:12px;flex-wrap:wrap}
 a{color:var(--cyan);text-decoration:none;font-weight:600}
 .tag{font-size:11px;border:1px solid #7b6332;color:#f4d79b;padding:6px 10px;border-radius:20px;background:#262016}
 h1{font-size:24px;margin:6px 0}
+h2{font-size:17px;margin:0 0 6px}
 p{color:var(--muted);line-height:1.5;margin:0 0 12px}
 .panel{background:var(--panel);border:1px solid #1b3449;border-radius:16px;padding:18px;margin-top:14px}
 .picker-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
-select{font:inherit;color:var(--text);background:#091725;border:1px solid #2b4e69;border-radius:10px;padding:9px 12px;max-width:100%}
+.mode-btns{display:flex;gap:8px;flex-wrap:wrap}
+select{font:inherit;color:var(--text);background:#091725;border:1px solid #2b4e69;border-radius:10px;padding:8px 12px;max-width:100%}
 label.chk{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#c9dceb;cursor:pointer}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.sub-card{background:#091725;border:1px solid #223e57;border-radius:13px;padding:14px}
+.avg-strip{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#c9dceb;margin:6px 0 10px}
 .legend{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:10px;justify-content:center}
 .symbol{display:inline-flex;align-items:center;gap:7px}
 .circle{width:11px;height:11px;border:2.5px solid var(--red);border-radius:50%}
@@ -28,15 +33,16 @@ label.chk{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:
 .status.good{border-color:#28634d;color:#a9f0ca;background:#0d231d}
 .status.warn{border-color:#765d2c;color:#f5dca4;background:#241f15}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px;min-width:460px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px;min-width:440px}
 td,th{padding:8px 10px;border-bottom:1px solid #26394b;text-align:left}
 th{color:#bdd0df}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 button{padding:10px 15px;border-radius:9px;background:#0e6c7a;border:1px solid #3ed5e6;color:white;cursor:pointer;font-weight:700}
+button.soft{background:#122b40;border-color:#2c4d67}
 button.green{background:#159467;border-color:#4ae5b1}
 button:disabled{opacity:.42;cursor:not-allowed}
 footer{padding:22px;color:#7890a4;text-align:center;font-size:11.5px}
-@media print{.actions,header a,.picker-bar{display:none}}
+@media(max-width:860px){.compare-grid{grid-template-columns:1fr}}
 @media(max-width:650px){header{align-items:flex-start;flex-direction:column}main{padding:10px}.panel{padding:12px}h1{font-size:20px}}
 </style>
 </head>
@@ -46,37 +52,42 @@ footer{padding:22px;color:#7890a4;text-align:center;font-size:11.5px}
     <a href="./index.html">← Volver a AUDIOLOGÍA</a>
     <div style="font-weight:700;letter-spacing:.12em;margin-top:4px">AUDIOLOGÍA</div>
   </div>
-  <span class="tag">AUDIOGRAMA EXPLORATORIO · FRANJAS ORIENTATIVAS</span>
+  <span class="tag">AUDIOGRAMA COMPARATIVO · FRANJAS ORIENTATIVAS</span>
 </header>
 
 <main>
-  <h1>Audiograma de la evaluación</h1>
-  <p>Selecciona cualquier evaluación guardada (<b>Audiometría Completa</b> o <b>Audiometría Simplificada</b>) para revisar ambos oídos (OD rojo ○ y OI azul ×) con sus datos reales.</p>
+  <h1>Audiograma Comparativo (Completa + Simplificada)</h1>
+  <p>Visualiza y compara simultáneamente tu última <b>Audiometría Completa</b> y tu última <b>Audiometría Simplificada</b>, o inspecciona cualquier evaluación individual del historial.</p>
 
   <section class="panel">
     <div class="picker-bar">
-      <select id="sessionPicker" aria-label="Seleccionar evaluación guardada"></select>
+      <div class="mode-btns">
+        <button type="button" id="btnModeCompare">Comparar ambas (Completa + Simplificada)</button>
+        <button type="button" class="soft" id="btnModeSingle">Ver sesión individual</button>
+      </div>
       <label class="chk">
         <input type="checkbox" id="toggleBands" checked>
-        Mostrar franjas orientativas (Clark/ASHA: Normal → Profunda)
+        Mostrar franjas orientativas (Clark/ASHA)
       </label>
     </div>
 
-    <div id="summary" class="status">Buscando evaluaciones guardadas…</div>
-    <div id="chartWrap" style="margin-top:14px"></div>
+    <div id="singlePickerRow" style="display:none;margin-bottom:10px">
+      <select id="sessionPicker" aria-label="Seleccionar evaluación guardada"></select>
+    </div>
+
+    <div id="contentArea"></div>
+
     <div class="legend">
       <span class="symbol"><i class="circle"></i> Oído derecho (OD)</span>
       <span class="symbol"><b class="cross">×</b> Oído izquierdo (OI)</span>
     </div>
     <div class="note">
-      <b>Limitación clínica:</b> las franjas de referencia (Normal, Ligera, Leve, Moderada, Moderadamente severa, Severa, Profunda según Clark/ASHA) se muestran solo de manera orientativa/educativa. El eje vertical expresa nivel digital relativo (NO calibrado electroacústicamente según ISO 389-1) y no constituye diagnóstico médico.
+      <b>Limitación clínica:</b> las franjas de referencia (Normal, Ligera, Leve, Moderada, Moderadamente severa, Severa, Profunda según Clark/ASHA) se muestran solo como referencia orientativa. El eje vertical expresa nivel digital relativo (NO calibrado electroacústicamente según ISO 389-1) y no constituye diagnóstico médico.
     </div>
 
-    <h2 style="font-size:16px;margin-top:20px">Detalle por frecuencia</h2>
-    <div id="details" class="table-wrap"></div>
-
     <div class="actions">
-      <button type="button" id="fullReportBtn" disabled>Imprimir / Guardar PDF (Informe A4)</button>
+      <button type="button" id="compPdfBtn" disabled>Imprimir / Guardar PDF Comparativo (Ambas)</button>
+      <button type="button" class="soft" id="singlePdfBtn" disabled>Imprimir / Guardar PDF (Sesión activa)</button>
       <button type="button" class="green" id="whatsappBtn" disabled>Enviar por WhatsApp</button>
     </div>
   </section>
@@ -90,6 +101,8 @@ import { assessSessionQuality } from "./js/session-quality.js";
 import {
   buildExploratoryAudiogramSvg,
   buildPrintableReportHtml,
+  buildComparativeReportHtml,
+  computeExploratoryFourFreqAverage,
   describeResponseDetail,
   getResponseRelativeLevel,
   getSessionFrequencies,
@@ -98,17 +111,22 @@ import {
 } from "./js/report-builder.js";
 import { shareReportViaWhatsApp } from "./js/whatsapp-share.js";
 
+const btnModeCompare = document.getElementById("btnModeCompare");
+const btnModeSingle = document.getElementById("btnModeSingle");
+const singlePickerRow = document.getElementById("singlePickerRow");
 const picker = document.getElementById("sessionPicker");
 const toggleBands = document.getElementById("toggleBands");
-const summary = document.getElementById("summary");
-const chartWrap = document.getElementById("chartWrap");
-const details = document.getElementById("details");
-const fullReportBtn = document.getElementById("fullReportBtn");
+const contentArea = document.getElementById("contentArea");
+const compPdfBtn = document.getElementById("compPdfBtn");
+const singlePdfBtn = document.getElementById("singlePdfBtn");
 const whatsappBtn = document.getElementById("whatsappBtn");
 
 const sessions = readSessionHistory().filter((s) => Array.isArray(s.responses) && s.responses.length > 0);
+const latestComplete = sessions.find((s) => s.modality === "pure_tone_complete") || null;
+const latestQuick = sessions.find((s) => s.modality === "simplified_quick") || null;
 const params = new URLSearchParams(window.location.search);
 let currentId = params.get("session") || sessions[0]?.id || "";
+let viewMode = (latestComplete && latestQuick) || !params.get("session") ? "compare" : "single";
 
 function populatePicker() {
   if (!sessions.length) {
@@ -126,75 +144,100 @@ function populatePicker() {
   }).join("");
 }
 
-function render() {
-  const session = sessions.find((s) => s.id === currentId) || sessions[0] || null;
+function renderCardBlock(title, session) {
   if (!session) {
-    summary.textContent = "No hay ninguna evaluación guardada todavía. Realiza primero la Audiometría Simplificada o Completa y vuelve aquí.";
-    chartWrap.innerHTML = "";
-    details.textContent = "Sin respuestas registradas.";
-    fullReportBtn.disabled = true;
-    whatsappBtn.disabled = true;
+    return `<div class="sub-card"><h2>${escapeHtml(title)}</h2><div class="status warn">Todavía no has guardado una evaluación de esta modalidad.</div></div>`;
+  }
+  const dateStr = new Date(session.completedAt || session.createdAt).toLocaleString("es-PE");
+  const odCount = session.responses.filter((r) => r.ear === "right").length;
+  const oiCount = session.responses.filter((r) => r.ear === "left").length;
+  const avgOd = computeExploratoryFourFreqAverage(session, "right");
+  const avgOi = computeExploratoryFourFreqAverage(session, "left");
+  const svg = buildExploratoryAudiogramSvg(session, { theme: "dark", showBands: toggleBands.checked });
+  return `
+    <div class="sub-card">
+      <h2>${escapeHtml(title)}</h2>
+      <div class="avg-strip">
+        <span><b>Fecha:</b> ${escapeHtml(dateStr)}</span>
+        <span><b>OD:</b> ${odCount} pts (prom. 500–4k: ${avgOd ?? "—"})</span>
+        <span><b>OI:</b> ${oiCount} pts (prom. 500–4k: ${avgOi ?? "—"})</span>
+      </div>
+      ${svg}
+    </div>`;
+}
+
+function render() {
+  btnModeCompare.className = viewMode === "compare" ? "" : "soft";
+  btnModeSingle.className = viewMode === "single" ? "" : "soft";
+  singlePickerRow.style.display = viewMode === "single" ? "block" : "none";
+
+  compPdfBtn.disabled = !(latestComplete || latestQuick);
+  const activeSession = sessions.find((s) => s.id === currentId) || sessions[0] || null;
+  singlePdfBtn.disabled = !activeSession;
+  whatsappBtn.disabled = !activeSession;
+
+  if (!sessions.length) {
+    contentArea.innerHTML = `<div class="status warn">No hay evaluaciones guardadas todavía. Realiza la Audiometría Simplificada o Completa para ver tus audiogramas reales aquí.</div>`;
     return;
   }
 
-  const quality = assessSessionQuality(session);
-  const dateStr = new Date(session.completedAt || session.createdAt).toLocaleString("es-PE");
-  const participant = session.participant?.name ? ` · ${session.participant.name}` : "";
-  const odCount = session.responses.filter((r) => r.ear === "right").length;
-  const oiCount = session.responses.filter((r) => r.ear === "left").length;
-  summary.textContent = `${modalityLabel(session.modality)} · ${dateStr}${participant} · OD: ${odCount} puntos · OI: ${oiCount} puntos.`;
-  summary.className = "status " + (odCount > 0 && oiCount > 0 ? "good" : "warn");
-
-  chartWrap.innerHTML = buildExploratoryAudiogramSvg(session, { theme: "dark", showBands: toggleBands.checked });
-
-  const freqs = getSessionFrequencies(session);
-  const rows = freqs.map((freq) => {
-    const od = session.responses.find((r) => r.ear === "right" && Number(r.frequencyHz) === freq);
-    const oi = session.responses.find((r) => r.ear === "left" && Number(r.frequencyHz) === freq);
-    const odLvl = getResponseRelativeLevel(od);
-    const oiLvl = getResponseRelativeLevel(oi);
-    return `<tr>
-      <td><b>${freq} Hz</b></td>
-      <td>${escapeHtml(describeResponseDetail(od))}</td>
-      <td>${odLvl !== null ? odLvl : "—"}</td>
-      <td>${escapeHtml(describeResponseDetail(oi))}</td>
-      <td>${oiLvl !== null ? oiLvl : "—"}</td>
-    </tr>`;
-  }).join("");
-
-  details.innerHTML = `<table>
-    <thead>
-      <tr>
-        <th>Frecuencia</th>
-        <th>Oído derecho (OD)</th>
-        <th>Nivel OD</th>
-        <th>Oído izquierdo (OI)</th>
-        <th>Nivel OI</th>
-      </tr>
-    </thead>
-    <tbody>${rows}</tbody>
-  </table>`;
-
-  fullReportBtn.disabled = false;
-  fullReportBtn.onclick = () => {
-    const w = window.open("", "_blank");
-    if (!w) return;
-    w.document.open();
-    w.document.write(buildPrintableReportHtml(session, quality));
-    w.document.close();
-  };
-
-  whatsappBtn.disabled = false;
-  whatsappBtn.onclick = async () => {
-    await shareReportViaWhatsApp(session, buildPrintableReportHtml(session, quality), { quality });
-  };
+  if (viewMode === "compare") {
+    contentArea.innerHTML = `
+      <div class="compare-grid">
+        ${renderCardBlock("Audiometría Completa (125–10k Hz)", latestComplete)}
+        ${renderCardBlock("Audiometría Simplificada (250–8k Hz)", latestQuick)}
+      </div>`;
+  } else if (activeSession) {
+    const freqs = getSessionFrequencies(activeSession);
+    const rows = freqs.map((freq) => {
+      const od = activeSession.responses.find((r) => r.ear === "right" && Number(r.frequencyHz) === freq);
+      const oi = activeSession.responses.find((r) => r.ear === "left" && Number(r.frequencyHz) === freq);
+      const odLvl = getResponseRelativeLevel(od);
+      const oiLvl = getResponseRelativeLevel(oi);
+      return `<tr><td><b>${freq} Hz</b></td><td>${escapeHtml(describeResponseDetail(od))}</td><td>${odLvl ?? "—"}</td><td>${escapeHtml(describeResponseDetail(oi))}</td><td>${oiLvl ?? "—"}</td></tr>`;
+    }).join("");
+    contentArea.innerHTML = `
+      ${renderCardBlock(modalityLabel(activeSession.modality), activeSession)}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Frecuencia</th><th>Oído derecho (OD)</th><th>Nivel OD</th><th>Oído izquierdo (OI)</th><th>Nivel OI</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }
 }
 
-picker.addEventListener("change", () => {
-  currentId = picker.value;
-  render();
-});
+btnModeCompare.addEventListener("click", () => { viewMode = "compare"; render(); });
+btnModeSingle.addEventListener("click", () => { viewMode = "single"; render(); });
+picker.addEventListener("change", () => { currentId = picker.value; render(); });
 toggleBands.addEventListener("change", render);
+
+compPdfBtn.addEventListener("click", () => {
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.open();
+  w.document.write(buildComparativeReportHtml(latestComplete, latestQuick));
+  w.document.close();
+});
+
+singlePdfBtn.addEventListener("click", () => {
+  const s = sessions.find((x) => x.id === currentId) || sessions[0];
+  if (!s) return;
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.open();
+  w.document.write(buildPrintableReportHtml(s, assessSessionQuality(s)));
+  w.document.close();
+});
+
+whatsappBtn.addEventListener("click", async () => {
+  const s = sessions.find((x) => x.id === currentId) || sessions[0];
+  if (!s) return;
+  const html = (latestComplete && latestQuick && viewMode === "compare")
+    ? buildComparativeReportHtml(latestComplete, latestQuick)
+    : buildPrintableReportHtml(s, assessSessionQuality(s));
+  await shareReportViaWhatsApp(s, html, { quality: assessSessionQuality(s) });
+});
 
 populatePicker();
 render();

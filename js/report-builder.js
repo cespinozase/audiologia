@@ -188,6 +188,115 @@ export function buildJsonExportPayload(session, quality = assessSessionQuality(s
 }
 
 /**
+ * Calcula el promedio exploratorio relativo en 500, 1000, 2000 y 4000 Hz por oído (no es PTA clínico dB HL).
+ */
+export function computeExploratoryFourFreqAverage(session, ear) {
+  const target = [500, 1000, 2000, 4000];
+  const responses = Array.isArray(session?.responses) ? session.responses : [];
+  const vals = target
+    .map((f) => responses.find((r) => r.ear === ear && Number(r.frequencyHz) === f && r.response !== "invalid"))
+    .map((r) => getResponseRelativeLevel(r))
+    .filter((v) => v !== null);
+  if (!vals.length) return null;
+  return Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1));
+}
+
+/**
+ * Informe comparativo A4 responsive que incluye AMBOS gráficos y tablas:
+ * Audiometría Completa + Audiometría Simplificada en un solo documento imprimible/PDF.
+ */
+export function buildComparativeReportHtml(completeSession, quickSession) {
+  const nowText = new Date().toLocaleString("es-PE");
+  const buildSection = (title, session) => {
+    if (!session) {
+      return `<div class="box" style="margin-bottom:14px"><h3>${escapeHtml(title)}</h3><p>No existe todavía una evaluación guardada de esta modalidad.</p></div>`;
+    }
+    const svg = buildExploratoryAudiogramSvg(session, { theme: "light", showBands: true });
+    const freqs = getSessionFrequencies(session);
+    const responses = Array.isArray(session.responses) ? session.responses : [];
+    const avgOd = computeExploratoryFourFreqAverage(session, "right");
+    const avgOi = computeExploratoryFourFreqAverage(session, "left");
+    const rows = freqs.map((freq) => {
+      const od = responses.find((r) => r.ear === "right" && Number(r.frequencyHz) === freq);
+      const oi = responses.find((r) => r.ear === "left" && Number(r.frequencyHz) === freq);
+      const odLvl = getResponseRelativeLevel(od);
+      const oiLvl = getResponseRelativeLevel(oi);
+      return `<tr><td><b>${freq} Hz</b></td><td style="text-align:center">${odLvl !== null ? odLvl : "—"}</td><td style="text-align:center">${oiLvl !== null ? oiLvl : "—"}</td></tr>`;
+    }).join("");
+    const dateStr = new Date(session.completedAt || session.createdAt).toLocaleString("es-PE");
+    return `
+      <div class="section-block">
+        <h2>${escapeHtml(title)}</h2>
+        <div class="sub-meta">Fecha: ${escapeHtml(dateStr)} · Promedio rel. (500–4k Hz): <b>OD ${avgOd ?? "—"}</b> · <b>OI ${avgOi ?? "—"}</b></div>
+        <div class="chart-box">
+          ${svg}
+          <div class="legend">
+            <span><b style="color:#dc2626">○</b> Oído derecho (OD)</span>
+            <span><b style="color:#2563eb">×</b> Oído izquierdo (OI)</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Frecuencia</th><th style="text-align:center">Nivel OD (rel.)</th><th style="text-align:center">Nivel OI (rel.)</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  };
+
+  return `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informe Comparativo · AUDIOLOGÍA</title>
+<style>
+@page{size:A4 portrait;margin:11mm}
+*{box-sizing:border-box}
+body{font:13px/1.45 "Segoe UI",system-ui,Arial,sans-serif;color:#0f172a;background:#f1f5f9;margin:0;padding:12px}
+.sheet{max-width:860px;margin:0 auto;background:#fff;padding:20px 24px;border-radius:10px;box-shadow:0 6px 24px rgba(15,23,42,.08)}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:2px solid #0f4c5c;padding-bottom:10px;margin-bottom:12px}
+.header h1{margin:0;font-size:18px;color:#0f4c5c}
+.warning{padding:9px 12px;background:#fff7e6;border:1px solid #d97706;border-radius:7px;margin:0 0 14px;color:#78350f;font-size:11.5px}
+.section-block{margin-bottom:18px;break-inside:avoid}
+.section-block h2{margin:0 0 3px;font-size:15px;color:#0f4c5c}
+.sub-meta{font-size:11.5px;color:#475569;margin-bottom:8px}
+.chart-box{border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px;background:#fff}
+.legend{display:flex;justify-content:center;gap:20px;font-size:11.5px;margin-top:4px;color:#334155}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:5px 8px;border:1px solid #cbd5e1;text-align:left}
+th{background:#f1f5f9}
+.toolbar{max-width:860px;margin:0 auto 10px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.toolbar button{padding:9px 16px;border-radius:8px;border:1px solid #0f4c5c;background:#0f4c5c;color:#fff;cursor:pointer;font-weight:600;font-size:13px}
+.toolbar button.sec{background:#fff;color:#0f4c5c}
+@media (max-width:640px){body{padding:6px;background:#fff}.sheet{padding:12px;box-shadow:none}.toolbar button{flex:1}}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;padding:0;max-width:none}.toolbar{display:none}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button type="button" onclick="window.print()">Imprimir / Guardar PDF Comparativo</button>
+  <button type="button" class="sec" onclick="window.close()">Cerrar</button>
+</div>
+<div class="sheet">
+  <div class="header">
+    <div>
+      <h1>AUDIOLOGÍA — Informe Comparativo (Completa + Simplificada)</h1>
+      <div style="font-size:11.5px;color:#475569">Generado el ${escapeHtml(nowText)}</div>
+    </div>
+  </div>
+  <div class="warning">
+    <b>AVISO IMPORTANTE:</b> Evaluación exploratoria con niveles digitales relativos. Las franjas Clark/ASHA son orientativas. No sustituye audiometría clínica ISO 389-1 ni diagnóstico médico.
+  </div>
+  ${buildSection("1. Audiometría Completa de Tonos Puros", completeSession)}
+  ${buildSection("2. Audiometría Simplificada", quickSession)}
+</div>
+</body>
+</html>`;
+}
+
+/**
  * Informe A4 responsive: se lee cómodo a ancho completo en celular y se encuadra perfecto en A4 al imprimir/PDF.
  */
 export function buildPrintableReportHtml(session, quality = assessSessionQuality(session)) {

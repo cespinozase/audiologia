@@ -3,7 +3,9 @@ import { createSession, recordResponse, recordSessionIncident, VALIDITY_STATES }
 import {
   buildExploratoryAudiogramSvg,
   buildJsonExportPayload,
-  buildPrintableReportHtml
+  buildPrintableReportHtml,
+  buildComparativeReportHtml,
+  computeExploratoryFourFreqAverage
 } from "../js/report-builder.js";
 
 describe("report-builder", () => {
@@ -53,5 +55,17 @@ describe("report-builder", () => {
     const jsonPayload = buildJsonExportPayload(session);
     expect(jsonPayload.validityState).toBe("exploratory");
     expect(jsonPayload.quality.expectedResponses).toBe(16);
+  });
+
+  it("genera informe comparativo con ambas modalidades y promedio 500–4k Hz", () => {
+    const sComp = createSession({ modality: "pure_tone_complete" });
+    const sQuick = createSession({ modality: "simplified_quick" });
+    recordResponse(sComp, { ear: "right", frequencyHz: 1000, response: "heard", relativeLevel: 25 });
+    recordResponse(sQuick, { ear: "left", frequencyHz: 1000, response: "heard", relativeLevel: 30 });
+    expect(computeExploratoryFourFreqAverage(sComp, "right")).toBe(25);
+    expect(computeExploratoryFourFreqAverage(sQuick, "left")).toBe(30);
+    const compHtml = buildComparativeReportHtml(sComp, sQuick);
+    expect(compHtml).toContain("1. Audiometría Completa de Tonos Puros");
+    expect(compHtml).toContain("2. Audiometría Simplificada");
   });
 });
