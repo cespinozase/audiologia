@@ -40,7 +40,7 @@ export function requestOwnerLogin(email) {
   return fetch(`${SUPABASE_URL}/auth/v1/otp`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
-    body: JSON.stringify({ email: clean, create_user: false, options: { emailRedirectTo: new URL("./owner.html", location.href).href } })
+    body: JSON.stringify({ email: clean, create_user: true, options: { emailRedirectTo: new URL("./owner.html", location.href).href } })
   }).then(async (r) => {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.msg || data.message || "No se pudo enviar el enlace de acceso.");
