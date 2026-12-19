@@ -206,6 +206,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
 
   <!-- TAB 2: AUDIOMETRIA SIMPLIFICADA (examen de audiometria simplicado.mp4) -->
   <section class="tab-panel" id="tab-quick">
+    <div class="status" style="margin-bottom:10px">Selecciona en la parte superior el perfil de referencia antes de iniciar. La selección queda fijada durante toda la audiometría.</div>
     <div class="quick-shell">
       <div class="quick-top">
         <div class="freq-chip">
@@ -889,7 +890,7 @@ $("quickMainBtn").addEventListener("click", async () => {
   $("quickMainBtn").textContent = "✓ OÍR SONIDO (Confirmar y siguiente)";
   $("quickPrompt").textContent = "Ajusta el nivel hasta apenas oír el tono y confirma";
   $("quickViewResultsBtn").style.display = "none";
-  $("quickStatus").textContent = "Tono activo: usa «− Bajar (−5)» o «+ Subir (+5)» para hallar el mínimo audible y pulsa «✓ OÍR SONIDO».";
+  $("quickStatus").textContent = "Tono activo: usa «− Bajar (−5)» o «+ Subir (+5)» para hallar el mínimo audible y pulsa «✓ OÍR SONIDO». Perfil: ${calibrationLabel(cal)}.";
   $("quickStatus").className = "status";
   await playQuickTone();
 });
