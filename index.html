@@ -71,7 +71,7 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 </form></dialog>
 <div class="layout">
 <section class="card">
-<div class="step"><span>1</span> PRUEBA TONAL</div><h2>Indica cuándo percibes el sonido</h2><p class="sub">Comienza por OD y luego OI. Mantén presionado mientras escuches el tono; suelta cuando dejes de percibirlo. El tono disminuye progresivamente. Suelta cuando dejes de percibirlo; la siguiente frecuencia queda lista inmediatamente.</p>
+<div class="step"><span>1</span> PRUEBA TONAL</div><h2>Indica cuándo percibes el sonido</h2><p class="sub">Comienza por OD y luego OI. Inicia el estímulo; presiona PERCIBO cuando empieces a escucharlo y mantén presionado mientras siga audible. Suelta cuando dejes de percibirlo. Se registran ambos instantes y sus ganancias digitales relativas; la siguiente frecuencia queda lista inmediatamente.</p>
 <div class="ear-tabs"><button class="active" data-ear="right" id="rightEar" disabled>OÍDO DERECHO ▶</button><button data-ear="left" id="leftEar" disabled>◀ OÍDO IZQUIERDO</button></div>
 <div class="circle-wrap"><div class="circle"><div class="ring"></div>
 <div class="point p0 current" data-index="0">250</div><div class="point p1" data-index="1">500</div><div class="point p2" data-index="2">1k</div><div class="point p3" data-index="3">2k</div><div class="point p4" data-index="4">3k</div><div class="point p5" data-index="5">4k</div><div class="point p6" data-index="6">6k</div><div class="point p7" data-index="7">8k</div>
@@ -202,7 +202,7 @@ if(hasCurrentResponse()){setStatus("Esta frecuencia ya tiene un registro para es
 const response=wasPerceived?"heard":"not_heard";
 const responseDetail=mode==="released"?"perception_interval_recorded":wasPerceived?"perceived_at_digital_floor":"no_perception_at_digital_floor";
 const entry=recordResponse(state.session,{ear:state.ear,frequencyHz:currentFrequency(),response,responseDetail,latencyMs:latency,perceptionOnsetMs,digitalGainAtPerception,digitalGainAtRelease,stimulusStartedAt,perceptionOnsetAt,stimulusEndedAt});
-state.records[state.ear].push(entry);void saveSessionEverywhere(state.session);setStatus(mode==="timeout"?"Se alcanzó el nivel digital mínimo en "+currentFrequency()+" Hz. Punto registrado; siguiente frecuencia lista.":"Límite de percepción registrado en "+currentFrequency()+" Hz. Siguiente frecuencia lista inmediatamente.","good");
+state.records[state.ear].push(entry);void saveSessionEverywhere(state.session);setStatus(mode==="timeout"?(wasPerceived?"El tono llegó al piso digital mientras seguías percibiéndolo en "+currentFrequency()+" Hz. Punto registrado; siguiente frecuencia lista.":"No se indicó percepción antes del piso digital en "+currentFrequency()+" Hz. Punto registrado; siguiente frecuencia lista."):"Intervalo de percepción registrado en "+currentFrequency()+" Hz. Siguiente frecuencia lista inmediatamente.","good");
 if(state.index<7)state.index++;else if(state.ear==="right"){state.ear="left";state.index=0;setStatus("Hemiciclo derecho completado. Continúa automáticamente con el oído izquierdo.","good")}else{setStatus("Secuencia exploratoria completada. Descarga el registro si deseas conservarlo.","good")}
 if(allDone()){completeSession(state.session);void saveSessionEverywhere(state.session);$("hold").textContent="TERMINADO";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
 const hold=$("hold");$("startStimulus").addEventListener("click",startTone);
