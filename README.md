@@ -10,9 +10,9 @@ La rama `main` contiene:
 - Manifiesto instalable y caché de recursos estáticos para apertura offline de la interfaz.
 - Secuencia automática de ocho frecuencias por oído, primero OD y luego OI. La liberación del botón registra el instante en que el usuario deja de percibir el tono y prepara inmediatamente la siguiente frecuencia.
 - Seguimiento perceptual exploratorio con rampa digital descendente: el usuario inicia el estímulo, presiona al percibirlo y libera al dejar de percibirlo. Se registran ambos instantes, sus ganancias digitales relativas y la hora del estímulo; la sesión se cierra al completar los 16 puntos.
-- Preparación simplificada sin registro de cuenta: activación del audio y verificación manual de audífonos, comodidad y ambiente. No solicita certificados ni datos técnicos de calibración.
+- Comprobación inicial sencilla: reproduce un tono de prueba de 1 kHz y la persona confirma si lo escucha; si no, puede subir un punto el volumen y repetir. No pide datos ni conocimientos técnicos. Esta comprobación funcional no sustituye una calibración electroacústica.
 - Conservación local de la sesión en el navegador, sin registro ni inicio de sesión.
-- Vista preliminar de audiograma vacío con bandas de referencia y simbología OD/OI: [audiogram.html](./audiogram.html).
+- Diagrama final que lee la última sesión local y representa las respuestas de OD/OI por frecuencia, con simbología de círculos y cruces. El eje vertical expresa únicamente ganancia digital relativa, no dB HL: [audiogram.html](./audiogram.html).
 - Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
 - Resultados locales y exploratorios; la aplicación no afirma calibración electroacústica ni expresa resultados en dB HL.
 - Evaluación de integridad del registro: 16 puntos esperados, ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.
@@ -40,7 +40,7 @@ La rama `main` contiene:
 - Control de ruido con instrumento y procedimiento validados.
 - Integrar la puerta de seguridad clínica con el flujo futuro de medición, sin permitir excepciones desde la interfaz.
 - Conectar el audiograma a umbrales válidos únicamente después de calibración y validación electroacústica.
-- Informe final y acción para compartir el resumen por WhatsApp al completar los 16 puntos.
+- Calibración electroacústica real y validación clínica continúan pendientes; la comprobación inicial es solo funcional.
 - El botón de WhatsApp prepara el resumen y abre la aplicación para que el usuario elija a quién enviarlo; no requiere cuenta ni número guardado en el sistema.
 - Envío por WhatsApp con consentimiento y backend seguro.
 
