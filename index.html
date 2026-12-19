@@ -869,7 +869,8 @@ function updateQuickUI() {
   // La prueba adaptativa controla el nivel; no permitir ajustes manuales que alteren la secuencia.
   $("quickLevelDown").disabled = true;
   $("quickLevelUp").disabled = true;
-  $("quickMainBtn").disabled = !quickState.active || !quickState.awaitingResponse || quickState.level <= 0;
+  // El botón principal también inicia/reinicia el examen: nunca deshabilitarlo antes de empezar.
+  $("quickMainBtn").disabled = quickState.active && (!quickState.awaitingResponse || quickState.level <= 0);
   $("quickNoHearBtn").disabled = !quickState.active || !quickState.awaitingResponse;
   document.querySelectorAll(".q-node").forEach((n) => {
     const i = Number(n.dataset.qi);
