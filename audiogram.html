@@ -85,7 +85,7 @@ footer{padding:22px;color:#7890a4;text-align:center;font-size:11.5px}
     </div>
 
     <div class="actions">
-      <button type="button" id="compPdfBtn" disabled>Imprimir / Guardar PDF Comparativo (Ambas)</button>
+      <button type="button" id="compPdfBtn" disabled>Imprimir / Guardar PDF Comparativo (A y B)</button>
       <button type="button" class="soft" id="singlePdfBtn" disabled>Imprimir / Guardar PDF (Sesión activa)</button>
       <button type="button" class="green" id="whatsappBtn" disabled>Enviar por WhatsApp</button>
     </div>
@@ -255,7 +255,7 @@ singlePdfBtn.addEventListener("click", () => {
 whatsappBtn.addEventListener("click", async () => {
   const s = sessions.find((x) => x.id === currentId) || sessions[0];
   if (!s) return;
-  const html = (latestComplete && latestQuick && viewMode === "compare")
+  const html = (viewMode === "compare" && compareAId && compareBId)
     ? buildComparativeReportHtml(latestComplete, latestQuick)
     : buildPrintableReportHtml(s, assessSessionQuality(s));
   await shareReportViaWhatsApp(s, html, { quality: assessSessionQuality(s) });
