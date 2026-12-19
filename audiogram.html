@@ -87,7 +87,6 @@ footer{padding:22px;color:#7890a4;text-align:center;font-size:11.5px}
     <div class="actions">
       <button type="button" id="compPdfBtn" disabled>Imprimir / Guardar PDF Comparativo (A y B)</button>
       <button type="button" class="soft" id="singlePdfBtn" disabled>Imprimir / Guardar PDF (Sesión activa)</button>
-      <button type="button" class="green" id="whatsappBtn" disabled>Enviar por WhatsApp</button>
     </div>
   </section>
 </main>
@@ -108,7 +107,6 @@ import {
   modalityLabel,
   escapeHtml
 } from "./js/report-builder.js";
-import { shareReportViaWhatsApp } from "./js/whatsapp-share.js";
 
 const btnModeCompare = document.getElementById("btnModeCompare");
 const btnModeSingle = document.getElementById("btnModeSingle");
@@ -120,7 +118,6 @@ const picker = document.getElementById("sessionPicker");
 const contentArea = document.getElementById("contentArea");
 const compPdfBtn = document.getElementById("compPdfBtn");
 const singlePdfBtn = document.getElementById("singlePdfBtn");
-const whatsappBtn = document.getElementById("whatsappBtn");
 
 const sessions = readSessionHistory().filter((s) => Array.isArray(s.responses) && s.responses.length > 0);
 const latestComplete = sessions.find((s) => s.modality === "pure_tone_complete") || null;
@@ -193,7 +190,6 @@ function render() {
   compPdfBtn.disabled = sessions.length === 0;
   const activeSession = sessions.find((s) => s.id === currentId) || sessions[0] || null;
   singlePdfBtn.disabled = !activeSession;
-  whatsappBtn.disabled = !activeSession;
 
   if (!sessions.length) {
     contentArea.innerHTML = `<div class="status warn">No hay evaluaciones guardadas todavía. Realiza la Audiometría Simplificada o Completa para ver tus audiogramas reales aquí.</div>`;
@@ -254,14 +250,7 @@ singlePdfBtn.addEventListener("click", () => {
   w.document.close();
 });
 
-whatsappBtn.addEventListener("click", async () => {
-  const s = sessions.find((x) => x.id === currentId) || sessions[0];
-  if (!s) return;
-  const html = (viewMode === "compare" && compareAId && compareBId)
-    ? buildComparativeReportHtml(sessions.find(x => x.id === compareAId), sessions.find(x => x.id === compareBId))
-    : buildPrintableReportHtml(s, assessSessionQuality(s));
-  await shareReportViaWhatsApp(s, html, { quality: assessSessionQuality(s) });
-});
+
 
 populatePicker();
 populateComparePickers();
