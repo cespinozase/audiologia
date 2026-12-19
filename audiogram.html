@@ -190,7 +190,7 @@ function render() {
   singlePickerRow.style.display = viewMode === "single" ? "block" : "none";
   comparePickerRow.style.display = viewMode === "compare" ? "flex" : "none";
 
-  compPdfBtn.disabled = !(latestComplete || latestQuick);
+  compPdfBtn.disabled = sessions.length === 0;
   const activeSession = sessions.find((s) => s.id === currentId) || sessions[0] || null;
   singlePdfBtn.disabled = !activeSession;
   whatsappBtn.disabled = !activeSession;
