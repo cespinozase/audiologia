@@ -72,6 +72,19 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
  .bekesy-hold{min-height:84px}
 }
 
+
+/* Flujo simplificado: hitos amplios y acción principal integrada al centro */
+.q-circle{width:min(350px,78vw)}
+.q-node{width:36px;height:36px;font-size:10px}
+.q-center-stack{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:210px;max-width:72%;text-align:center}
+.ear-visual{gap:10px}
+.ear-pod{width:48px;height:56px;border-radius:15px;font-size:19px;transition:opacity .2s,transform .2s,box-shadow .2s}
+.ear-pod.active-right,.ear-pod.active-left{transform:scale(1.08);box-shadow:0 0 20px currentColor}
+.q-center-action{width:100%;min-width:0;min-height:54px;padding:10px 12px;border-radius:999px;font-size:11px;line-height:1.25;white-space:normal;box-shadow:0 8px 24px #0005}
+.q-center-action:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.q-level-controls{max-width:520px;margin:10px auto 6px}
+@media(max-width:600px){.q-circle{width:min(310px,84vw)}.q-center-stack{width:190px}.q-center-action{min-height:50px;font-size:10.5px}.q-node{width:32px;height:32px}}
+
 </style>
 </head>
 <body>
@@ -196,9 +209,12 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
           <div class="q-node qn5" data-qi="5">4k</div>
           <div class="q-node qn6" data-qi="6">6k</div>
           <div class="q-node qn7" data-qi="7">8k</div>
-          <div class="ear-visual">
-            <div class="ear-pod" id="quickPodLeft">L</div>
-            <div class="ear-pod active-right" id="quickPodRight">R</div>
+          <div class="q-center-stack">
+            <div class="ear-visual" aria-label="Oído evaluado">
+              <div class="ear-pod" id="quickPodLeft" aria-label="Oído izquierdo">L</div>
+              <div class="ear-pod active-right" id="quickPodRight" aria-label="Oído derecho">R</div>
+            </div>
+            <button type="button" class="green-btn q-action q-center-action" id="quickMainBtn">INICIAR PRUEBA</button>
           </div>
         </div>
       </div>
@@ -213,7 +229,6 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
         <button type="button" id="quickLevelDown" disabled>− Bajar (−5 unidades relativas)</button>
         <button type="button" id="quickLevelUp" disabled>+ Subir (+5 unidades relativas)</button>
       </div>
-      <button type="button" class="green-btn q-action" id="quickMainBtn">INICIAR PRUEBA SIMPLIFICADA</button>
       <div class="row" style="justify-content:center;margin-top:10px">
         <button type="button" class="sm soft" id="quickNoHearBtn" disabled>No lo escucho (marcar límite)</button>
         <button type="button" class="sm primary" id="quickViewResultsBtn" style="display:none">Ver audiograma simplificado</button>
