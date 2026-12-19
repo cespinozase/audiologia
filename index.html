@@ -375,7 +375,8 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
           <label>Sexo (opcional)<select id="participantSex"><option value="">No especificado</option><option value="female">Femenino</option><option value="male">Masculino</option><option value="other">Otro</option><option value="prefer_not_to_say">Prefiero no decirlo</option></select></label>
           <label>WhatsApp con código de país<input type="tel" id="participantPhone" placeholder="51987654321" inputmode="tel" maxlength="18"></label>
         </div>
-        <label class="consent-line"><input type="checkbox" id="whatsappConsent"><span>Autorizo el envío de este informe exploratorio al número de WhatsApp indicado. Nombre, edad y sexo son opcionales.</span></label>
+        <label class="consent-line"><input type="checkbox" id="dataConsent"><span>Autorizo el almacenamiento seguro de este informe exploratorio en AUDIOLOGÍA para el piloto. Puedo solicitar información sobre su tratamiento y eliminación al responsable del programa.</span></label>
+        <label class="consent-line"><input type="checkbox" id="whatsappConsent"><span>Además, autorizo que el enlace de mi informe se envíe al número de WhatsApp indicado. Esta autorización es opcional.</span></label>
         <div id="resultsChartWrap" class="svg-frame results-chart" style="margin-top:10px"></div>
         <div class="status" id="resultsSummary">Aún no has completado ni seleccionado una evaluación.</div>
         <div class="row" style="margin-top:12px">
@@ -1448,6 +1449,12 @@ async function triggerWhatsApp(session) {
   syncParticipantFieldsToSession(session);
   const phone = $("participantPhone").value.trim();
   const consent = $("whatsappConsent").checked;
+  const dataConsent = $("dataConsent").checked;
+  if (!dataConsent) {
+    $("shareHint").textContent = "Antes de guardar el informe en la nube, el participante debe autorizar expresamente el almacenamiento para el piloto.";
+    $("shareHint").className = "status warn";
+    return;
+  }
   if (phone && !consent) {
     $("shareHint").textContent = "Para enviar por WhatsApp debes marcar la autorización de envío.";
     $("shareHint").className = "status warn";
@@ -1463,7 +1470,7 @@ async function triggerWhatsApp(session) {
   button.textContent = "Guardando informe…";
   $("shareHint").textContent = "Guardando la sesión y preparando el envío seguro…";
   try {
-    const result = await saveCloudRecord(session, { participant: session.participant, whatsappPhone: phone, whatsappConsent: consent });
+    const result = await saveCloudRecord(session, { participant: session.participant, whatsappPhone: phone, whatsappConsent: consent, dataConsent });
     if (result.whatsapp_status === "sent") {
       button.dataset.sent = "true";
       $("shareHint").textContent = "Meta aceptó el informe para envío por WhatsApp. La entrega final depende de WhatsApp y del destinatario.";
