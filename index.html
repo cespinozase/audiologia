@@ -858,7 +858,8 @@ function confirmQuickPoint(heard) {
     saveSessionToHistory(quickState.session);
     renderHistory();
     $("quickPrompt").textContent = "¡Audiometría simplificada completada (16/16)!";
-    $("quickMainBtn").textContent = "NUEVA PRUEBA SIMPLIFICADA";\n    $("quickStatus").textContent += ` Perfil utilizado: ${calibrationLabel(quickState.calibrationProfile)}.`;
+    $("quickMainBtn").textContent = "NUEVA PRUEBA SIMPLIFICADA";
+    $("quickStatus").textContent += ` Perfil utilizado: ${calibrationLabel(quickState.calibrationProfile)}.`;
     $("quickViewResultsBtn").style.display = "inline-block";
     $("quickStatus").textContent = "Ambos oídos (OD y OI) guardados en el historial.";
     $("quickStatus").className = "status good";
@@ -1201,7 +1202,8 @@ $("compResetBtn").addEventListener("click", () => {
   compState.level = 35;
   compState.playing = false;
   compState.points = { right: {}, left: {} };
-  compState.sessionId = null;\n  compState.calibrationProfile = null;
+  compState.sessionId = null;
+  compState.calibrationProfile = null;
   updateCompleteUI();
   $("compStatus").textContent = "Audiometría completa reiniciada.";
   $("compStatus").className = "status";
