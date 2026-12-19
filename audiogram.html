@@ -1,63 +1,40 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Audiograma · Vista de diseño</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resultado gráfico · AUDIOLOGÍA</title>
 <style>
-:root{color-scheme:dark;--bg:#07111d;--panel:#0d1c2b;--line:#294157;--text:#e7f0f7;--muted:#9bb0c2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Arial,sans-serif}
-header,main{max-width:1100px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3144}
-a{color:#73cfc2;text-decoration:none}.tag{font-size:11px;border:1px solid #7b6332;color:#f4d79b;padding:6px 9px;border-radius:20px}
-h1{font-size:25px;margin:8px 0}p{color:var(--muted);line-height:1.55}.panel{background:var(--panel);border:1px solid #1b3449;border-radius:16px;padding:18px;margin-top:18px}
-svg{width:100%;height:auto;display:block}.legend{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
-.symbol{display:inline-flex;align-items:center;gap:7px}.circle{width:11px;height:11px;border:2px solid #ff646e;border-radius:50%}.cross{font-size:18px;color:#66aaff;font-weight:700}
-.note{border-left:3px solid #d3a44d;padding:10px 13px;background:#1b1a17;border-radius:6px;color:#ead9b4;font-size:12px;margin-top:16px}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}td,th{padding:8px;border-bottom:1px solid #26394b;text-align:left}th{color:#bdd0df}
-footer{padding:24px;color:#7890a4;text-align:center;font-size:11px}
-@media(max-width:650px){header{align-items:flex-start;gap:12px;flex-direction:column}main{padding:12px}.panel{padding:10px}h1{font-size:21px}}
-</style>
-</head>
-<body>
-<header><div><a href="./index.html">← Volver a la prueba tonal</a><div style="font-weight:700;letter-spacing:.12em;margin-top:8px">AUDIOLOGÍA</div></div><span class="tag">MAQUETA · SIN MEDICIONES</span></header>
-<main>
-<h1>Audiograma tonal · vista de diseño</h1>
-<p>La gráfica muestra la estructura prevista: frecuencias en el eje horizontal, nivel auditivo en el vertical y bandas de referencia de grado de pérdida. Los símbolos OD/OI se incorporarán únicamente cuando existan umbrales válidos.</p>
-<section class="panel">
-<svg viewBox="0 0 850 610" role="img" aria-label="Audiograma vacío con bandas horizontales de clasificación auditiva">
-<text x="425" y="24" fill="#dce9f3" text-anchor="middle" font-size="14">FRECUENCIA (Hz)</text>
-<g font-size="11" fill="#d5e2ed">
-<rect x="110" y="50" width="650" height="60" fill="#2b765b" opacity=".32"/>
-<rect x="110" y="110" width="650" height="40" fill="#8b9850" opacity=".30"/>
-<rect x="110" y="150" width="650" height="60" fill="#a58a3c" opacity=".30"/>
-<rect x="110" y="210" width="650" height="60" fill="#a96c36" opacity=".30"/>
-<rect x="110" y="270" width="650" height="60" fill="#a9563e" opacity=".30"/>
-<rect x="110" y="330" width="650" height="80" fill="#9a4655" opacity=".32"/>
-<rect x="110" y="410" width="650" height="120" fill="#70416e" opacity=".36"/>
-<text x="15" y="83">Normal</text><text x="15" y="135">Ligera</text><text x="15" y="183">Leve</text>
-<text x="15" y="243">Moderada</text><text x="15" y="303">Mod. severa</text><text x="15" y="373">Severa</text><text x="15" y="472">Profunda</text>
-</g>
-<g stroke="#3b5268" stroke-width="1">
-<line x1="110" y1="50" x2="760" y2="50"/><line x1="110" y1="110" x2="760" y2="110"/><line x1="110" y1="150" x2="760" y2="150"/><line x1="110" y1="210" x2="760" y2="210"/><line x1="110" y1="270" x2="760" y2="270"/><line x1="110" y1="330" x2="760" y2="330"/><line x1="110" y1="410" x2="760" y2="410"/><line x1="110" y1="530" x2="760" y2="530"/>
-<line x1="110" y1="50" x2="110" y2="530"/><line x1="240" y1="50" x2="240" y2="530"/><line x1="370" y1="50" x2="370" y2="530"/><line x1="500" y1="50" x2="500" y2="530"/><line x1="565" y1="50" x2="565" y2="530"/><line x1="630" y1="50" x2="630" y2="530"/><line x1="695" y1="50" x2="695" y2="530"/><line x1="760" y1="50" x2="760" y2="530"/>
-</g>
-<g fill="#d6e3ed" font-size="12" text-anchor="end">
-<text x="96" y="54">0</text><text x="96" y="94">10</text><text x="96" y="134">20</text><text x="96" y="174">30</text><text x="96" y="214">40</text><text x="96" y="254">50</text><text x="96" y="294">60</text><text x="96" y="334">70</text><text x="96" y="374">80</text><text x="96" y="414">90</text><text x="96" y="454">100</text><text x="96" y="494">110</text><text x="96" y="534">120</text>
-</g>
-<g fill="#d6e3ed" font-size="12" text-anchor="middle">
-<text x="110" y="552">250</text><text x="240" y="552">500</text><text x="370" y="552">1k</text><text x="500" y="552">2k</text><text x="565" y="552">3k</text><text x="630" y="552">4k</text><text x="695" y="552">6k</text><text x="760" y="552">8k</text>
-</g>
-<rect x="110" y="50" width="650" height="480" fill="none" stroke="#91a8bc" stroke-width="1.5"/>
-<text x="435" y="590" text-anchor="middle" fill="#9bb0c2" font-size="12">Nivel auditivo (dB HL) · 0 arriba, 120 abajo</text>
-<text x="435" y="300" text-anchor="middle" fill="#dce9f3" opacity=".8" font-size="16">Sin umbrales registrados</text>
-</svg>
-<div class="legend"><span class="symbol"><i class="circle"></i> OD · círculo rojo</span><span class="symbol"><b class="cross">×</b> OI · cruz azul</span></div>
-<div class="note">Esta es una maqueta gráfica, no un resultado. Las respuestas del prototipo actual no equivalen a dB HL y no se dibujan como umbrales. “Sin respuesta” tampoco equivale a anacusia.</div>
-<h2 style="font-size:16px;margin-top:22px">Bandas de referencia</h2>
-<table><thead><tr><th>Grado</th><th>Rango dB HL</th></tr></thead><tbody>
-<tr><td>Normal</td><td>−10 a 15</td></tr><tr><td>Ligera</td><td>16 a 25</td></tr><tr><td>Leve</td><td>26 a 40</td></tr><tr><td>Moderada</td><td>41 a 55</td></tr><tr><td>Moderadamente severa</td><td>56 a 70</td></tr><tr><td>Severa</td><td>71 a 90</td></tr><tr><td>Profunda</td><td>91 o más</td></tr>
-</tbody></table>
-<p>*La categoría “ligera” se separa para reflejar la clasificación de Clark/ASHA. Los límites varían entre sistemas; esta clasificación no debe confundirse con el promedio del mejor oído utilizado en algunos criterios poblacionales.</p>
-</section>
-</main><footer>Diseño preliminar · requiere calibración electroacústica y validación clínica antes de usar datos medidos.</footer>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}),{once:true})}</script>
-</body></html>
+:root{color-scheme:dark;--bg:#07111d;--panel:#0d1c2b;--line:#294157;--text:#e7f0f7;--muted:#9bb0c2;--red:#ff646e;--blue:#66aaff;--cyan:#73d9d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Arial,sans-serif}header,main{max-width:1100px;margin:auto;padding:18px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3144}a{color:var(--cyan);text-decoration:none}.tag{font-size:11px;border:1px solid #7b6332;color:#f4d79b;padding:6px 9px;border-radius:20px}h1{font-size:25px;margin:8px 0}p{color:var(--muted);line-height:1.55}.panel{background:var(--panel);border:1px solid #1b3449;border-radius:16px;padding:18px;margin-top:18px}svg{width:100%;height:auto;display:block}.legend{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}.symbol{display:inline-flex;align-items:center;gap:7px}.circle{width:11px;height:11px;border:2px solid var(--red);border-radius:50%}.cross{font-size:18px;color:var(--blue);font-weight:700}.note{padding:12px 14px;background:#1b1a17;border:1px solid #8a6b32;border-radius:9px;color:#f1dfb9;font-size:12px;margin-top:15px}.status{padding:15px;border:1px solid #294157;border-radius:10px;color:var(--muted);margin-top:14px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:16px}td,th{padding:9px;border-bottom:1px solid #26394b;text-align:left}th{color:#bdd0df}button{padding:10px 14px;border-radius:9px;background:#145767;border:1px solid #39a9b6;color:white;margin-top:14px;cursor:pointer}footer{padding:24px;color:#7890a4;text-align:center;font-size:11px}@media(max-width:650px){header{align-items:flex-start;gap:10px;flex-direction:column}main{padding:12px}.panel{padding:10px}h1{font-size:21px}}
+</style></head><body>
+<header><div><a href="./index.html">← Volver a la prueba</a><div style="font-weight:700;letter-spacing:.12em;margin-top:8px">AUDIOLOGÍA</div></div><span class="tag">RESULTADO EXPLORATORIO</span></header>
+<main><h1>Diagrama de tus respuestas auditivas</h1><p>Este gráfico recoge lo que indicaste escuchar en cada frecuencia, para el oído derecho y el izquierdo.</p>
+<section class="panel"><div id="summary" class="status">Buscando el último resultado guardado en este dispositivo…</div>
+<svg id="chart" viewBox="0 0 900 520" role="img" aria-label="Diagrama de respuestas auditivas por frecuencia y oído"></svg>
+<div class="legend"><span class="symbol"><i class="circle"></i> Oído derecho</span><span class="symbol"><b class="cross">×</b> Oído izquierdo</span></div>
+<div class="note"><b>Importante:</b> este diagrama es una representación de las respuestas y del nivel digital relativo utilizado por la aplicación. No es un audiograma clínico, no muestra dB HL ni permite diagnosticar pérdida auditiva. La comprobación inicial de sonido tampoco es una calibración electroacústica.</div>
+<h2 style="font-size:16px;margin-top:24px">Detalle por frecuencia</h2><div id="details"></div>
+<button onclick="window.print()">Imprimir / Guardar PDF</button></section></main><footer>Resultado guardado localmente en este navegador · No diagnóstico</footer>
+<script>
+const KEY="audiologia.session-history.v1",freqs=[250,500,1000,2000,3000,4000,6000,8000];
+const svg=document.getElementById("chart"),summary=document.getElementById("summary"),details=document.getElementById("details");
+function el(tag,attrs={},txt=""){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt)n.textContent=txt;return n}
+function draw(){
+ let sessions=[];try{sessions=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{}
+ const s=sessions.find(x=>x.status==="completed"&&Array.isArray(x.responses)&&x.responses.length>=16)||sessions.find(x=>Array.isArray(x.responses)&&x.responses.length);
+ if(!s){summary.textContent="Todavía no hay una prueba terminada en este navegador. Regresa, completa la prueba y vuelve a abrir este diagrama.";svg.innerHTML="";details.textContent="Sin respuestas registradas.";return}
+ summary.textContent="Fecha: "+new Date(s.completedAt||s.createdAt).toLocaleString()+" · "+s.responses.length+" de 16 respuestas guardadas.";
+ const x0=115,x1=850,y0=55,y1=420,points=s.responses;
+ const yFor=r=>{const g=Number(r.digitalGainAtPerception??r.digitalGainAtRelease??0.0001);const min=.0001,max=.018;const v=Math.max(min,Math.min(max,g));return y1-(Math.log(v/min)/Math.log(max/min))*(y1-y0)};
+ svg.innerHTML="";
+ svg.append(el("text",{x:480,y:25,fill:"#dce9f3","text-anchor":"middle","font-size":14},"FRECUENCIA (Hz)"));
+ for(let j=0;j<=4;j++){const y=y0+(y1-y0)*j/4;svg.append(el("line",{x1:x0,y1:y,x2:x1,y2:y,stroke:"#3b5268"}));svg.append(el("text",{x:95,y:y+4,fill:"#c5d5e2","text-anchor":"end","font-size":11},["Mayor ganancia"," "," "," ","Menor ganancia"][j]));}
+ const xs=freqs.map((_,i)=>x0+i*(x1-x0)/7);
+ xs.forEach((x,i)=>{svg.append(el("line",{x1:x,y1:y0,x2:x,y2:y1,stroke:"#2b4054"}));svg.append(el("text",{x,y:445,fill:"#d6e3ed","text-anchor":"middle","font-size":12},String(freqs[i])));});
+ svg.append(el("text",{x:480,y:480,fill:"#9bb0c2","text-anchor":"middle","font-size":12},"Posición vertical: ganancia digital relativa (no dB HL)"));
+ for(const ear of ["right","left"]){const color=ear==="right"?"#ff646e":"#66aaff",data=freqs.map(f=>points.find(r=>r.ear===ear&&Number(r.frequencyHz)===f)).filter(Boolean);if(data.length>1){const d=data.map(r=>xs[freqs.indexOf(Number(r.frequencyHz))]+","+yFor(r)).join(" ");svg.append(el("polyline",{points:d,fill:"none",stroke:color,"stroke-width":2,"stroke-dasharray":"5 4",opacity:.8}));}
+ data.forEach(r=>{const x=xs[freqs.indexOf(Number(r.frequencyHz))],y=yFor(r);if(ear==="right")svg.append(el("circle",{cx:x,cy:y,r:7,fill:"#07111d",stroke:color,"stroke-width":3}));else{svg.append(el("line",{x1:x-7,y1:y-7,x2:x+7,y2:y+7,stroke:color,"stroke-width":3}));svg.append(el("line",{x1:x+7,y1:y-7,x2:x-7,y2:y+7,stroke:color,"stroke-width":3}));}});
+ }
+ const rows=freqs.map(f=>{const od=points.find(r=>r.ear==="right"&&Number(r.frequencyHz)===f),oi=points.find(r=>r.ear==="left"&&Number(r.frequencyHz)===f);const label=r=>!r?"Sin dato":r.response==="heard"?"Indicó escuchar":"No indicó escuchar";return "<tr><td>"+f+" Hz</td><td>"+label(od)+"</td><td>"+label(oi)+"</td></tr>"}).join("");
+ details.innerHTML="<table><thead><tr><th>Frecuencia</th><th>Oído derecho</th><th>Oído izquierdo</th></tr></thead><tbody>"+rows+"</tbody></table>";
+}
+draw();
+</script></body></html>
