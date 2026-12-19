@@ -119,14 +119,14 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
     </button>
     <select id="activeProfileSelect" aria-label="Perfil de audífono activo" style="padding:5px 9px;font-size:11.5px;border-radius:18px;max-width:210px"></select>
     <button type="button" class="sm soft" id="detectHeadphoneBtn" title="Detectar audífono Bluetooth/USB conectado">🎧 Detectar</button>
-    <span class="badge" id="calStatusBadge">NO CALIBRADO</span>
+    <span class="badge" id="calStatusBadge">AUDIO NO VERIFICADO</span>
     <a class="nav-link" id="headerAudiogramLink" href="./audiogram.html">Ver audiograma</a>
   </div>
 </header>
 
 <main>
   <div class="notice">
-    <b>Aviso importante:</b> la calibración biológica es el primer paso recomendado pero <b>no bloquea</b> ninguna prueba (puedes ir directo a la pestaña 2 o 3). Los resultados son exploratorios en nivel digital relativo (no sustituyen calibración ISO 389-1 de laboratorio ni diagnóstico médico).
+    <b>Aviso importante:</b> la preparación funcional del audio es un paso recomendado pero <b>no bloquea</b> ninguna prueba (puedes ir directo a la pestaña 2 o 3). Los resultados son exploratorios en nivel digital relativo (no sustituyen calibración ISO 389-1 de laboratorio ni diagnóstico médico).
   </div>
 
   <div class="noise-banner" id="noiseBanner">
@@ -138,7 +138,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Módulos de evaluación">
-    <button type="button" class="tab-btn active" data-tab="tab-cal" id="btnTabCal">1. Calibración (Barrido)</button>
+    <button type="button" class="tab-btn active" data-tab="tab-cal" id="btnTabCal">1. Preparación de audio</button>
     <button type="button" class="tab-btn" data-tab="tab-quick" id="btnTabQuick">2. Audiometría Simplificada</button>
     <button type="button" class="tab-btn" data-tab="tab-complete" id="btnTabComplete">3. Audiometría Completa</button>
     <button type="button" class="tab-btn" data-tab="tab-results" id="btnTabResults">4. Resultados, Informe e Historial</button>
@@ -147,16 +147,16 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
   <!-- TAB 1: CALIBRACION POR BARRIDO BEKESY (calibracion.mp4) -->
   <section class="tab-panel active" id="tab-cal">
     <div class="card">
-      <h2>1. Calibración biológica por barrido frecuencial (Békésy)</h2>
-      <p class="sub">Recorre lentamente de 125 Hz a 10 kHz (~36 s por octava, igual a estándares Békésy) para obtener pequeñas oscilaciones irregulares alrededor de tu umbral. <b>Importante:</b> la calibración biológica fija el <b>0 dB</b> de los audífonos; idealmente debe realizarla una persona con audición normal conocida. Si la haces tú mismo, tus pruebas quedarán centradas en tu propia referencia personal.</p>
+      <h2>1. Preparación y ajuste experimental del audio</h2>
+      <p class="sub">Este barrido permite explorar cómo percibes tonos de distintas frecuencias y guardar un ajuste digital de referencia para este dispositivo. Dura aproximadamente 3 minutos y 45 segundos (unos 36 segundos por octava). <b>No calibra el volumen acústico, no establece 0 dB ni convierte los resultados a dB HL.</b> Úsalo solo como referencia experimental; puedes omitirlo y realizar la prueba funcional de audio.</p>
       <div class="bekesy-grid">
         <div>
           <div class="svg-frame" id="calChartWrap"></div>
           <div class="row" style="justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted)">
-            <span id="calFreqReadout">Frecuencia: 125 Hz · Salida: -78.0 dBFS</span>
+            <span id="calFreqReadout">Frecuencia: 125 Hz · Nivel digital relativo</span>
             <span id="calProgressReadout">Progreso: 0%</span>
           </div>
-          <div class="status" id="calDataSummary" style="font-size:11.5px;margin-top:8px">Datos capturados por frecuencia (dBFS): aún sin calibración guardada (se usa la curva base estándar ISO aproximada).</div>
+          <div class="status" id="calDataSummary" style="font-size:11.5px;margin-top:8px">Datos digitales relativos por frecuencia: todavía no hay un ajuste de referencia guardado.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px">
           <div class="row">
@@ -164,31 +164,31 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
             <button type="button" class="soft" id="calResetBtn">Reiniciar</button>
           </div>
           <div class="row" style="font-size:12px;color:var(--muted)">
-            <span>Velocidad Békésy:</span>
-            <button type="button" class="sm primary" id="calSpeedSlow">Estándar (2.5 dB/s)</button>
-            <button type="button" class="sm soft" id="calSpeedStd">Rápido (4 dB/s)</button>
+            <span>Velocidad de cambio digital:</span>
+            <button type="button" class="sm primary" id="calSpeedSlow">Lenta (2.5 unidades/s)</button>
+            <button type="button" class="sm soft" id="calSpeedStd">Rápida (4 unidades/s)</button>
           </div>
           <button type="button" class="bekesy-hold" id="calHoldBtn" disabled>
             No puedo oírlo.
             <small>PRESIONE Y MANTENGA CUANDO EL SONIDO SEA AUDIBLE</small>
           </button>
           <div style="border:1px solid #23415a;border-radius:11px;padding:10px;background:#091725;display:grid;gap:7px">
-            <div style="font-size:12px;font-weight:700;color:var(--cyan)">Guardar como perfil de audífono</div>
+            <div style="font-size:12px;font-weight:700;color:var(--cyan)">Guardar ajuste de referencia del dispositivo</div>
             <div class="field-row" style="margin:0">
               <label>Modelo de audífono<input type="text" id="calModelName" placeholder="Ej. Sony WH-1000XM4 / OHR510" maxlength="60"></label>
               <label>Volumen<input type="text" id="calVolumeNote" value="50%" maxlength="15"></label>
             </div>
             <label style="font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px">
-              ¿Quién realizó esta calibración?
+              ¿Quién realizó este ajuste de referencia?
               <select id="calByType" style="padding:7px 9px;font-size:12px">
-                <option value="normal_hearing_reference">Persona con audición normal conocida (prioridad automática)</option>
-                <option value="self_reference">Yo mismo (solo referencia personal — no diagnóstica)</option>
+                <option value="normal_hearing_reference">Otra persona (referencia experimental)</option>
+                <option value="self_reference">Yo mismo (referencia personal)</option>
               </select>
             </label>
             <input type="text" id="calPersonName" placeholder="Nombre de quien calibró (opcional)" maxlength="50" style="padding:7px 10px;font-size:12.5px">
             <div class="row">
-              <button type="button" class="green-btn" id="calSaveBtn" disabled style="flex:1">Guardar perfil de audífono</button>
-              <button type="button" class="red-btn sm" id="calClearSavedBtn" title="Usar curva estándar ISO sin perfil">Usar ISO base</button>
+              <button type="button" class="green-btn" id="calSaveBtn" disabled style="flex:1">Guardar ajuste de referencia</button>
+              <button type="button" class="red-btn sm" id="calClearSavedBtn" title="Restablecer ajuste de referencia">Restablecer ajuste</button>
             </div>
           </div>
           <div class="status" id="calStatus" style="margin-top:0">Pulsa «Iniciar barrido». Si conectas un audífono Bluetooth/USB que ya calibraste, el sistema lo reconocerá automáticamente.</div>
@@ -196,7 +196,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
       </div>
       <div style="margin-top:14px;border-top:1px solid #1f3950;padding-top:12px">
         <div class="row" style="justify-content:space-between;margin-bottom:6px">
-          <strong style="font-size:13.5px">Perfiles de audífonos guardados (sin necesidad de recalibrar)</strong>
+          <strong style="font-size:13.5px">Ajustes de referencia guardados para este navegador</strong>
           <button type="button" class="sm soft" id="calDetectBtn">🎧 Detectar audífono conectado</button>
         </div>
         <div id="headphoneProfilesList" style="display:grid;gap:8px"></div>
@@ -237,19 +237,19 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
       <div id="quickPrompt" style="font-size:15px;font-weight:600;margin-bottom:4px">¿Puedes oír el tono? Ajusta hasta apenas escucharlo</div>
       <div class="row" style="justify-content:center;margin-bottom:4px;font-size:12px;color:#b8cbf8">
         <span>Paso:</span>
-        <button type="button" class="sm primary" id="quickStep5">5 dB</button>
-        <button type="button" class="sm soft" id="quickStep25">2.5 dB (fino)</button>
+        <button type="button" class="sm primary" id="quickStep5">5 unidades relativas</button>
+        <button type="button" class="sm soft" id="quickStep25">2.5 unidades relativas (fino)</button>
       </div>
       <div class="q-level-controls">
-        <button type="button" id="quickLevelDown" disabled>− Bajar (−5 dB)</button>
-        <button type="button" id="quickLevelUp" disabled>+ Subir (+5 dB)</button>
+        <button type="button" id="quickLevelDown" disabled>− Bajar (−5 unidades relativas)</button>
+        <button type="button" id="quickLevelUp" disabled>+ Subir (+5 unidades relativas)</button>
       </div>
       <button type="button" class="green-btn q-action" id="quickMainBtn">INICIAR PRUEBA SIMPLIFICADA</button>
       <div class="row" style="justify-content:center;margin-top:10px">
         <button type="button" class="sm soft" id="quickNoHearBtn" disabled>No lo escucho (marcar límite)</button>
         <button type="button" class="sm primary" id="quickViewResultsBtn" style="display:none">Ver audiograma simplificado</button>
       </div>
-      <div class="status" id="quickStatus" style="text-align:left"><b>Método recomendado (umbral ascendente):</b> baja hasta dejar de oír el tono, luego sube de a poco (+2.5 o +5 dB) hasta volver a escucharlo por primera vez y pulsa «✓ OÍR SONIDO». Así evitas la diferencia natural entre bajada y subida.</div>
+      <div class="status" id="quickStatus" style="text-align:left"><b>Método exploratorio de ajuste ascendente:</b> baja hasta dejar de oír el tono, luego sube de a poco (+2.5 o +5 unidades relativas) hasta volver a escucharlo por primera vez y pulsa «✓ OÍR SONIDO». Así evitas la diferencia natural entre bajada y subida.</div>
     </div>
   </section>
 
@@ -280,12 +280,12 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
           </div>
           <div class="row" style="margin-top:8px;font-size:12px;color:var(--muted)">
             <span>Paso de intensidad:</span>
-            <button type="button" class="sm primary" id="compStep5">5 dB</button>
-            <button type="button" class="sm soft" id="compStep25">2.5 dB (fino)</button>
+            <button type="button" class="sm primary" id="compStep5">5 unidades relativas</button>
+            <button type="button" class="sm soft" id="compStep25">2.5 unidades relativas (fino)</button>
           </div>
           <div class="tone-btn-stack">
-            <button type="button" class="soft" id="compCanHear">PUEDO OÍRLO (bajar −5 dB)</button>
-            <button type="button" class="soft" id="compCannotHear">NO PUEDO OÍRLO (subir +5 dB)</button>
+            <button type="button" class="soft" id="compCanHear">PUEDO OÍRLO (bajar −5 unidades relativas)</button>
+            <button type="button" class="soft" id="compCannotHear">NO PUEDO OÍRLO (subir +5 unidades relativas)</button>
             <button type="button" class="green-btn" id="compBarelyHear">✓ APENAS PUEDO OÍRLO (Confirmar punto)</button>
           </div>
           <div class="nav-pair">
@@ -296,7 +296,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
             <button type="button" class="primary" id="compSaveBtn" style="flex:1">Guardar y ver resultados</button>
             <button type="button" class="soft" id="compResetBtn">Reiniciar</button>
           </div>
-          <div class="status" id="compStatus"><b>Consejo clínico (Hughson-Westlake):</b> baja hasta dejar de oír y luego sube de a poco hasta volver a percibir el tono (umbral ascendente); pulsa «✓ APENAS PUEDO OÍRLO» para confirmar. Ambos oídos se guardan juntos automáticamente.</div>
+          <div class="status" id="compStatus"><b>Instrucción de la prueba exploratoria:</b> baja hasta dejar de oír y luego sube de a poco hasta volver a percibir el tono (umbral ascendente); pulsa «✓ APENAS PUEDO OÍRLO» para confirmar. Ambos oídos se guardan juntos automáticamente.</div>
         </div>
       </div>
     </div>
@@ -558,14 +558,14 @@ $("dismissNoiseBanner").addEventListener("click", () => {
 // TAB 1: CALIBRACION BIOLOGICA POR BARRIDO BEKESY EN dBFS REALES (-115 a -18)
 // ============================================================================
 const CAL_FREQS_AXIS = [125, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000];
-const CAL_MIN_DBFS = AUDIO_LIMITS.minDbfs; // -115 dBFS (silencio absoluto)
+const CAL_MIN_DBFS = AUDIO_LIMITS.minDbfs; // -115 unidades relativasFS (silencio absoluto)
 const CAL_MAX_DBFS = -18;                  // -18 dBFS (techo seguro)
 const calState = {
   running: false,
   holding: false,
   progress: 0,
   dbfs: -78,
-  dbPerSec: 2.5, // velocidad clínica estándar Békésy (2.5 dB/s) para ondas irregulares reales
+  dbPerSec: 2.5, // velocidad clínica estándar Békésy (2.5 unidades relativas/s) para ondas irregulares reales
   trace: [],
   timer: null
 };
@@ -619,7 +619,7 @@ function renderCalSvg() {
   parts.push(`<text x="415" y="366" fill="#8fa7bc" text-anchor="middle" font-size="11">Mantén presionado = atenúa hasta silencio (−108 dBFS) · Suelta = aumenta intensidad</text>`);
   parts.push(`</svg>`);
   $("calChartWrap").innerHTML = parts.join("");
-  $("calFreqReadout").textContent = `Frecuencia: ${curFreq} Hz · Salida: ${calState.dbfs.toFixed(1)} dBFS`;
+  $("calFreqReadout").textContent = `Frecuencia: ${curFreq} Hz · Nivel digital: ${calState.dbfs.toFixed(1)} dBFS`;
   $("calProgressReadout").textContent = `Progreso: ${Math.round(calState.progress * 100)}%`;
 }
 
@@ -666,7 +666,7 @@ $("calStartStopBtn").addEventListener("click", async () => {
     $("calHoldBtn").disabled = false;
     updateCalHoldLabel();
     await engine.startContinuousDbfs({ frequencyHz: calProgressToFreq(calState.progress), dbfs: calState.dbfs, ear: "both" });
-    $("calStatus").textContent = "Barrido lento en curso (~15 s/octava): mantén presionado cuando oigas (bajará hasta silencio) y suelta cuando deje de oírse.";
+    $("calStatus").textContent = "Barrido lento en curso (~36 s/octava): mantén presionado cuando oigas (bajará hasta silencio) y suelta cuando deje de oírse.";
     $("calStatus").className = "status good";
     const tickMs = 60;
     const totalSweepSec = 225; // ~36 s por octava (6.32 octavas de 125 Hz a 10 kHz), produce múltiples micro-inversiones por banda como en calibracion.mp4
@@ -748,7 +748,7 @@ $("calClearSavedBtn").addEventListener("click", () => {
 });
 
 // ============================================================================
-// TAB 2: AUDIOMETRIA SIMPLIFICADA CON CONTROL INTERACTIVO DE NIVEL (5 dB / 2.5 dB)
+// TAB 2: AUDIOMETRIA SIMPLIFICADA CON CONTROL INTERACTIVO DE NIVEL (5 unidades relativas / 2.5 unidades relativas)
 // ============================================================================
 const quickState = {
   active: false,
@@ -764,22 +764,22 @@ $("quickStep5").addEventListener("click", () => {
   quickState.step = 5;
   $("quickStep5").className = "sm primary";
   $("quickStep25").className = "sm soft";
-  $("quickLevelDown").textContent = "− Bajar (−5 dB)";
-  $("quickLevelUp").textContent = "+ Subir (+5 dB)";
+  $("quickLevelDown").textContent = "− Bajar (−5 unidades relativas)";
+  $("quickLevelUp").textContent = "+ Subir (+5 unidades relativas)";
 });
 $("quickStep25").addEventListener("click", () => {
   quickState.step = 2.5;
   $("quickStep25").className = "sm primary";
   $("quickStep5").className = "sm soft";
-  $("quickLevelDown").textContent = "− Bajar (−2.5 dB)";
-  $("quickLevelUp").textContent = "+ Subir (+2.5 dB)";
+  $("quickLevelDown").textContent = "− Bajar (−2.5 unidades relativas)";
+  $("quickLevelUp").textContent = "+ Subir (+2.5 unidades relativas)";
 });
 
 function updateQuickUI() {
   const f = TEST_FREQUENCIES_HZ[quickState.index];
   const recorded = quickState.session?.responses?.length || 0;
   $("quickFreqTitle").textContent = f >= 1000 ? `${f / 1000}k Hz` : `${f} Hz`;
-  $("quickEarSubtitle").textContent = `${quickState.ear === "right" ? "Oído Derecho (OD)" : "Oído Izquierdo (OI)"} · Nivel: ${quickState.level} · ${recorded} / 16`;
+  $("quickEarSubtitle").textContent = `${quickState.ear === "right" ? "Oído Derecho (OD)" : "Oído Izquierdo (OI)"} · Nivel relativo: ${quickState.level} · ${recorded} / 16`;
   $("quickPodRight").className = "ear-pod" + (quickState.ear === "right" ? " active-right" : "");
   $("quickPodLeft").className = "ear-pod" + (quickState.ear === "left" ? " active-left" : "");
   $("quickWave").classList.toggle("playing", quickState.playing);
@@ -922,7 +922,7 @@ $("quickCancelBtn").addEventListener("click", () => {
 });
 
 // ============================================================================
-// TAB 3: AUDIOMETRIA COMPLETA (11 FRECUENCIAS 125–10k Hz, AMBOS OIDOS, 5/2.5 dB)
+// TAB 3: AUDIOMETRIA COMPLETA (11 FRECUENCIAS 125–10k Hz, AMBOS OIDOS, 5/2.5 unidades relativas)
 // ============================================================================
 const COMPLETE_ORDER = [1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000, 500, 250, 125];
 const compState = {
@@ -939,15 +939,15 @@ $("compStep5").addEventListener("click", () => {
   compState.step = 5;
   $("compStep5").className = "sm primary";
   $("compStep25").className = "sm soft";
-  $("compCanHear").textContent = "PUEDO OÍRLO (bajar −5 dB)";
-  $("compCannotHear").textContent = "NO PUEDO OÍRLO (subir +5 dB)";
+  $("compCanHear").textContent = "PUEDO OÍRLO (bajar −5 unidades relativas)";
+  $("compCannotHear").textContent = "NO PUEDO OÍRLO (subir +5 unidades relativas)";
 });
 $("compStep25").addEventListener("click", () => {
   compState.step = 2.5;
   $("compStep25").className = "sm primary";
   $("compStep5").className = "sm soft";
-  $("compCanHear").textContent = "PUEDO OÍRLO (bajar −2.5 dB)";
-  $("compCannotHear").textContent = "NO PUEDO OÍRLO (subir +2.5 dB)";
+  $("compCanHear").textContent = "PUEDO OÍRLO (bajar −2.5 unidades relativas)";
+  $("compCannotHear").textContent = "NO PUEDO OÍRLO (subir +2.5 unidades relativas)";
 });
 
 function compCurrentFreq() {
