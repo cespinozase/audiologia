@@ -258,12 +258,13 @@ whatsappBtn.addEventListener("click", async () => {
   const s = sessions.find((x) => x.id === currentId) || sessions[0];
   if (!s) return;
   const html = (viewMode === "compare" && compareAId && compareBId)
-    ? buildComparativeReportHtml(latestComplete, latestQuick)
+    ? buildComparativeReportHtml(sessions.find(x => x.id === compareAId), sessions.find(x => x.id === compareBId))
     : buildPrintableReportHtml(s, assessSessionQuality(s));
   await shareReportViaWhatsApp(s, html, { quality: assessSessionQuality(s) });
 });
 
 populatePicker();
+populateComparePickers();
 render();
 </script>
 </body>
