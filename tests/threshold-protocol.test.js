@@ -17,8 +17,9 @@ describe("secuencia adaptativa exploratoria", () => {
     s = answerThresholdTrial(s, false); // 45
     s = answerThresholdTrial(s, true);  // ascenso 50
     expect(s.finished).toBe(false);
-    s = answerThresholdTrial(s, false); // descenso / nuevo ascenso
-    s = answerThresholdTrial(s, true);  // ascenso 50
+    s = answerThresholdTrial(s, false); // primer ascenso tras bajar
+    s = answerThresholdTrial(s, false); // sigue ascendiendo
+    s = answerThresholdTrial(s, true);  // repite respuesta en 45
     expect(s.finished).toBe(true);
     expect(s.result).toMatchObject({ status: "threshold_found", level: 50 });
   });
