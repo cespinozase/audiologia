@@ -151,7 +151,7 @@ Para conocer realmente la curva de Hearing Test:
 - No cambiar los parámetros de la rampa de AUDIOLOGÍA basándose en valores no verificados de Hearing Test.
 - No elevar el volumen máximo ni introducir una compensación automática para «alcanzar» a personas con pérdida profunda.
 - Mantener la etiqueta de salida digital relativa y el estado no calibrado.
-- Conservar la mecánica acordada por el usuario: iniciar el estímulo, presionar al percibirlo y soltar al dejar de percibirlo; registrar ambos instantes y preparar enseguida la siguiente frecuencia.
+- Mecánica acordada: iniciar el estímulo, presionar al percibirlo y soltar al dejar de percibirlo. AUDIOLOGÍA registra ambos instantes, sus ganancias digitales relativas y las marcas temporales; prepara enseguida la siguiente frecuencia.
 - Mantener separado el flujo de seguimiento perceptual continuo de una audiometría tonal por umbrales (por ejemplo, Hughson-Westlake).
 - No modificar el repositorio fuente `sistema-cognitivo-voz` ni su proyecto Supabase.
 
