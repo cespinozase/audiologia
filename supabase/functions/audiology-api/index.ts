@@ -177,7 +177,7 @@ Deno.serve(async (req: Request) => {
     if (action === "list") {
       const email = await ownerEmail(req);
       if (!email) return reply({ error: "Acceso no autorizado. Tu correo no está habilitado como propietario." }, 403);
-      const result = await rest("audiology_records?select=id,session_id,participant_name,participant_age,participant_sex,whatsapp_phone,whatsapp_status,created_at,session_data&order=created_at.desc&limit=500");
+      const result = await rest("audiology_records?select=id,session_id,participant_name,participant_age,participant_sex,whatsapp_phone,whatsapp_status,whatsapp_error,created_at,session_data&order=created_at.desc&limit=500");
       if (!result.ok) return reply({ error: "No se pudieron consultar los registros." }, 500);
       return reply({ records: await result.json(), owner: email });
     }
