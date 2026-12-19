@@ -140,13 +140,20 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
     const data = freqs
       .map((f) => responses.find((r) => r.ear === ear && Number(r.frequencyHz) === f && r.response !== "invalid"))
       .filter(Boolean);
-    const numericData = data.filter((r) => getResponseRelativeLevel(r) !== null);
-
-    if (numericData.length > 1) {
-      const pts = numericData
-        .map((r) => `${xs[freqs.indexOf(Number(r.frequencyHz))].toFixed(1)},${yOf(getResponseRelativeLevel(r) ?? 100).toFixed(1)}`)
-        .join(" ");
-      parts.push(`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" opacity="0.92"/>`);
+    let segment = [];
+    const segments = [];
+    for (const item of data) {
+      const value = getResponseRelativeLevel(item);
+      if (value === null) {
+        if (segment.length > 1) segments.push(segment);
+        segment = [];
+      } else {
+        segment.push(`${xs[freqs.indexOf(Number(item.frequencyHz))].toFixed(1)},${yOf(value).toFixed(1)}`);
+      }
+    }
+    if (segment.length > 1) segments.push(segment);
+    for (const points of segments) {
+      parts.push(`<polyline points="${points.join(" ")}" fill="none" stroke="${color}" stroke-width="3" opacity="0.94"/>`);
     }
 
     for (const r of data) {
