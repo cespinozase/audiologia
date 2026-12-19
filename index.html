@@ -108,7 +108,7 @@ $("signUp").addEventListener("click",async()=>{
  const email=$("authEmail").value.trim(),password=$("authPassword").value;
  if(!email||password.length<8){showAuthStatus("Ingresa un correo válido y una contraseña de al menos 8 caracteres.","warn");return;}
  $("signUp").disabled=true;
- try{const {data,error}=await signUp(email,password);if(error)throw error;renderAuth(data.user);showAuthStatus(data.session?"Cuenta creada e iniciada.":"Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.", "good");}
+ try{const {data,error}=await signUp(email,password);if(error)throw error;renderAuth(data.session?.user??null);showAuthStatus(data.session?"Cuenta creada e iniciada.":"Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.", "good");}
  catch(e){showAuthStatus("No se pudo crear la cuenta: "+e.message,"warn");}
  finally{$("signUp").disabled=false;}
 });
