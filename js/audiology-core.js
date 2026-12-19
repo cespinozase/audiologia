@@ -107,7 +107,7 @@ export function recordSessionIncident(session, {
 }
 
 export function recordResponse(session, {
-  ear, frequencyHz, response, stimulusId = null, latencyMs = null, perceptionOnsetMs = null, digitalGainAtPerception = null, digitalGainAtRelease = null, relativeLevel = null, stimulusStartedAt = null, perceptionOnsetAt = null, stimulusEndedAt = null, responseDetail = null
+  ear, frequencyHz, response, stimulusId = null, latencyMs = null, perceptionOnsetMs = null, digitalGainAtPerception = null, digitalGainAtRelease = null, relativeLevel = null, stimulusStartedAt = null, perceptionOnsetAt = null, stimulusEndedAt = null, responseDetail = null, thresholdProtocol = null
 }) {
   if (!session || session.status !== "in_progress") {
     throw new Error("La sesión no está activa.");
@@ -138,6 +138,7 @@ export function recordResponse(session, {
     perceptionOnsetAt: typeof perceptionOnsetAt === "string" ? perceptionOnsetAt : null,
     stimulusEndedAt: typeof stimulusEndedAt === "string" ? stimulusEndedAt : null,
     responseDetail: typeof responseDetail === "string" ? responseDetail : null,
+    thresholdProtocol: thresholdProtocol && typeof thresholdProtocol === "object" ? thresholdProtocol : null,
     recordedAt: new Date().toISOString(),
     interpretation: "exploratory_only"
   };
