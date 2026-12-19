@@ -206,6 +206,9 @@ Deno.serve(async (req: Request) => {
   if (contentLength > 3_000_000) return json({ error: "Payload too large." }, 413);
 
   const rawBody = await req.text();
+  if (new TextEncoder().encode(rawBody).byteLength > 3_000_000) {
+    return json({ error: "Payload too large." }, 413);
+  }
   const signature = req.headers.get("x-hub-signature-256");
   if (!(await isValidMetaSignature(rawBody, signature))) {
     return json({ error: "Invalid webhook signature." }, 401);
