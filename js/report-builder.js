@@ -259,15 +259,15 @@ th{background:#f1f5f9}
 <div class="sheet">
   <div class="header">
     <div>
-      <h1>AUDIOLOGÍA — Informe Comparativo (Completa + Simplificada)</h1>
+      <h1>AUDIOLOGÍA — Comparación de audiometrías por perfil de referencia</h1>
       <div style="font-size:11.5px;color:#475569">Generado el ${escapeHtml(nowText)}</div>
     </div>
   </div>
   <div class="warning">
     <b>AVISO IMPORTANTE:</b> Evaluación exploratoria con niveles digitales relativos. El nivel es digital relativo y no equivale a dB HL. No sustituye una audiometría clínica ni constituye diagnóstico médico.
   </div>
-  ${buildSection("1. Audiometría Completa de Tonos Puros", completeSession)}
-  ${buildSection("2. Audiometría Simplificada", quickSession)}
+  ${buildSection("1. Audiometría A", completeSession)}
+  ${buildSection("2. Audiometría B", quickSession)}
 </div>
 </body>
 </html>`;
