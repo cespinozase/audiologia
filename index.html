@@ -1465,6 +1465,7 @@ async function triggerWhatsApp(session) {
   try {
     const result = await saveCloudRecord(session, { participant: session.participant, whatsappPhone: phone, whatsappConsent: consent });
     if (result.whatsapp_status === "sent") {
+      button.dataset.sent = "true";
       $("shareHint").textContent = "Meta aceptó el informe para envío por WhatsApp. La entrega final depende de WhatsApp y del destinatario.";
       $("shareHint").className = "status good";
     } else if (result.whatsapp_status === "api_not_configured") {
@@ -1481,8 +1482,8 @@ async function triggerWhatsApp(session) {
     $("shareHint").textContent = "No se pudo guardar en la base de datos: " + (error.message || "error de conexión") + ". El registro local se conserva.";
     $("shareHint").className = "status warn";
   } finally {
-    button.disabled = false;
-    button.textContent = "Guardar y enviar informe";
+    button.disabled = button.dataset.sent === "true";
+    button.textContent = button.dataset.sent === "true" ? "Informe enviado" : "Guardar y enviar informe";
   }
 }
 
