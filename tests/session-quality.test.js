@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createSession, recordResponse, completeSession, EARS, TEST_FREQUENCIES_HZ } from "../js/audiology-core.js";
+import { createSession, recordResponse, completeSession, EARS, TEST_FREQUENCIES_HZ, EXTENDED_FREQUENCIES_HZ } from "../js/audiology-core.js";
 import { assessSessionQuality } from "../js/session-quality.js";
 
 function completeExploratorySession() {
@@ -23,6 +23,21 @@ describe("control de calidad del registro exploratorio", () => {
     expect(result.recordedResponses).toBe(16);
     expect(result.missingPoints).toHaveLength(0);
     expect(result.duplicatePoints).toHaveLength(0);
+  });
+
+  it("valida modalidad completa con 22 puntos y 11 frecuencias por oído", () => {
+    const session = createSession({ modality: "pure_tone_complete" });
+    for (const ear of EARS) {
+      for (const frequencyHz of EXTENDED_FREQUENCIES_HZ) {
+        recordResponse(session, { ear, frequencyHz, response: "heard", latencyMs: 1000, digitalGainAtRelease: 0.003 });
+      }
+    }
+    completeSession(session);
+    const result = assessSessionQuality(session);
+    expect(result.status).toBe("complete");
+    expect(result.expectedResponses).toBe(22);
+    expect(result.recordedResponses).toBe(22);
+    expect(result.missingPoints).toHaveLength(0);
   });
 
   it("identifica puntos faltantes", () => {
