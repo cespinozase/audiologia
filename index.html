@@ -137,6 +137,7 @@ $("calibrationForm").addEventListener("submit",e=>{e.preventDefault();const data
 const state={ear:"right",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,records:{left:[],right:[]},holding:false};
 const ears=["right","left"];
 let cloudSessions=[];
+let cloudSaveQueue=Promise.resolve();
 function setStatus(message,kind=""){const el=$("toneStatus");el.textContent=message;el.className="status "+kind}
 function stopTone(){if(state.timer)clearTimeout(state.timer);state.timer=null;if(state.osc){try{state.osc.stop()}catch{}state.osc.disconnect();state.osc=null}if(state.gain){state.gain.disconnect();state.gain=null}state.holding=false;$("hold").classList.remove("pressing")}
 function currentFrequency(){return TEST_FREQUENCIES_HZ[state.index]}
@@ -171,7 +172,8 @@ async function saveSessionEverywhere(session){
  renderHistory();
  if(!authenticatedUser||!$("cloudConsent").checked)return;
  try{
-  await syncSessionToCloud(session,authenticatedUser,{environment:{quiet:$("quiet").checked,headphones:$("headphones").checked,comfortableVolume:$("comfortable").checked}});
+  cloudSaveQueue=cloudSaveQueue.catch(()=>{}).then(()=>syncSessionToCloud(session,authenticatedUser,{environment:{quiet:$("quiet").checked,headphones:$("headphones").checked,comfortableVolume:$("comfortable").checked}}));
+  await cloudSaveQueue;
   showAuthStatus("Sesión guardada en este navegador y sincronizada con tu cuenta.","good");
  }catch(error){
   showAuthStatus("Sesión guardada localmente. La sincronización cloud falló: "+error.message,"warn");
