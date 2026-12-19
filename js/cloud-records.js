@@ -37,10 +37,13 @@ export function getPublicReport(token) {
 export function requestOwnerLogin(email) {
   const clean = String(email || "").trim().toLowerCase();
   if (!clean || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) throw new Error("Ingresa un correo válido.");
-  return fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+  const redirectTo = new URL("./owner.html", location.href).href;
+  const endpoint = new URL(`${SUPABASE_URL}/auth/v1/otp`);
+  endpoint.searchParams.set("redirect_to", redirectTo);
+  return fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
-    body: JSON.stringify({ email: clean, create_user: true, options: { emailRedirectTo: new URL("./owner.html", location.href).href } })
+    body: JSON.stringify({ email: clean, create_user: true })
   }).then(async (r) => {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.msg || data.message || "No se pudo enviar el enlace de acceso.");
