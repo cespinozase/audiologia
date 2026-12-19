@@ -187,7 +187,8 @@ async function refreshCloudHistory(){
   showAuthStatus("Cuenta activa. "+cloudSessions.length+" sesiones encontradas en la nube. Las sesiones locales siguen disponibles.","good");
  }catch(error){showAuthStatus("No se pudo consultar el historial cloud: "+error.message,"warn");}
 }
-$("refreshHistory").onclick=renderHistory;\n$("cloudConsent").addEventListener("change",()=>{if($("cloudConsent").checked)void refreshCloudHistory();else{cloudSessions=[];renderHistory();showAuthStatus("Sincronización desactivada. Las sesiones nuevas permanecerán solo en este navegador.","");}});
+$("refreshHistory").onclick=renderHistory;
+$("cloudConsent").addEventListener("change",()=>{if($("cloudConsent").checked)void refreshCloudHistory();else{cloudSessions=[];renderHistory();showAuthStatus("Sincronización desactivada. Las sesiones nuevas permanecerán solo en este navegador.","");}});
 function checkReady(){const ready=$("quiet").checked&&$("headphones").checked&&$("comfortable").checked&&state.ctx;
  $("hold").disabled=!ready||allDone()||hasCurrentResponse();$("environmentStatus").textContent=ready?"Preparación completada. La prueba exploratoria está habilitada.":"Completa las tres verificaciones y activa el audio para habilitar la prueba."; $("environmentStatus").className="status "+(ready?"good":"warn");}
 $("activate").onclick=async()=>{try{state.ctx=state.ctx||new(window.AudioContext||window.webkitAudioContext)();await state.ctx.resume();$("audioStatus").textContent="Audio activado. Usa un nivel cómodo; no subas el volumen para intentar forzar una respuesta.";$("audioStatus").className="status good";checkReady()}catch(e){$("audioStatus").textContent="No se pudo activar el audio: "+e.message;$("audioStatus").className="status warn"}};
