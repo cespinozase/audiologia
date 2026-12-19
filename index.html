@@ -136,6 +136,7 @@ if(savedCalibration){try{const cal=JSON.parse(savedCalibration);$("calibrationSt
 $("calibrationForm").addEventListener("submit",e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));data.status="pending_external_review";data.savedAt=new Date().toISOString();localStorage.setItem(calibrationStoreKey,JSON.stringify(data));$("calibrationStatus").textContent="REGISTRO PENDIENTE DE REVISIÓN · "+data.deviceModel+" / "+data.transducerModel;calibrationDialog.close();});
 const state={ear:"right",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,records:{left:[],right:[]},holding:false};
 const ears=["right","left"];
+let cloudSessions=[];
 function setStatus(message,kind=""){const el=$("toneStatus");el.textContent=message;el.className="status "+kind}
 function stopTone(){if(state.timer)clearTimeout(state.timer);state.timer=null;if(state.osc){try{state.osc.stop()}catch{}state.osc.disconnect();state.osc=null}if(state.gain){state.gain.disconnect();state.gain=null}state.holding=false;$("hold").classList.remove("pressing")}
 function currentFrequency(){return TEST_FREQUENCIES_HZ[state.index]}
@@ -160,8 +161,10 @@ function update(){
 function renderHistory(){
  const items=readSessionHistory();
  const target=$("historyList");
- if(!items.length){target.textContent="Todavía no hay sesiones guardadas en este navegador.";return;}
- target.innerHTML=items.map(item=>'<div class="status" style="margin:7px 0"><b>'+new Date(item.createdAt).toLocaleString()+'</b><br>'+(item.participant?.name||"Sin nombre")+' · '+(item.responses?.length||0)+'/16 respuestas · '+(item.status==="completed"?"Completada":"En curso")+'</div>').join("");
+ if(!items.length&&!cloudSessions.length){target.textContent="Todavía no hay sesiones guardadas.";return;}
+ const localHtml=items.map(item=>'<div class="status" style="margin:7px 0"><b>'+new Date(item.createdAt).toLocaleString()+'</b><br>'+(item.participant?.name||"Sin nombre")+' · '+(item.responses?.length||0)+'/16 respuestas · '+(item.status==="completed"?"Completada":"En curso")+' · Este navegador</div>').join("");
+ const cloudHtml=cloudSessions.map(item=>'<div class="status good" style="margin:7px 0"><b>'+new Date(item.started_at).toLocaleString()+'</b><br>'+(item.participant_name||"Sin nombre")+' · '+(item.session_status==="completed"?"Completada":"En curso")+' · Nube</div>').join("");
+ target.innerHTML=localHtml+cloudHtml;
 }
 async function saveSessionEverywhere(session){
  saveSessionToHistory(session);
@@ -177,8 +180,9 @@ async function saveSessionEverywhere(session){
 async function refreshCloudHistory(){
  if(!authenticatedUser||!$("cloudConsent").checked)return;
  try{
-  const cloud=await loadSessionsFromCloud(authenticatedUser);
-  showAuthStatus("Cuenta activa. "+cloud.length+" sesiones encontradas en la nube. Las sesiones locales siguen disponibles.","good");
+  cloudSessions=await loadSessionsFromCloud(authenticatedUser);
+  renderHistory();
+  showAuthStatus("Cuenta activa. "+cloudSessions.length+" sesiones encontradas en la nube. Las sesiones locales siguen disponibles.","good");
  }catch(error){showAuthStatus("No se pudo consultar el historial cloud: "+error.message,"warn");}
 }
 $("refreshHistory").onclick=renderHistory;
