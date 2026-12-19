@@ -48,12 +48,26 @@ export function requestOwnerLogin(email) {
   });
 }
 
-export function getOwnerToken() {
+export async function getOwnerToken() {
   const params = new URLSearchParams(location.hash.slice(1));
-  const token = params.get("access_token");
-  if (token) {
+  const accessToken = params.get("access_token");
+  if (accessToken) {
     history.replaceState(null, "", location.pathname + location.search);
-    return token;
+    return accessToken;
+  }
+  const query = new URLSearchParams(location.search);
+  const tokenHash = query.get("token_hash");
+  if (tokenHash) {
+    const type = query.get("type") || "magiclink";
+    const response = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
+      body: JSON.stringify({ token_hash: tokenHash, type })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.access_token) throw new Error(data.msg || data.message || "El enlace de acceso expiró o no es válido.");
+    history.replaceState(null, "", location.pathname);
+    return data.access_token;
   }
   return sessionStorage.getItem("audiologia.owner.access_token") || "";
 }
