@@ -103,6 +103,19 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 478" role="img" aria-label="Audiograma exploratorio por frecuencia y oído" style="width:100%;height:auto;display:block;background:${colors.bg};border-radius:10px">`);
   parts.push(`<text x="450" y="25" fill="${colors.text}" text-anchor="middle" font-size="13.5" font-family="system-ui,Arial,sans-serif" font-weight="700">AUDIOGRAMA EXPLORATORIO · FRECUENCIA (Hz)</text>`);
 
+  // Bandas cromáticas orientativas de nivel digital relativo (NO son grados de audición).
+  const relativeBands = [
+    { from: 0, to: 33.3, fill: "#22c55e", label: "NIVEL REL. BAJO" },
+    { from: 33.3, to: 66.7, fill: "#eab308", label: "NIVEL REL. MEDIO" },
+    { from: 66.7, to: 100, fill: "#ef4444", label: "NIVEL REL. ALTO" }
+  ];
+  for (const band of relativeBands) {
+    const top = yOf(band.from);
+    const bottom = yOf(band.to);
+    parts.push(`<rect x="${x0}" y="${top.toFixed(1)}" width="${x1 - x0}" height="${(bottom - top).toFixed(1)}" fill="${band.fill}" opacity="0.10"/>`);
+    parts.push(`<text x="${x1 - 5}" y="${((top + bottom) / 2 + 3).toFixed(1)}" fill="${colors.text}" text-anchor="end" font-size="8.5" opacity="0.65" font-family="system-ui,Arial,sans-serif">${band.label}</text>`);
+  }
+
 
   for (let lvl = 0; lvl <= 100; lvl += 10) {
     const y = yOf(lvl);
@@ -119,7 +132,7 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
     parts.push(`<text x="${x.toFixed(1)}" y="${y1 + 22}" fill="${colors.text}" text-anchor="middle" font-size="11.5" font-family="system-ui,Arial,sans-serif" font-weight="600">${label}</text>`);
   });
 
-  parts.push(`<text x="450" y="462" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif">Eje vertical: nivel digital relativo 0–100 · No equivale a dB HL</text>`);
+  parts.push(`<text x="450" y="462" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif">Bandas de color = nivel digital relativo; no indican audición normal ni grados de pérdida</text>`);
 
   for (const ear of ["right", "left"]) {
     const color = ear === "right" ? colors.right : colors.left;
