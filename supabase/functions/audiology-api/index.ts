@@ -154,10 +154,30 @@ Deno.serve(async (req: Request) => {
       return reply({ record: rows[0] });
     }
 
+    if (action === "whatsapp_status") {
+      const email = await ownerEmail(req);
+      if (!email) return reply({ error: "Acceso no autorizado. Tu correo no está habilitado como propietario." }, 403);
+      const configured = {
+        access_token: Boolean(Deno.env.get("WHATSAPP_ACCESS_TOKEN")),
+        phone_number_id: Boolean(Deno.env.get("WHATSAPP_PHONE_NUMBER_ID")),
+        template_name: Boolean(Deno.env.get("WHATSAPP_TEMPLATE_NAME")),
+        api_version: Boolean(Deno.env.get("WHATSAPP_API_VERSION"))
+      };
+      const ready = Object.values(configured).every(Boolean);
+      return reply({
+        configured,
+        ready,
+        template_language: Deno.env.get("WHATSAPP_TEMPLATE_LANGUAGE") || "es",
+        template_name: Deno.env.get("WHATSAPP_TEMPLATE_NAME") || null,
+        api_version: Deno.env.get("WHATSAPP_API_VERSION") || null,
+        public_url: Deno.env.get("AUDIOLOGY_PUBLIC_URL") || "https://cespinozase.github.io/audiologia"
+      });
+    }
+
     if (action === "list") {
       const email = await ownerEmail(req);
       if (!email) return reply({ error: "Acceso no autorizado. Tu correo no está habilitado como propietario." }, 403);
-      const result = await rest("audiology_records?select=id,session_id,participant_name,participant_age,participant_sex,whatsapp_phone,whatsapp_status,created_at,session_data&order=created_at.desc&limit=500");
+      const result = await rest("audiology_records?select=id,session_id,participant_name,participant_age,participant_sex,whatsapp_phone,whatsapp_status,whatsapp_error,created_at,session_data&order=created_at.desc&limit=500");
       if (!result.ok) return reply({ error: "No se pudieron consultar los registros." }, 500);
       return reply({ records: await result.json(), owner: email });
     }
