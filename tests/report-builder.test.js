@@ -65,8 +65,8 @@ describe("report-builder", () => {
     expect(computeExploratoryFourFreqAverage(sComp, "right")).toBe(25);
     expect(computeExploratoryFourFreqAverage(sQuick, "left")).toBe(30);
     const compHtml = buildComparativeReportHtml(sComp, sQuick);
-    expect(compHtml).toContain("1. Audiometría Completa de Tonos Puros");
-    expect(compHtml).toContain("2. Audiometría Simplificada");
+    expect(compHtml).toContain("1. Audiometría A");
+    expect(compHtml).toContain("2. Audiometría B");
   });
   it("identifica el perfil de referencia aplicado en el informe individual", () => {
     const session = createSession({ modality: "simplified_quick" });
