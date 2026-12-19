@@ -69,7 +69,8 @@ La versión de interfaz renovada conserva el audiograma como elemento visual pri
 
 1. Insertar el correo del propietario en `public.audiology_admin_allowlist` (solo una vez confirmado por el propietario). Luego solicitar el enlace OTP desde `owner.html`; el alta Auth por correo está habilitada y el acceso a los datos sigue condicionado por la allowlist.
 2. Añadir `https://cespinozase.github.io/audiologia/owner.html` a las URL de redirección permitidas en Supabase Auth.
-3. Configurar los secretos de la Edge Function `audiology-api`: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_API_VERSION` y, opcionalmente, `WHATSAPP_TEMPLATE_LANGUAGE` (por defecto `es`) y `AUDIOLOGY_PUBLIC_URL`.
+3. Configurar los secretos de la Edge Function `audiology-api`: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`. La versión Graph API usa `v27.0` por defecto (se puede sobrescribir con `WHATSAPP_API_VERSION`); `WHATSAPP_TEMPLATE_LANGUAGE` usa `es` por defecto y `AUDIOLOGY_PUBLIC_URL` es opcional.
 4. La plantilla aprobada debe tener dos parámetros de cuerpo, en este orden: nombre y enlace individual. Hasta que existan estos secretos y plantilla, los informes sí se guardan, pero la función devuelve `api_not_configured` y no intenta enviar mensajes.
+5. La interfaz exige consentimiento explícito para almacenar el informe en la nube; el consentimiento de WhatsApp es separado y opcional. El propietario puede copiar el enlace individual del informe y reintentar envíos autorizados desde el panel. Un estado `sent` indica que Meta aceptó la solicitud, no que el destinatario haya abierto o recibido efectivamente el mensaje.
 
 Las migraciones de las tablas y políticas están versionadas en `supabase/migrations/`. La versión anterior al rediseño se conserva en la rama Git `backup/2026-12-19-before-ui-redesign`.
