@@ -135,10 +135,10 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
 .quick-orbit-track{fill:none;stroke:#30496c;stroke-width:3;opacity:.8}
 .quick-orbit-progress{fill:none;stroke:#42e0b4;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;transform:rotate(-90deg);transform-origin:200px 200px;transition:stroke-dashoffset .55s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 5px #42e0b488)}
 .quick-orbit-runner{fill:#9bffe2;opacity:0;filter:drop-shadow(0 0 8px #45f0c9)}
-.quick-orbit-runner.active{opacity:1;transform-origin:200px 200px;animation:orbitRun 4s linear infinite}
+.quick-orbit-runner.active{opacity:1;transform-origin:200px 200px;animation:orbitRun 2s linear infinite}
 @keyframes orbitRun{to{transform:rotate(360deg)}}
 .quick-shell .quick-wave{width:132px;height:24px;fill:none;stroke:#55e0ce;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:220;stroke-dashoffset:220;opacity:.38}
-.quick-shell .quick-wave.playing{opacity:1;animation:waveTravel 1.15s linear infinite,pulseWave .65s infinite alternate}
+.quick-shell .quick-wave.playing{opacity:1;animation:waveTravel 2s linear infinite,pulseWave 2s ease-in-out infinite alternate}
 @keyframes waveTravel{to{stroke-dashoffset:0}}
 .quick-response-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .quick-shell .quick-response-actions .q-center-action{min-width:0;min-height:48px;padding:9px 7px;font-size:10px;white-space:normal}
@@ -819,6 +819,7 @@ const quickState = {
   tracker: null,
   active: false,
   playing: false,
+  awaitingResponse: false,
   ear: "right",
   index: 0,
   level: 70,
@@ -859,9 +860,11 @@ function updateQuickUI() {
   const orbitProgress = Math.min(16, progress + withinNode);
   if (orbit) orbit.style.strokeDashoffset = String(1000 - (orbitProgress / 16) * 1000);
   $("quickOrbitRunner")?.classList.toggle("active", quickState.active && quickState.playing);
-  $("quickLevelDown").disabled = !quickState.active;
-  $("quickLevelUp").disabled = !quickState.active;
-  $("quickNoHearBtn").disabled = !quickState.active;
+  // La prueba adaptativa controla el nivel; no permitir ajustes manuales que alteren la secuencia.
+  $("quickLevelDown").disabled = true;
+  $("quickLevelUp").disabled = true;
+  $("quickMainBtn").disabled = quickState.active && (!quickState.awaitingResponse || quickState.level <= 0);
+  $("quickNoHearBtn").disabled = !quickState.active || !quickState.awaitingResponse;
   document.querySelectorAll(".q-node").forEach((n) => {
     const i = Number(n.dataset.qi);
     const freq = TEST_FREQUENCIES_HZ[i];
@@ -873,8 +876,20 @@ function updateQuickUI() {
 
 async function playQuickTone() {
   const f = TEST_FREQUENCIES_HZ[quickState.index];
-  const onMs = 2000; // 2 s de tono, dentro del intervalo recomendado de 1–3 s.
-  quickState.playing = true;
+  const onMs = 2000;
+  quickState.awaitingResponse = false;
+  quickState.playing = false;
+
+  // El nivel digital 0 es silencio absoluto. Se exige «NO LO ESCUCHÉ» para iniciar el ascenso.
+  if (quickState.level <= 0) {
+    quickState.awaitingResponse = true;
+    $("quickPrompt").textContent = "Silencio de referencia: confirma «NO LO ESCUCHÉ» para subir el nivel.";
+    $("quickStatus").textContent = "El nivel 0 no genera tono. No marques «Sí» en silencio; el sistema espera una respuesta negativa para comenzar el ascenso.";
+    $("quickStatus").className = "status warn";
+    updateQuickUI();
+    return;
+  }
+
   updateQuickUI();
   await engine.startPulsed({
     frequencyHz: f,
@@ -882,14 +897,27 @@ async function playQuickTone() {
     ear: quickState.ear,
     calibrationProfile: quickState.calibrationProfile,
     onMs,
-    periodMs: onMs + 2000 // 2 s de silencio entre presentaciones; ciclo total sincronizado de 4 s.
+    periodMs: onMs + 2000,
+    onPulseStart: () => {
+      if (!quickState.active) return;
+      quickState.playing = true;
+      quickState.awaitingResponse = false;
+      updateQuickUI();
+    },
+    onPulseEnd: () => {
+      if (!quickState.active) return;
+      quickState.playing = false;
+      quickState.awaitingResponse = true;
+      updateQuickUI();
+    }
   });
 }
 
 function confirmQuickPoint(heard) {
-  if (!quickState.active || !quickState.session || !quickState.tracker) return;
+  if (!quickState.active || !quickState.session || !quickState.tracker || !quickState.awaitingResponse) return;
   engine.stop();
   quickState.playing = false;
+  quickState.awaitingResponse = false;
   quickState.tracker = answerThresholdTrial(quickState.tracker, heard);
   quickState.level = quickState.tracker.level;
 
@@ -980,6 +1008,7 @@ $("quickMainBtn").addEventListener("click", async () => {
   quickState.calibrationProfile = cal;
   const rawAge = $("participantAge").value.trim();
   quickState.active = true;
+  quickState.awaitingResponse = false;
   quickState.ear = "right";
   quickState.index = 0;
   quickState.level = 70;
@@ -1027,6 +1056,7 @@ $("quickCancelBtn").addEventListener("click", () => {
   engine.stop();
   quickState.active = false;
   quickState.playing = false;
+  quickState.awaitingResponse = false;
   quickState.ear = "right";
   quickState.index = 0;
   quickState.level = 50;
