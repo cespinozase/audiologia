@@ -305,6 +305,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
           <button type="button" class="soft" id="resOpenAudiogram" disabled>Ver audiograma comparativo</button>
           <button type="button" class="primary" id="resPrintCompPdf" disabled>PDF Comparativo (Ambas)</button>
           <button type="button" class="soft" id="resPrintPdf" disabled>PDF Sesión activa</button>
+          <button type="button" class="soft" id="resExportFhir" disabled>Exportar FHIR R4</button>
           <button type="button" class="green-btn" id="resShareWhatsApp" disabled>Guardar y enviar informe</button>
         </div>
         <div class="status" id="shareHint" style="font-size:11.5px">El informe se guardará en la base de datos. Si indicas un WhatsApp y autorizas el envío, se remitirá automáticamente cuando el servicio esté configurado. También puedes generar el PDF aquí.</div>
@@ -348,6 +349,7 @@ import {
   modalityLabel,
   escapeHtml
 } from "./js/report-builder.js";
+import { buildExploratoryFhirBundle } from "./js/fhir-export.js";
 import { saveCloudRecord } from "./js/cloud-records.js";
 import {
   readHeadphoneProfiles,
@@ -1231,6 +1233,7 @@ function renderSelectedResult() {
   $("resOpenAudiogram").disabled = !enabled;
   $("resPrintCompPdf").disabled = !(latestComplete || latestQuick);
   $("resPrintPdf").disabled = !enabled;
+  $("resExportFhir").disabled = !enabled;
   $("resShareWhatsApp").disabled = !enabled;
 
   if (!enabled) {
@@ -1350,6 +1353,29 @@ $("resPrintCompPdf").addEventListener("click", () => {
   w.document.write(buildComparativeReportHtml(latestComplete, latestQuick));
   w.document.close();
 });
+$("resExportFhir").addEventListener("click", () => {
+  const session = getSelectedSession();
+  if (!session) return;
+  try {
+    syncParticipantFieldsToSession(session);
+    const bundle = buildExploratoryFhirBundle(session);
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/fhir+json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `audiologia-fhir-r4-${session.id}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("shareHint").textContent = "Bundle FHIR R4 descargado. Exportación exploratoria con códigos y unidades locales; requiere validación del sistema receptor antes de uso clínico.";
+    $("shareHint").className = "status warn";
+  } catch (error) {
+    $("shareHint").textContent = "No se pudo generar el Bundle FHIR: " + (error.message || "error inesperado");
+    $("shareHint").className = "status warn";
+  }
+});
+
 $("resPrintPdf").addEventListener("click", () => {
   const s = getSelectedSession();
   if (s) openReportWindow(s);
