@@ -1,14 +1,19 @@
 import { describe, it, expect } from "vitest";
-import { createSession, recordResponse, completeSession } from "../js/audiology-core.js";
+import { createSession, recordResponse, completeSession, EARS, TEST_FREQUENCIES_HZ } from "../js/audiology-core.js";
 import { buildExploratoryFhirBundle } from "../js/fhir-export.js";
 
 describe("FHIR R4 exploratory export", () => {
   it("creates a valid-shaped collection bundle with linked patient, report and observations", () => {
     const session = createSession({ participantName: "Do not export this name", age: 42 });
-    recordResponse(session, {
-      ear: "right", frequencyHz: 1000, response: "heard",
-      relativeLevel: 37, responseDetail: "quick_heard"
-    });
+    for (const ear of EARS) {
+      for (const frequencyHz of TEST_FREQUENCIES_HZ) {
+        recordResponse(session, {
+          ear, frequencyHz, response: "heard",
+          relativeLevel: ear === "right" && frequencyHz === 1000 ? 37 : 30,
+          responseDetail: "quick_heard"
+        });
+      }
+    }
     completeSession(session);
 
     const bundle = buildExploratoryFhirBundle(session);
@@ -20,10 +25,10 @@ describe("FHIR R4 exploratory export", () => {
 
     expect(report.status).toBe("final");
     expect(report.subject.reference).toBe(`Patient/${patient.id}`);
-    expect(report.result).toHaveLength(1);
+    expect(report.result).toHaveLength(16);
     expect(report.result[0].reference).toBe(`Observation/${observations[0].id}`);
     expect(observations[0].subject.reference).toBe(`Patient/${patient.id}`);
-    expect(observations[0].valueQuantity.value).toBe(37);
+    expect(observations.find(x => x.code.text.includes("1000 Hz") && x.code.text.includes("OD")).valueQuantity.value).toBe(37);
     expect(observations[0].valueQuantity.code).toBe("REL-LEVEL");
     expect(JSON.stringify(bundle)).not.toContain("Do not export this name");
     expect(JSON.stringify(bundle)).not.toContain("dB HL");
