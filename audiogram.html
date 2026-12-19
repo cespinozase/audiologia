@@ -201,10 +201,12 @@ function render() {
   }
 
   if (viewMode === "compare") {
+    const sessionA = sessions.find(s => s.id === compareAId) || null;
+    const sessionB = sessions.find(s => s.id === compareBId) || null;
     contentArea.innerHTML = `
       <div class="compare-grid">
-        ${renderCardBlock("Audiometría Completa (125–10k Hz)", latestComplete)}
-        ${renderCardBlock("Audiometría Simplificada (250–8k Hz)", latestQuick)}
+        ${renderCardBlock("Audiometría A", sessionA)}
+        ${renderCardBlock("Audiometría B", sessionB)}
       </div>`;
   } else if (activeSession) {
     const freqs = getSessionFrequencies(activeSession);
