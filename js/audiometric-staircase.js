@@ -23,6 +23,8 @@ export function createStaircase({ startLevel = STAIRCASE_CONFIG.startLevel } = {
     trials: [],
     reversals: 0,
     previousDirection: null,
+    ascendingPhase: false,
+    ascendingAtLevel: {},
     completed: false,
     outcome: null,
     note: "Nivel digital relativo; no representa dB SPL ni dB HL."
@@ -45,6 +47,7 @@ export function recordStaircaseResponse(staircase, response) {
   }
 
   const presentedLevel = staircase.level;
+  const wasAscending = staircase.ascendingPhase;
   const direction = response === "heard" ? "down" : "up";
   if (staircase.previousDirection && staircase.previousDirection !== direction) staircase.reversals += 1;
   staircase.trials.push({
@@ -52,20 +55,27 @@ export function recordStaircaseResponse(staircase, response) {
     presentedLevel,
     response,
     direction,
+    ascendingPresentation: wasAscending,
     recordedAt: new Date().toISOString()
   });
   staircase.previousDirection = direction;
 
-  const ascending = staircase.trials.filter(t => t.direction === "up");
-  const lastAscending = ascending.slice(-STAIRCASE_CONFIG.ascendingWindow);
-  if (lastAscending.length === STAIRCASE_CONFIG.ascendingWindow &&
-      lastAscending.filter(t => t.response === "heard").length >= STAIRCASE_CONFIG.requiredAscendingResponses) {
-    staircase.completed = true;
-    staircase.outcome = "exploratory_2_of_3";
-    staircase.level = presentedLevel;
-    return staircase;
+  if (wasAscending && response === "heard") {
+    const bucket = staircase.ascendingAtLevel[String(presentedLevel)] ??= { heard: 0, total: 0 };
+    bucket.total += 1;
+    bucket.heard += 1;
+    if (bucket.heard >= 2 && bucket.total <= 3) {
+      staircase.completed = true;
+      staircase.outcome = "exploratory_2_of_3_same_level";
+      staircase.level = presentedLevel;
+      return staircase;
+    }
+  } else if (wasAscending && response === "not_heard") {
+    const bucket = staircase.ascendingAtLevel[String(presentedLevel)] ??= { heard: 0, total: 0 };
+    bucket.total += 1;
   }
 
+  staircase.ascendingPhase = response === "not_heard";
   if (staircase.trials.length >= STAIRCASE_CONFIG.maxTrials) {
     staircase.completed = true;
     staircase.outcome = "max_trials";
