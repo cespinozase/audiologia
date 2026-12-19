@@ -40,35 +40,8 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 <header><div class="brand"><div class="brandmark">◖</div><div><strong>AUDIOLOGÍA</strong><small>PLATAFORMA DE TAMIZAJE DIGITAL</small></div></div><div style="display:flex;align-items:center;gap:12px"><a href="./audiogram.html" style="color:var(--cyan);font-size:12px;text-decoration:none">Ver audiograma</a><span class="badge">PROTOTIPO · NO CALIBRADO</span></div></header>
 <main>
 <div class="intro"><div><div class="eyebrow">EVALUACIÓN AUDITIVA</div><h1>Prueba tonal exploratoria</h1><p>Interfaz de trabajo para evaluar respuestas a tonos por oído y frecuencia. Completa la preparación antes de comenzar.</p></div><span class="badge">Sesión local + cuenta opcional</span></div>
-<section class="card" style="margin-bottom:18px">
-<div class="step"><span>↔</span> CUENTA Y SINCRONIZACIÓN</div>
-<h2>Acceso seguro al historial en la nube</h2>
-<p class="sub">Crea una cuenta o inicia sesión para preparar la sincronización de tus sesiones. El acceso a los registros está protegido por políticas RLS por propietario.</p>
-<div class="field"><label>Correo electrónico<input id="authEmail" type="email" autocomplete="email" placeholder="correo@ejemplo.com"></label><label>Contraseña<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres"></label></div>
-<div class="controls"><button class="primary" id="signIn">Iniciar sesión</button><button class="soft" id="signUp">Crear cuenta</button><button class="danger" id="signOut" hidden>Cerrar sesión</button></div>
-<label class="check" style="margin-top:12px"><input type="checkbox" id="cloudConsent"> Autorizo guardar esta sesión exploratoria en mi cuenta Supabase. No incluyas datos identificables de pacientes sin consentimiento y base legal.</label><div class="status" id="authStatus" role="status">No has iniciado sesión. El historial local sigue disponible.</div>
 </section>
 <div class="warning"><b>Importante:</b> esta aplicación aún no está calibrada electroacústicamente. No entrega resultados en dB HL, no sustituye un audiómetro clínico y no debe utilizarse para diagnóstico. Usa un volumen cómodo; detén la prueba ante cualquier molestia.</div>
-<section class="card" style="margin-bottom:18px;border-color:#8b6c35">
-<div class="step"><span>0</span> CALIBRACIÓN PREVIA OBLIGATORIA</div>
-<h2>Estado de calibración de audífonos</h2>
-<p class="sub">La aplicación genera tonos digitales, pero no puede calibrar acústicamente tus audífonos por sí sola. Registra aquí la trazabilidad de una calibración externa.</p>
-<div class="status warn" id="calibrationStatus">NO CALIBRADO · La prueba solo puede considerarse exploratoria.</div>
-<div class="controls"><button class="soft" id="openCalibration">Registrar certificado / equipo</button></div>
-<details id="calibrationDetails"><summary>¿Qué se necesita para calibrar?</summary>
-<p class="sub">Medición electroacústica con instrumento y acoplador apropiados; identificación del dispositivo y transductores; valores por frecuencia y canal; laboratorio, norma, certificado y vigencia. Una prueba auditiva personal o ajuste de volumen no es calibración.</p></details>
-</section>
-<dialog id="calibrationDialog" style="max-width:680px;width:calc(100% - 28px);background:#102033;color:#edf7ff;border:1px solid #8b6c35;border-radius:16px;padding:22px">
-<form id="calibrationForm" method="dialog">
-<h2>Registro de calibración externa</h2>
-<p class="sub">Este formulario documenta datos; NO calibra el equipo ni valida el certificado automáticamente.</p>
-<div class="field"><label>Dispositivo / modelo<input name="deviceModel" required></label><label>Transductor / audífono<input name="transducerModel" required></label></div>
-<div class="field"><label>N.º de serie del transductor<input name="transducerSerial" required></label><label>Identificador del certificado<input name="certificateId" required></label></div>
-<div class="field"><label>Laboratorio<input name="laboratory" required></label><label>Norma / referencia<input name="standard" required></label></div>
-<div class="field"><label>Fecha de calibración<input name="calibratedAt" type="date" required></label><label>Vigente hasta<input name="validUntil" type="date" required></label></div>
-<div class="status warn">El registro quedará como PENDIENTE DE REVISIÓN. No habilita mediciones clínicas.</div>
-<div class="controls"><button class="primary" type="submit">Guardar registro</button><button class="soft" type="button" id="closeCalibration">Cancelar</button></div>
-</form></dialog>
 <div class="layout">
 <section class="card">
 <div class="step"><span>1</span> PRUEBA TONAL</div><h2>Indica cuándo percibes el sonido</h2><p class="sub">Comienza por OD y luego OI. Inicia el estímulo; presiona PERCIBO cuando empieces a escucharlo y mantén presionado mientras siga audible. Suelta cuando dejes de percibirlo. Se registran ambos instantes y sus ganancias digitales relativas; la siguiente frecuencia queda lista inmediatamente.</p>
@@ -80,65 +53,23 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 <p class="circle-help" id="holdHelp">Inicia el tono. Presiona «PERCIBO» cuando comiences a escucharlo y suelta cuando dejes de percibirlo.</p>
 <div class="progress"><i id="progressBar"></i></div><div class="meta"><span id="progressText">0 de 16 ensayos</span><span id="earProgress">OD: 0 · OI: 0</span></div>
 <div class="controls"><span style="font-size:12px;color:var(--muted)">Duración máxima: 4 segundos</span><button class="danger" id="reset">Reiniciar</button></div>
-<div class="status" id="toneStatus">Audio sin activar. Completa la preparación y activa el audio.</div>
+<div class="status" id="toneStatus">Audio sin preparar. Completa la verificación ambiental y prepara el audio.</div>
 </section>
 <aside class="side">
 <section class="card"><div class="step"><span>2</span> PREPARACIÓN</div><h2>Datos opcionales</h2><p class="sub">Puedes dejar estos campos vacíos.</p><div class="field"><label>Nombre<input id="name" placeholder="Nombre"></label><label>Edad<input id="age" type="number" min="1" max="120" placeholder="—"></label></div>
-<h2 style="margin-top:17px">Verificación de audio</h2><p class="sub">Conecta los audífonos antes de activar el audio. Mantén un volumen bajo y cómodo.</p><button class="primary" id="activate">Activar audio</button><div class="status" id="audioStatus">Pendiente de activación.</div></section>
+<h2 style="margin-top:17px">Ajuste sencillo de audio</h2><p class="sub">Conecta los audífonos, baja el volumen del dispositivo y pulsa Preparar audio. No necesitas certificado, número de serie ni cuenta.</p><button class="primary" id="activate">Preparar audio</button><div class="status" id="audioStatus">Pendiente de activación.</div></section>
 <section class="card"><div class="step"><span>3</span> AMBIENTE</div><div class="noise-meter"><div class="noise-icon">♫</div><div><strong>Verificación manual del ruido</strong><small>El micrófono del dispositivo no está calibrado como sonómetro.</small></div></div><div class="checklist" style="margin-top:15px"><label class="check"><input type="checkbox" id="quiet"> Estoy en un lugar silencioso.</label><label class="check"><input type="checkbox" id="headphones"> Tengo audífonos colocados correctamente.</label><label class="check"><input type="checkbox" id="comfortable"> El volumen se percibe cómodo, sin molestia.</label></div><div class="status warn" id="environmentStatus">Completa las tres verificaciones para habilitar la prueba.</div></section>
-<section class="card"><div class="step"><span>4</span> REGISTRO</div><h2>Respuestas de la sesión</h2><p class="sub">Se guardan en este navegador. Si inicias sesión y autorizas la sincronización, también se guardan en tu cuenta.</p><div class="result" id="result">Aún no hay respuestas registradas.</div><div class="legend"><span><i class="dot" style="background:var(--blue)"></i>Izquierdo</span><span><i class="dot" style="background:var(--red)"></i>Derecho</span></div><div class="controls"><button class="soft" id="export" disabled>Descargar respaldo JSON</button><button class="primary" id="printReport" disabled>Informe PDF / imprimir</button></div></section>
-<section class="card"><div class="step"><span>5</span> HISTORIAL LOCAL</div><h2>Evaluaciones anteriores</h2><p class="sub">Se conservan en este navegador; las sesiones autorizadas también aparecen en la nube.</p><div id="historyList" class="result">Cargando historial…</div><div class="controls"><button class="soft" id="refreshHistory" type="button">Actualizar historial</button></div></section></aside></div>
+<section class="card"><div class="step"><span>4</span> REGISTRO</div><h2>Respuestas de la sesión</h2><p class="sub">Se guardan automáticamente en este navegador, sin crear una cuenta.</p><div class="result" id="result">Aún no hay respuestas registradas.</div><div class="legend"><span><i class="dot" style="background:var(--blue)"></i>Izquierdo</span><span><i class="dot" style="background:var(--red)"></i>Derecho</span></div><div class="controls"><button class="soft" id="export" disabled>Descargar respaldo JSON</button><button class="primary" id="printReport" disabled>Informe PDF / imprimir</button></div></section>
+<section class="card"><div class="step"><span>5</span> HISTORIAL LOCAL</div><h2>Evaluaciones anteriores</h2><p class="sub">Se conservan en este navegador. No necesitas iniciar sesión.</p><div id="historyList" class="result">Cargando historial…</div><div class="controls"><button class="soft" id="refreshHistory" type="button">Actualizar historial</button></div></section></aside></div>
 <footer>Versión de desarrollo · Respuestas exploratorias únicamente · No calibrado en dB HL · No diagnóstico</footer>
 </main>
 <script type="module">
 import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, calculateExploratoryGain, calculateExploratoryFadeDurationMs, EXPLORATORY_STIMULUS } from "./js/audiology-core.js";
-import { supabase, signUp, signIn, signOut, getCurrentUser, syncSessionToCloud, loadSessionsFromCloud } from "./js/supabase-client.js";
 import { assessSessionQuality } from "./js/session-quality.js";
 import { readSessionHistory, saveSessionToHistory } from "./js/session-history.js";
 const $=id=>document.getElementById(id);
-const authStatus=$("authStatus");
-let authenticatedUser=null;
-function showAuthStatus(message,kind=""){authStatus.textContent=message;authStatus.className="status "+kind;}
-function renderAuth(user){
- authenticatedUser=user;
- $("signIn").hidden=!!user;$("signUp").hidden=!!user;$("signOut").hidden=!user;
- $("authEmail").disabled=!!user;$("authPassword").disabled=!!user;
- showAuthStatus(user?("Sesión iniciada: "+user.email+". La cuenta está lista. La sincronización requiere tu autorización explícita en cada sesión."):"No has iniciado sesión. El historial local sigue disponible.",user?"good":"");
-}
-$("signUp").addEventListener("click",async()=>{
- const email=$("authEmail").value.trim(),password=$("authPassword").value;
- if(!email||password.length<8){showAuthStatus("Ingresa un correo válido y una contraseña de al menos 8 caracteres.","warn");return;}
- $("signUp").disabled=true;
- try{const {data,error}=await signUp(email,password);if(error)throw error;renderAuth(data.session?.user??null);showAuthStatus(data.session?"Cuenta creada e iniciada.":"Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.", "good");}
- catch(e){showAuthStatus("No se pudo crear la cuenta: "+e.message,"warn");}
- finally{$("signUp").disabled=false;}
-});
-$("signIn").addEventListener("click",async()=>{
- const email=$("authEmail").value.trim(),password=$("authPassword").value;
- if(!email||!password){showAuthStatus("Ingresa tu correo y contraseña.","warn");return;}
- $("signIn").disabled=true;
- try{const {data,error}=await signIn(email,password);if(error)throw error;renderAuth(data.user);showAuthStatus("Sesión iniciada correctamente.","good");}
- catch(e){showAuthStatus("No se pudo iniciar sesión: "+e.message,"warn");}
- finally{$("signIn").disabled=false;}
-});
-$("signOut").addEventListener("click",async()=>{
- try{const {error}=await signOut();if(error)throw error;renderAuth(null);}
- catch(e){showAuthStatus("No se pudo cerrar sesión: "+e.message,"warn");}
-});
-supabase.auth.onAuthStateChange((_event,session)=>{renderAuth(session?.user??null);if(session?.user)void refreshCloudHistory();});
-getCurrentUser().then(user=>{renderAuth(user);if(user)void refreshCloudHistory();}).catch(e=>showAuthStatus("No se pudo consultar la sesión: "+e.message,"warn"));
-
-const calibrationStoreKey="audiologia.calibration.record.v1";
-const calibrationDialog=$("calibrationDialog");
-$("openCalibration").onclick=()=>calibrationDialog.showModal();
-$("closeCalibration").onclick=()=>calibrationDialog.close();
-const savedCalibration=localStorage.getItem(calibrationStoreKey);
-if(savedCalibration){try{const cal=JSON.parse(savedCalibration);$("calibrationStatus").textContent="REGISTRO PENDIENTE DE REVISIÓN · "+cal.deviceModel+" / "+cal.transducerModel;}catch{}}
-$("calibrationForm").addEventListener("submit",e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));data.status="pending_external_review";data.savedAt=new Date().toISOString();localStorage.setItem(calibrationStoreKey,JSON.stringify(data));$("calibrationStatus").textContent="REGISTRO PENDIENTE DE REVISIÓN · "+data.deviceModel+" / "+data.transducerModel;calibrationDialog.close();});
-const state={ear:"right",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,perceivedAt:null,digitalGainAtPerception:null,stimulusStartedAt:null,perceptionOnsetAt:null,stimulusActive:false,records:{left:[],right:[]},holding:false};
+const state={ear:"right"const state={ear:"right",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,perceivedAt:null,digitalGainAtPerception:null,stimulusStartedAt:null,perceptionOnsetAt:null,stimulusActive:false,records:{left:[],right:[]},holding:false};
 const ears=["right","left"];
-let cloudSessions=[];
-let cloudSaveQueue=Promise.resolve();
 function setStatus(message,kind=""){const el=$("toneStatus");el.textContent=message;el.className="status "+kind}
 function stopTone(){if(state.timer)clearTimeout(state.timer);state.timer=null;if(state.osc){try{state.osc.stop()}catch{}state.osc.disconnect();state.osc=null}if(state.gain){state.gain.disconnect();state.gain=null}state.holding=false;state.stimulusActive=false;state.perceivedAt=null;state.digitalGainAtPerception=null;$("hold").classList.remove("pressing")}
 function currentFrequency(){return TEST_FREQUENCIES_HZ[state.index]}
@@ -163,37 +94,14 @@ function update(){
 function renderHistory(){
  const items=readSessionHistory();
  const target=$("historyList");
- if(!items.length&&!cloudSessions.length){target.textContent="Todavía no hay sesiones guardadas.";return;}
- const localHtml=items.map(item=>'<div class="status" style="margin:7px 0"><b>'+new Date(item.createdAt).toLocaleString()+'</b><br>'+(item.participant?.name||"Sin nombre")+' · '+(item.responses?.length||0)+'/16 respuestas · '+(item.status==="completed"?"Completada":"En curso")+' · Este navegador</div>').join("");
- const cloudHtml=cloudSessions.map(item=>'<div class="status good" style="margin:7px 0"><b>'+new Date(item.started_at).toLocaleString()+'</b><br>'+(item.participant_name||"Sin nombre")+' · '+(item.session_status==="completed"?"Completada":"En curso")+' · Nube</div>').join("");
- target.innerHTML=localHtml+cloudHtml;
+ if(!items.length){target.textContent="Todavía no hay sesiones guardadas en este navegador.";return;}
+ target.innerHTML=items.map(item=>'<div class="status" style="margin:7px 0"><b>'+new Date(item.createdAt).toLocaleString()+'</b><br>'+(item.participant?.name||"Sin nombre")+' · '+(item.responses?.length||0)+'/16 respuestas · '+(item.status==="completed"?"Completada":"En curso")+' · Este navegador</div>').join("");
 }
-async function saveSessionEverywhere(session){
- saveSessionToHistory(session);
- renderHistory();
- if(!authenticatedUser||!$("cloudConsent").checked)return;
- try{
-  cloudSaveQueue=cloudSaveQueue.catch(()=>{}).then(()=>syncSessionToCloud(session,authenticatedUser,{environment:{quiet:$("quiet").checked,headphones:$("headphones").checked,comfortableVolume:$("comfortable").checked}}));
-  await cloudSaveQueue;
-  showAuthStatus("Sesión guardada en este navegador y sincronizada con tu cuenta.","good");
- }catch(error){
-  showAuthStatus("Sesión guardada localmente. La sincronización cloud falló: "+error.message,"warn");
- }
-}
-async function refreshCloudHistory(){
- if(!authenticatedUser||!$("cloudConsent").checked)return;
- try{
-  cloudSessions=await loadSessionsFromCloud(authenticatedUser);
-  renderHistory();
-  showAuthStatus("Cuenta activa. "+cloudSessions.length+" sesiones encontradas en la nube. Las sesiones locales siguen disponibles.","good");
- }catch(error){showAuthStatus("No se pudo consultar el historial cloud: "+error.message,"warn");}
-}
-$("refreshHistory").onclick=renderHistory;
-$("cloudConsent").addEventListener("change",()=>{if($("cloudConsent").checked)void refreshCloudHistory();else{cloudSessions=[];renderHistory();showAuthStatus("Sincronización desactivada. Las sesiones nuevas permanecerán solo en este navegador.","");}});
+function saveSessionLocally(session){saveSessionToHistory(session);renderHistory();}
 function checkReady(){const ready=$("quiet").checked&&$("headphones").checked&&$("comfortable").checked&&state.ctx;
  $("startStimulus").disabled=!ready||state.stimulusActive||allDone()||hasCurrentResponse();
  $("hold").disabled=!ready||!state.stimulusActive||allDone()||hasCurrentResponse();$("environmentStatus").textContent=ready?"Preparación completada. La prueba exploratoria está habilitada.":"Completa las tres verificaciones y activa el audio para habilitar la prueba."; $("environmentStatus").className="status "+(ready?"good":"warn");}
-$("activate").onclick=async()=>{try{state.ctx=state.ctx||new(window.AudioContext||window.webkitAudioContext)();await state.ctx.resume();$("audioStatus").textContent="Audio activado. Usa un nivel cómodo; no subas el volumen para intentar forzar una respuesta.";$("audioStatus").className="status good";checkReady()}catch(e){$("audioStatus").textContent="No se pudo activar el audio: "+e.message;$("audioStatus").className="status warn"}};
+$("activate").onclick=async()=>{try{state.ctx=state.ctx||new(window.AudioContext||window.webkitAudioContext)();await state.ctx.resume();$("audioStatus").textContent="Audio preparado. Mantén el volumen del dispositivo bajo y cómodo. Este ajuste no mide ni calibra dB SPL/dB HL.";$("audioStatus").className="status good";checkReady()}catch(e){$("audioStatus").textContent="No se pudo activar el audio: "+e.message;$("audioStatus").className="status warn"}};
 ["quiet","headphones","comfortable"].forEach(id=>$(id).addEventListener("change",checkReady));
 function startTone(){if($("startStimulus").disabled||state.stimulusActive||!state.ctx||hasCurrentResponse())return;state.stimulusActive=true;state.perceivedAt=null;state.digitalGainAtPerception=null;state.perceptionOnsetAt=null;state.startedAt=performance.now();state.stimulusStartedAt=new Date().toISOString();const ctx=state.ctx;state.osc=ctx.createOscillator();state.gain=ctx.createGain();state.osc.type="sine";state.osc.frequency.value=currentFrequency();state.gain.gain.setValueAtTime(EXPLORATORY_STIMULUS.startGain,ctx.currentTime);const fadeSeconds=calculateExploratoryFadeDurationMs()/1000;state.gain.gain.exponentialRampToValueAtTime(EXPLORATORY_STIMULUS.floorGain,ctx.currentTime+fadeSeconds);state.osc.connect(state.gain);state.gain.connect(ctx.destination);state.osc.start();$("startStimulus").disabled=true;$("hold").disabled=false;setStatus("Tono de "+currentFrequency()+" Hz iniciado y en descenso. Presiona PERCIBO cuando lo escuches; suelta cuando dejes de percibirlo.","good");state.timer=setTimeout(()=>finishTone("timeout"),calculateExploratoryFadeDurationMs()+50);}
 function finishTone(mode){if(!state.stimulusActive)return;const elapsed=Math.max(0,performance.now()-state.startedAt);const latency=Math.round(elapsed);const digitalGainAtRelease=calculateExploratoryGain(elapsed);const perceptionOnsetMs=state.perceivedAt===null?null:Math.max(0,Math.round(state.perceivedAt-state.startedAt));const digitalGainAtPerception=state.digitalGainAtPerception;const wasPerceived=state.perceivedAt!==null;const stimulusStartedAt=state.stimulusStartedAt;const perceptionOnsetAt=state.perceptionOnsetAt;const stimulusEndedAt=new Date(Date.parse(stimulusStartedAt)+elapsed).toISOString();stopTone();$("hold").textContent="PERCIBO";if(mode==="invalid"){setStatus("Ensayo interrumpido por pérdida de interacción o cambio de ventana. No se registró.");update();checkReady();return}
@@ -202,9 +110,9 @@ if(hasCurrentResponse()){setStatus("Esta frecuencia ya tiene un registro para es
 const response=wasPerceived?"heard":"not_heard";
 const responseDetail=mode==="released"?"perception_interval_recorded":wasPerceived?"perceived_at_digital_floor":"no_perception_at_digital_floor";
 const entry=recordResponse(state.session,{ear:state.ear,frequencyHz:currentFrequency(),response,responseDetail,latencyMs:latency,perceptionOnsetMs,digitalGainAtPerception,digitalGainAtRelease,stimulusStartedAt,perceptionOnsetAt,stimulusEndedAt});
-state.records[state.ear].push(entry);void saveSessionEverywhere(state.session);setStatus(mode==="timeout"?(wasPerceived?"El tono llegó al piso digital mientras seguías percibiéndolo en "+currentFrequency()+" Hz. Punto registrado; siguiente frecuencia lista.":"No se indicó percepción antes del piso digital en "+currentFrequency()+" Hz. Punto registrado; siguiente frecuencia lista."):"Intervalo de percepción registrado en "+currentFrequency()+" Hz. Siguiente frecuencia lista inmediatamente.","good");
+state.records[state.ear].push(entry);void saveSessionLocally(state.session);setStatus(mode==="timeout"?(wasPerceived?"El tono llegó al piso digital mientras seguías percibiéndolo en "+currentFrequency()+" Hz. Punto registrado; siguiente frecuencia lista.":"No se indicó percepción antes del piso digital en "+currentFrequency()+" Hz. Punto registrado; siguiente frecuencia lista."):"Intervalo de percepción registrado en "+currentFrequency()+" Hz. Siguiente frecuencia lista inmediatamente.","good");
 if(state.index<7)state.index++;else if(state.ear==="right"){state.ear="left";state.index=0;setStatus("Hemiciclo derecho completado. Continúa automáticamente con el oído izquierdo.","good")}else{setStatus("Secuencia exploratoria completada. Descarga el registro si deseas conservarlo.","good")}
-if(allDone()){completeSession(state.session);void saveSessionEverywhere(state.session);$("hold").textContent="TERMINADO";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
+if(allDone()){completeSession(state.session);void saveSessionLocally(state.session);$("hold").textContent="TERMINADO";$("holdHelp").textContent="Secuencia terminada. Descarga el registro exploratorio."}update();checkReady();if(allDone())$("hold").disabled=true}
 const hold=$("hold");$("startStimulus").addEventListener("click",startTone);
 hold.addEventListener("pointerdown",e=>{e.preventDefault();if(!state.stimulusActive||state.holding)return;hold.setPointerCapture?.(e.pointerId);state.holding=true;state.perceivedAt=performance.now();state.digitalGainAtPerception=calculateExploratoryGain(state.perceivedAt-state.startedAt);state.perceptionOnsetAt=new Date().toISOString();hold.classList.add("pressing");hold.textContent="PERCIBIENDO";setStatus("Percepción indicada a una ganancia digital relativa de "+state.digitalGainAtPerception.toFixed(6)+". Suelta cuando dejes de percibir el tono.","good")});
 hold.addEventListener("pointerup",e=>{e.preventDefault();if(state.holding)finishTone("released")});hold.addEventListener("pointercancel",()=>{if(state.stimulusActive)finishTone("invalid")});hold.addEventListener("lostpointercapture",()=>{if(state.holding)finishTone("invalid")});
