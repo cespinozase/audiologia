@@ -47,6 +47,7 @@ export function describeResponseDetail(entry) {
   if (entry.responseDetail === "perceived_at_digital_floor") {
     return "Seguía percibiendo al límite digital";
   }
+  if (entry.responseDetail === "no_response_at_max_output") return "Sin respuesta al máximo nivel digital disponible (sin umbral numérico)";
   if (entry.responseDetail === "no_perception_at_digital_floor" || entry.response === "not_heard") {
     return "Sin percepción hasta el límite seguro";
   }
@@ -69,10 +70,10 @@ export function getSessionFrequencies(session) {
 export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
   const responses = Array.isArray(session?.responses) ? session.responses : [];
   const freqs = getSessionFrequencies(session);
-  const x0 = 86;
-  const x1 = 766;
-  const y0 = 48;
-  const y1 = 408;
+  const x0 = 100;
+  const x1 = 950;
+  const y0 = 62;
+  const y1 = 485;
   const xs = freqs.map((_, i) => x0 + (i * (x1 - x0)) / Math.max(1, freqs.length - 1));
 
   const colors = theme === "light"
@@ -100,8 +101,8 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
   const yOf = (val) => y0 + (Math.max(0, Math.min(100, val)) / 100) * (y1 - y0);
 
   const parts = [];
-  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 478" role="img" aria-label="Audiograma exploratorio por frecuencia y oído" style="width:100%;height:auto;display:block;background:${colors.bg};border-radius:10px">`);
-  parts.push(`<text x="450" y="25" fill="${colors.text}" text-anchor="middle" font-size="13.5" font-family="system-ui,Arial,sans-serif" font-weight="700">AUDIOGRAMA EXPLORATORIO · FRECUENCIA (Hz)</text>`);
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 570" role="img" aria-label="Audiograma exploratorio por frecuencia y oído" style="width:100%;height:auto;display:block;background:${colors.bg};border-radius:10px">`);
+  parts.push(`<text x="525" y="30" fill="${colors.text}" text-anchor="middle" font-size="16" font-family="system-ui,Arial,sans-serif" font-weight="700">AUDIOGRAMA EXPLORATORIO · FRECUENCIA (Hz)</text>`);
 
   // Bandas cromáticas orientativas de nivel digital relativo (NO son grados de audición).
   const relativeBands = [
@@ -124,24 +125,25 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
     parts.push(`<text x="${x0 - 10}" y="${(y + 4).toFixed(1)}" fill="${colors.muted}" text-anchor="end" font-size="11" font-family="system-ui,Arial,sans-serif">${lvl}</text>`);
   }
 
-  parts.push(`<text x="22" y="${((y0 + y1) / 2).toFixed(1)}" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif" transform="rotate(-90 22 ${((y0 + y1) / 2).toFixed(1)})">Nivel relativo (0–100 · NO equivale a dB HL)</text>`);
+  parts.push(`<text x="25" y="${((y0 + y1) / 2).toFixed(1)}" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif" transform="rotate(-90 22 ${((y0 + y1) / 2).toFixed(1)})">Nivel relativo (0–100 · NO equivale a dB HL)</text>`);
 
   xs.forEach((x, i) => {
     parts.push(`<line x1="${x.toFixed(1)}" y1="${y0}" x2="${x.toFixed(1)}" y2="${y1}" stroke="${colors.gridSub}" stroke-width="1"/>`);
     const label = freqs[i] >= 1000 ? `${freqs[i] / 1000}k` : String(freqs[i]);
-    parts.push(`<text x="${x.toFixed(1)}" y="${y1 + 22}" fill="${colors.text}" text-anchor="middle" font-size="11.5" font-family="system-ui,Arial,sans-serif" font-weight="600">${label}</text>`);
+    parts.push(`<text x="${x.toFixed(1)}" y="${y1 + 22}" fill="${colors.text}" text-anchor="middle" font-size="13" font-family="system-ui,Arial,sans-serif" font-weight="600">${label}</text>`);
   });
 
-  parts.push(`<text x="450" y="462" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif">Bandas de color = nivel digital relativo; no indican audición normal ni grados de pérdida</text>`);
+  parts.push(`<text x="525" y="550" fill="${colors.muted}" text-anchor="middle" font-size="11" font-family="system-ui,Arial,sans-serif">Bandas de color = nivel digital relativo; no indican audición normal ni grados de pérdida</text>`);
 
   for (const ear of ["right", "left"]) {
     const color = ear === "right" ? colors.right : colors.left;
     const data = freqs
       .map((f) => responses.find((r) => r.ear === ear && Number(r.frequencyHz) === f && r.response !== "invalid"))
       .filter(Boolean);
+    const numericData = data.filter((r) => getResponseRelativeLevel(r) !== null);
 
-    if (data.length > 1) {
-      const pts = data
+    if (numericData.length > 1) {
+      const pts = numericData
         .map((r) => `${xs[freqs.indexOf(Number(r.frequencyHz))].toFixed(1)},${yOf(getResponseRelativeLevel(r) ?? 100).toFixed(1)}`)
         .join(" ");
       parts.push(`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" opacity="0.92"/>`);
@@ -149,7 +151,12 @@ export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
 
     for (const r of data) {
       const x = xs[freqs.indexOf(Number(r.frequencyHz))];
-      const y = yOf(getResponseRelativeLevel(r) ?? 100);
+      const numericLevel = getResponseRelativeLevel(r);
+      if (numericLevel === null) {
+        parts.push(`<text x="${x.toFixed(1)}" y="${(y1 + 18).toFixed(1)}" fill="${color}" text-anchor="middle" font-size="14" font-weight="800">NR</text>`);
+        continue;
+      }
+      const y = yOf(numericLevel);
       const opacity = r.response === "heard" ? "1" : "0.45";
       if (ear === "right") {
         parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="${colors.circleFill}" stroke="${color}" stroke-width="3" opacity="${opacity}"/>`);
