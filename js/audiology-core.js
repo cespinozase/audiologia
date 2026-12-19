@@ -59,7 +59,7 @@ export function createSession({ participantName = "", age = null } = {}) {
 }
 
 export function recordResponse(session, {
-  ear, frequencyHz, response, stimulusId = null, latencyMs = null, digitalGainAtRelease = null, responseDetail = null
+  ear, frequencyHz, response, stimulusId = null, latencyMs = null, perceptionOnsetMs = null, digitalGainAtPerception = null, digitalGainAtRelease = null, responseDetail = null
 }) {
   if (!session || session.status !== "in_progress") {
     throw new Error("La sesión no está activa.");
@@ -81,6 +81,8 @@ export function recordResponse(session, {
     response,
     stimulusId,
     latencyMs: Number.isFinite(latencyMs) && latencyMs >= 0 ? latencyMs : null,
+    perceptionOnsetMs: Number.isFinite(perceptionOnsetMs) && perceptionOnsetMs >= 0 ? perceptionOnsetMs : null,
+    digitalGainAtPerception: Number.isFinite(digitalGainAtPerception) && digitalGainAtPerception >= 0 ? digitalGainAtPerception : null,
     digitalGainAtRelease: Number.isFinite(digitalGainAtRelease) && digitalGainAtRelease >= 0 ? digitalGainAtRelease : null,
     responseDetail: typeof responseDetail === "string" ? responseDetail : null,
     recordedAt: new Date().toISOString(),
