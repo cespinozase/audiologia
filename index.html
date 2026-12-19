@@ -855,7 +855,9 @@ function updateQuickUI() {
   $("quickProgressLabel").textContent = `${progress} de 16 tonos registrados`;
   $("quickProgressFill").parentElement.setAttribute("aria-valuenow", String(progress));
   const orbit = $("quickOrbitProgress");
-  if (orbit) orbit.style.strokeDashoffset = String(1000 - (progress / 16) * 1000);
+  const withinNode = quickState.active ? Math.min(0.8, (quickState.tracker?.trials || 0) / 8) : 0;
+  const orbitProgress = Math.min(16, progress + withinNode);
+  if (orbit) orbit.style.strokeDashoffset = String(1000 - (orbitProgress / 16) * 1000);
   $("quickOrbitRunner")?.classList.toggle("active", quickState.active && quickState.playing);
   $("quickLevelDown").disabled = !quickState.active;
   $("quickLevelUp").disabled = !quickState.active;
