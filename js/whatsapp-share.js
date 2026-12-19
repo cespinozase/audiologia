@@ -1,4 +1,4 @@
-import { TEST_FREQUENCIES_HZ } from "./audiology-core.js";
+import { TEST_FREQUENCIES_HZ, EXTENDED_FREQUENCIES_HZ } from "./audiology-core.js";
 import { assessSessionQuality } from "./session-quality.js";
 import { modalityLabel, getResponseRelativeLevel } from "./report-builder.js";
 
@@ -35,7 +35,8 @@ export function buildWhatsAppSummaryText(session, quality = assessSessionQuality
     ? `Participante: ${session.participant.name}${session.participant?.age ? ` (${session.participant.age} años)` : ""}`
     : "Participante: No indicado (uso sin registro)";
 
-  const formatEar = (ear) => TEST_FREQUENCIES_HZ.map((freq) => {
+  const frequencies = session.modality === "pure_tone_complete" ? EXTENDED_FREQUENCIES_HZ : TEST_FREQUENCIES_HZ;
+  const formatEar = (ear) => frequencies.map((freq) => {
     const entry = session.responses.find((r) => r.ear === ear && Number(r.frequencyHz) === freq);
     return `- ${freq} Hz: ${responseLabel(entry)}`;
   });
