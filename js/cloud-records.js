@@ -17,7 +17,7 @@ async function api(action, payload = {}, accessToken = "") {
   return data;
 }
 
-export function saveCloudRecord(session, { participant = {}, whatsappPhone = "", whatsappConsent = false } = {}) {
+export function saveCloudRecord(session, { participant = {}, whatsappPhone = "", whatsappConsent = false, dataConsent = false } = {}) {
   return api("submit", {
     session,
     participant: {
@@ -26,7 +26,8 @@ export function saveCloudRecord(session, { participant = {}, whatsappPhone = "",
       sex: participant.sex || null
     },
     whatsapp_phone: whatsappPhone,
-    whatsapp_consent: Boolean(whatsappConsent)
+    whatsapp_consent: Boolean(whatsappConsent),
+    data_consent: Boolean(dataConsent)
   });
 }
 
