@@ -296,9 +296,10 @@ export function buildPrintableReportHtml(session, quality = assessSessionQuality
     </tr>`;
   });
 
-  const calBadge = session?.audioPreparation?.completed
-    ? "Preparación experimental por barrido completada (NO es calibración acústica)"
-    : "No calibrado (evaluación exploratoria)";
+  const calibration = session?.calibration?.reference;
+  const calBadge = calibration
+    ? `Perfil aplicado: ${calibration.calibratedBy === "normal_hearing_reference" ? "referencia de audición normal" : "referencia personal"} · ${calibration.modelName || "audífono sin nombre"} · volumen ${calibration.volumeNote || "no indicado"} (ajuste digital experimental, no calibración acústica)`
+    : "Sin perfil de referencia (evaluación exploratoria)";
 
   const participantName = session?.participant?.name || "Anónimo (sin registro)";
   const participantAge = session?.participant?.age ? `${session.participant.age} años` : "No indicada";
