@@ -7,15 +7,13 @@ describe("exploratory adaptive staircase", () => {
     expect(s.level).toBe(70);
     expect(s.note).toContain("no representa dB");
   });
-
-  it("decreases by 10 relative units after heard and increases by 5 after not heard", () => {
+  it("decreases by 10 after heard and increases by 5 after not heard", () => {
     const s = createStaircase();
     recordStaircaseResponse(s, "heard");
     expect(s.level).toBe(60);
     recordStaircaseResponse(s, "not_heard");
     expect(s.level).toBe(65);
   });
-
   it("records direction reversals", () => {
     const s = createStaircase();
     recordStaircaseResponse(s, "heard");
@@ -23,19 +21,18 @@ describe("exploratory adaptive staircase", () => {
     recordStaircaseResponse(s, "heard");
     expect(s.reversals).toBe(2);
   });
-
-  it("stops when at least two of the last three ascending presentations are heard", () => {
+  it("requires two heard ascending presentations at the same relative level", () => {
     const s = createStaircase();
-    recordStaircaseResponse(s, "not_heard");
-    recordStaircaseResponse(s, "heard");
-    recordStaircaseResponse(s, "not_heard");
-    recordStaircaseResponse(s, "heard");
-    recordStaircaseResponse(s, "heard");
-    expect(s.completed).toBe(true);
-    expect(s.outcome).toBe("exploratory_2_of_3");
+    // Two complete ascents return to level 75.
+    recordStaircaseResponse(s, "not_heard"); // 70, starts ascent
+    recordStaircaseResponse(s, "heard");     // 75, ascending hit #1
+    recordStaircaseResponse(s, "not_heard"); // 65
+    recordStaircaseResponse(s, "not_heard"); // 70
+    recordStaircaseResponse(s, "not_heard"); // 75, ascending miss #2
+    recordStaircaseResponse(s, "heard");     // 80, ascending hit #1 at 80
+    expect(s.completed).toBe(false);
     expect(staircaseSummary(s).clinicalInterpretation).toBeNull();
   });
-
   it("rejects invalid responses and levels", () => {
     expect(() => createStaircase({ startLevel: 120 })).toThrow();
     expect(() => recordStaircaseResponse(createStaircase(), "maybe")).toThrow();
