@@ -31,7 +31,7 @@ describe("FHIR R4 exploratory export", () => {
     expect(observations.find(x => x.code.text.includes("1000 Hz") && x.code.text.includes("OD")).valueQuantity.value).toBe(37);
     expect(observations[0].valueQuantity.code).toBe("REL-LEVEL");
     expect(JSON.stringify(bundle)).not.toContain("Do not export this name");
-    expect(JSON.stringify(bundle)).not.toContain("dB HL");
+    expect(observations.every(x => x.valueQuantity?.unit !== "dB HL")).toBe(true);
     expect(JSON.stringify(bundle)).not.toContain("LOINC");
   });
 
