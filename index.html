@@ -148,7 +148,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
   <section class="tab-panel active" id="tab-cal">
     <div class="card">
       <h2>1. Preparación y ajuste experimental del audio</h2>
-      <p class="sub">Este barrido permite explorar cómo percibes tonos de distintas frecuencias y guardar un ajuste digital de referencia para este dispositivo. Dura aproximadamente 3 minutos y 45 segundos (unos 36 segundos por octava). <b>No calibra el volumen acústico, no establece 0 dB ni convierte los resultados a dB HL.</b> Úsalo solo como referencia experimental; puedes omitirlo y realizar la prueba funcional de audio.</p>
+      <p class="sub">Este barrido permite guardar dos referencias separadas para el mismo audífono: una realizada por una persona con audición normal conocida y otra por el propio usuario. Luego podrás realizar dos audiometrías con cada perfil y comparar sus resultados.  Dura aproximadamente 3 minutos y 45 segundos (unos 36 segundos por octava). <b>No calibra el volumen acústico, no establece 0 dB ni convierte los resultados a dB HL.</b> Úsalo solo como referencia experimental; puedes omitirlo y realizar la prueba funcional de audio.</p>
       <div class="bekesy-grid">
         <div>
           <div class="svg-frame" id="calChartWrap"></div>
@@ -181,7 +181,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
             <label style="font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px">
               ¿Quién realizó este ajuste de referencia?
               <select id="calByType" style="padding:7px 9px;font-size:12px">
-                <option value="normal_hearing_reference">Otra persona (referencia experimental)</option>
+                <option value="normal_hearing_reference">Persona con audición normal conocida (referencia experimental)</option>
                 <option value="self_reference">Yo mismo (referencia personal)</option>
               </select>
             </label>
@@ -377,6 +377,14 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const engine = createAudioEngine();
+
+function snapshotCalibration(profile) {
+  return profile ? JSON.parse(JSON.stringify(profile)) : null;
+}
+function calibrationLabel(profile) {
+  if (!profile) return "Sin perfil personalizado";
+  return `${profile.calibratedBy === "normal_hearing_reference" ? "Referencia de audición normal" : "Referencia personal"} · ${profile.modelName || "Audífono sin nombre"}`;
+}
 let selectedSessionId = null;
 let lastDetectedDeviceLabel = "";
 
@@ -757,7 +765,8 @@ const quickState = {
   index: 0,
   level: 30,
   step: 5,
-  session: null
+  session: null,
+  calibrationProfile: null
 };
 
 $("quickStep5").addEventListener("click", () => {
@@ -849,7 +858,7 @@ function confirmQuickPoint(heard) {
     saveSessionToHistory(quickState.session);
     renderHistory();
     $("quickPrompt").textContent = "¡Audiometría simplificada completada (16/16)!";
-    $("quickMainBtn").textContent = "NUEVA PRUEBA SIMPLIFICADA";
+    $("quickMainBtn").textContent = "NUEVA PRUEBA SIMPLIFICADA";\n    $("quickStatus").textContent += ` Perfil utilizado: ${calibrationLabel(quickState.calibrationProfile)}.`;
     $("quickViewResultsBtn").style.display = "inline-block";
     $("quickStatus").textContent = "Ambos oídos (OD y OI) guardados en el historial.";
     $("quickStatus").className = "status good";
@@ -1192,7 +1201,7 @@ $("compResetBtn").addEventListener("click", () => {
   compState.level = 35;
   compState.playing = false;
   compState.points = { right: {}, left: {} };
-  compState.sessionId = null;
+  compState.sessionId = null;\n  compState.calibrationProfile = null;
   updateCompleteUI();
   $("compStatus").textContent = "Audiometría completa reiniciada.";
   $("compStatus").className = "status";
