@@ -2,7 +2,7 @@
 
 ## Hallazgos verificados en la interfaz anterior
 
-El prototipo anterior aplicaba una rampa exponencial de ganancia desde 0.018 hasta 0.0001, con una atenuación de 12 dB/s. La duración calculada era aproximadamente 3.76 s y un temporizador cortaba el tono. Esa envolvente fija no es una búsqueda de umbral audiométrico.
+El prototipo aplica una rampa exponencial de ganancia desde 0.018 hasta 0.0001, con una atenuación digital de 12 dB/s y una duración aproximada de 3.76 s. El usuario mantiene presionado y libera cuando deja de percibir el tono; se registra el instante y la ganancia digital estimada. Esto es un seguimiento perceptual exploratorio, no una búsqueda de umbral audiométrico calibrada.
 
 ## Referencia de procedimiento
 
@@ -31,8 +31,8 @@ El registro se conserva localmente y se etiqueta siempre como `pending_external_
 
 ## Limitaciones pendientes explícitas
 
-1. Conectar la escalera adaptativa a una interfaz de presentación y respuesta con duración fija de estímulo y pausas controladas.
-2. Almacenar múltiples presentaciones por frecuencia; el esquema actual conserva un único punto por oído/frecuencia y no es suficiente para una escalera.
+1. La escalera Hughson-Westlake sigue aislada y no está conectada: no confundirla con el seguimiento continuo de liberación implementado en la interfaz.
+2. Para una futura escalera de presentaciones discretas se deberán almacenar múltiples ensayos por frecuencia; el flujo actual conserva un punto perceptual por oído/frecuencia.
 3. Integrar la calibración electroacústica real y revisión del certificado, incluyendo respuesta por frecuencia/canal.
 4. Validar el protocolo y el algoritmo frente a un audiómetro de referencia.
 5. Solo después de lo anterior generar umbrales dB HL y dibujarlos en el audiograma.
