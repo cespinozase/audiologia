@@ -821,7 +821,7 @@ const quickState = {
   playing: false,
   ear: "right",
   index: 0,
-  level: 30,
+  level: 70,
   step: 5,
   session: null,
   calibrationProfile: null
@@ -871,6 +871,7 @@ function updateQuickUI() {
 
 async function playQuickTone() {
   const f = TEST_FREQUENCIES_HZ[quickState.index];
+  const onMs = 1000 + Math.round(Math.random() * 2000);
   quickState.playing = true;
   updateQuickUI();
   await engine.startPulsed({
@@ -878,8 +879,8 @@ async function playQuickTone() {
     relativeLevel: quickState.level,
     ear: quickState.ear,
     calibrationProfile: quickState.calibrationProfile,
-    onMs: 1000 + Math.round(Math.random() * 2000),
-    periodMs: 2000 + Math.round(Math.random() * 4000)
+    onMs,
+    periodMs: onMs + 1000 + Math.round(Math.random() * 2000)
   });
 }
 
