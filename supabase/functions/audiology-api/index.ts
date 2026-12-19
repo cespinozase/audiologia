@@ -104,7 +104,8 @@ Deno.serve(async (req: Request) => {
       let status = "not_requested";
       let sentId = null;
       let sendError = null;
-      if (phone && consent) status = "pending";
+      const alreadySent = Boolean(phone && consent && existing[0]?.whatsapp_status === "sent" && existing[0]?.whatsapp_phone === phone);
+      if (phone && consent) status = alreadySent ? "sent" : "pending";
       const record = {
         session_id: session.id,
         participant_name: name,
@@ -123,8 +124,6 @@ Deno.serve(async (req: Request) => {
       });
       if (!save.ok) return reply({ error: "No se pudo guardar el informe en la base de datos." }, 500);
       const savedRows = await save.json();
-      const alreadySent = Boolean(phone && consent && existing[0]?.whatsapp_status === "sent" && existing[0]?.whatsapp_phone === phone);
-      if (alreadySent) status = "sent";
       if (phone && consent && !alreadySent) {
         const result = await sendWhatsApp(phone, name, token);
         status = result.status;
