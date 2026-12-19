@@ -74,6 +74,9 @@ export async function syncSessionToCloud(session, user, { environment = {} } = {
         interpretation: "exploratory_only",
         recorded_at: r.recordedAt ?? null,
         response_detail: r.responseDetail ?? null,
+        perception_onset_ms: r.perceptionOnsetMs ?? null,
+        digital_gain_at_perception: r.digitalGainAtPerception ?? null,
+        digital_gain_at_release: r.digitalGainAtRelease ?? null,
         sequence_index: index
       }
     }));
