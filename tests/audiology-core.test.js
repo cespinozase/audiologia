@@ -62,12 +62,14 @@ describe("núcleo de dominio audiológico", () => {
     expect(result.interpretation).toBe("exploratory_only");
   });
 
-  it("conserva el detalle de liberación cuando el usuario deja de percibir el tono", () => {
+  it("conserva el inicio y el final del intervalo perceptual", () => {
     const session = createSession();
-    const result = recordResponse(session, { ear: "right", frequencyHz: 250, response: "not_heard", responseDetail: "released_at_perceptual_limit", digitalGainAtRelease: 0.002 });
-    expect(result.response).toBe("not_heard");
-    expect(result.responseDetail).toBe("released_at_perceptual_limit");
-    expect(result.digitalGainAtRelease).toBe(0.002);
+    const result = recordResponse(session, { ear: "right", frequencyHz: 250, response: "heard", responseDetail: "perception_interval_recorded", perceptionOnsetMs: 420, digitalGainAtPerception: 0.012, latencyMs: 2100, digitalGainAtRelease: 0.0015 });
+    expect(result.response).toBe("heard");
+    expect(result.perceptionOnsetMs).toBe(420);
+    expect(result.digitalGainAtPerception).toBe(0.012);
+    expect(result.digitalGainAtRelease).toBe(0.0015);
+    expect(result.interpretation).toBe("exploratory_only");
   });
 
   it("impide duplicar una frecuencia en el mismo oído", () => {
