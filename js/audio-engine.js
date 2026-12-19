@@ -167,6 +167,7 @@ export function createAudioEngine() {
   let pulseTimer = null;
   let startDelayTimer = null;
   let activePulseNodes = new Set();
+  let pulseEndTimers = new Set();
 
   async function ensureContext() {
     const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -210,6 +211,8 @@ export function createAudioEngine() {
       } catch {}
     }
     activePulseNodes.clear();
+    for (const timer of pulseEndTimers) clearTimeout(timer);
+    pulseEndTimers.clear();
 
     if (activeGain && ctx) {
       try {
@@ -276,7 +279,9 @@ export function createAudioEngine() {
     ear = "right",
     calibrationProfile = null,
     onMs = 420,
-    periodMs = 740
+    periodMs = 740,
+    onPulseStart = null,
+    onPulseEnd = null
   } = {}) {
     stop();
     const audioCtx = await ensureContext();
@@ -291,6 +296,7 @@ export function createAudioEngine() {
 
     const playPulse = () => {
       if (!ctx) return;
+      if (typeof onPulseStart === "function") onPulseStart();
       const now = ctx.currentTime + 0.005;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -306,12 +312,15 @@ export function createAudioEngine() {
       osc.stop(now + durS + 0.015);
       const handle = { osc, gain, panner };
       activePulseNodes.add(handle);
-      setTimeout(() => {
+      const endTimer = setTimeout(() => {
+        pulseEndTimers.delete(endTimer);
+        if (typeof onPulseEnd === "function") onPulseEnd();
         activePulseNodes.delete(handle);
         try { osc.disconnect(); } catch {}
         try { gain.disconnect(); } catch {}
         try { panner?.disconnect(); } catch {}
-      }, onMs + 70);
+      }, onMs);
+      pulseEndTimers.add(endTimer);
     };
 
     startDelayTimer = setTimeout(() => {
