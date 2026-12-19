@@ -68,7 +68,9 @@ describe("núcleo de dominio audiológico", () => {
     expect(result.response).toBe("not_heard");
     expect(result.responseDetail).toBe("released_at_perceptual_limit");
     expect(result.digitalGainAtRelease).toBe(0.002);
-  });\n\n  it("impide duplicar una frecuencia en el mismo oído", () => {
+  });
+
+  it("impide duplicar una frecuencia en el mismo oído", () => {
     const session = createSession();
     recordResponse(session, { ear: "right", frequencyHz: 250, response: "heard" });
     expect(() => recordResponse(session, {
