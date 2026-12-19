@@ -133,7 +133,7 @@ button{padding:6px 9px;font-size:11.5px;line-height:1.25}
 /* Recorrido visual y respuestas juntas en el círculo */
 .quick-shell .quick-orbit{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}
 .quick-orbit-track{fill:none;stroke:#30496c;stroke-width:3;opacity:.8}
-.quick-orbit-progress{fill:none;stroke:#42e0b4;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;transform:rotate(-90deg);transform-origin:200px 200px;transition:stroke-dashoffset .55s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 5px #42e0b488)}
+.quick-orbit-progress{fill:none;stroke:#42e0b4;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;transform:rotate(-90deg);transform-origin:200px 200px;transition:stroke-dashoffset .18s ease-out;filter:drop-shadow(0 0 5px #42e0b488)}
 .quick-orbit-runner{fill:#9bffe2;opacity:0;filter:drop-shadow(0 0 8px #45f0c9)}
 .quick-orbit-runner.active{opacity:1;transform-origin:200px 200px;animation:orbitRun 2s linear infinite}
 @keyframes orbitRun{to{transform:rotate(360deg)}}
@@ -862,9 +862,16 @@ function updateQuickUI() {
   $("quickProgressLabel").textContent = `${progress} de 16 tonos registrados`;
   $("quickProgressFill").parentElement.setAttribute("aria-valuenow", String(progress));
   const orbit = $("quickOrbitProgress");
-  const withinNode = quickState.active ? Math.min(0.8, (quickState.tracker?.trials || 0) / 8) : 0;
-  const orbitProgress = Math.min(16, progress + withinNode);
-  if (orbit) orbit.style.strokeDashoffset = String(1000 - (orbitProgress / 16) * 1000);
+  // La órbita representa los 8 hitos de frecuencia del oído actualmente evaluado.
+  // No usar el número de respuestas ni los intentos del umbral: esos valores avanzan
+  // varias veces dentro de una frecuencia y desfasaban la luz respecto del hito activo.
+  const completedMilestones = quickState.active
+    ? quickState.index
+    : (recorded >= 16 ? TEST_FREQUENCIES_HZ.length : 0);
+  const orbitProgress = Math.max(0, Math.min(TEST_FREQUENCIES_HZ.length, completedMilestones));
+  if (orbit) orbit.style.strokeDashoffset = String(
+    1000 - (orbitProgress / TEST_FREQUENCIES_HZ.length) * 1000
+  );
   $("quickOrbitRunner")?.classList.toggle("active", quickState.active && quickState.playing);
   // La prueba adaptativa controla el nivel; no permitir ajustes manuales que alteren la secuencia.
   $("quickLevelDown").disabled = true;
