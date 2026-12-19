@@ -16,6 +16,7 @@ for (const jsPath of [
   "sw.js",
   "js/audiology-core.js",
   "js/audio-engine.js",
+  "js/headphone-profiles.js",
   "js/session-quality.js",
   "js/audiogram-classification.js",
   "js/audiometric-staircase.js",

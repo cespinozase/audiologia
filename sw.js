@@ -1,4 +1,4 @@
-const CACHE_NAME = "audiologia-shell-v12";
+const CACHE_NAME = "audiologia-shell-v13";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "./assets/audiologia-icon.svg",
   "./js/audiology-core.js",
   "./js/audio-engine.js",
+  "./js/headphone-profiles.js",
   "./js/session-quality.js",
   "./js/audiogram-classification.js",
   "./js/audiometric-staircase.js",

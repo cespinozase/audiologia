@@ -117,6 +117,8 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
       <span class="dot-ind"></span>
       <span id="noisePillText">Ruido: Activar</span>
     </button>
+    <select id="activeProfileSelect" aria-label="Perfil de audífono activo" style="padding:5px 9px;font-size:11.5px;border-radius:18px;max-width:210px"></select>
+    <button type="button" class="sm soft" id="detectHeadphoneBtn" title="Detectar audífono Bluetooth/USB conectado">🎧 Detectar</button>
     <span class="badge" id="calStatusBadge">NO CALIBRADO</span>
     <a class="nav-link" id="headerAudiogramLink" href="./audiogram.html">Ver audiograma</a>
   </div>
@@ -170,12 +172,34 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
             No puedo oírlo.
             <small>PRESIONE Y MANTENGA CUANDO EL SONIDO SEA AUDIBLE</small>
           </button>
-          <div class="row">
-            <button type="button" class="green-btn" id="calSaveBtn" disabled style="flex:1">Guardar ajuste biológico</button>
-            <button type="button" class="red-btn sm" id="calClearSavedBtn" title="Volver a la curva base estándar">Borrar calibración</button>
+          <div style="border:1px solid #23415a;border-radius:11px;padding:10px;background:#091725;display:grid;gap:7px">
+            <div style="font-size:12px;font-weight:700;color:var(--cyan)">Guardar como perfil de audífono</div>
+            <div class="field-row" style="margin:0">
+              <label>Modelo de audífono<input type="text" id="calModelName" placeholder="Ej. Sony WH-1000XM4 / OHR510" maxlength="60"></label>
+              <label>Volumen<input type="text" id="calVolumeNote" value="50%" maxlength="15"></label>
+            </div>
+            <label style="font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px">
+              ¿Quién realizó esta calibración?
+              <select id="calByType" style="padding:7px 9px;font-size:12px">
+                <option value="normal_hearing_reference">Persona con audición normal conocida (prioridad automática)</option>
+                <option value="self_reference">Yo mismo (solo referencia personal — no diagnóstica)</option>
+              </select>
+            </label>
+            <input type="text" id="calPersonName" placeholder="Nombre de quien calibró (opcional)" maxlength="50" style="padding:7px 10px;font-size:12.5px">
+            <div class="row">
+              <button type="button" class="green-btn" id="calSaveBtn" disabled style="flex:1">Guardar perfil de audífono</button>
+              <button type="button" class="red-btn sm" id="calClearSavedBtn" title="Usar curva estándar ISO sin perfil">Usar ISO base</button>
+            </div>
           </div>
-          <div class="status" id="calStatus" style="margin-top:0">Pulsa «Iniciar barrido». Mantén presionado cuando oigas y suelta apenas deje de oírse; verás la tabla de valores dBFS capturados debajo del gráfico.</div>
+          <div class="status" id="calStatus" style="margin-top:0">Pulsa «Iniciar barrido». Si conectas un audífono Bluetooth/USB que ya calibraste, el sistema lo reconocerá automáticamente.</div>
         </div>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid #1f3950;padding-top:12px">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <strong style="font-size:13.5px">Perfiles de audífonos guardados (sin necesidad de recalibrar)</strong>
+          <button type="button" class="sm soft" id="calDetectBtn">🎧 Detectar audífono conectado</button>
+        </div>
+        <div id="headphoneProfilesList" style="display:grid;gap:8px"></div>
       </div>
     </div>
   </section>
@@ -340,31 +364,124 @@ import {
   escapeHtml
 } from "./js/report-builder.js";
 import { shareReportViaWhatsApp } from "./js/whatsapp-share.js";
+import {
+  readHeadphoneProfiles,
+  saveHeadphoneProfile,
+  deleteHeadphoneProfile,
+  getActiveHeadphoneProfile,
+  setActiveProfileId,
+  matchHeadphoneProfile,
+  detectAudioOutputLabels,
+  isSpecificDeviceLabel
+} from "./js/headphone-profiles.js";
 
 const $ = (id) => document.getElementById(id);
-const CAL_STORAGE_KEY = "audiologia.biological-calibration.v2";
 const engine = createAudioEngine();
 let selectedSessionId = null;
+let lastDetectedDeviceLabel = "";
 
 function loadSavedCalibration() {
-  try { return JSON.parse(localStorage.getItem(CAL_STORAGE_KEY) || "null"); } catch { return null; }
+  return getActiveHeadphoneProfile();
 }
+
+function renderHeadphoneProfilesUI() {
+  const profiles = readHeadphoneProfiles();
+  const active = getActiveHeadphoneProfile();
+  const select = $("activeProfileSelect");
+  select.innerHTML = `<option value="">Curva estándar ISO (sin perfil)</option>` + profiles.map((p) => {
+    const tag = p.calibratedBy === "normal_hearing_reference" ? "Ref. normal" : "Personal";
+    return `<option value="${escapeHtml(p.id)}"${active?.id === p.id ? " selected" : ""}>🎧 ${escapeHtml(p.modelName)} · ${tag}</option>`;
+  }).join("");
+
+  const listEl = $("headphoneProfilesList");
+  if (!profiles.length) {
+    listEl.innerHTML = `<div class="status" style="margin-top:0">Todavía no hay perfiles de audífonos guardados. Realiza un barrido Békésy (idealmente por una persona con audición normal) y guárdalo con el modelo de tu audífono.</div>`;
+  } else {
+    listEl.innerHTML = profiles.map((p) => {
+      const isAct = active?.id === p.id;
+      const isNormal = p.calibratedBy === "normal_hearing_reference";
+      const badgeHtml = isNormal
+        ? `<span class="badge ok" style="padding:2px 8px;font-size:10.5px">Ref. audición normal</span>`
+        : `<span class="badge" style="padding:2px 8px;font-size:10.5px">Ref. personal</span>`;
+      const who = p.calibratorName ? ` · Por: ${escapeHtml(p.calibratorName)}` : "";
+      const dateStr = new Date(p.savedAt).toLocaleDateString("es-PE");
+      return `
+        <div class="history-item${isAct ? " selected" : ""}" style="margin:0">
+          <div class="row" style="justify-content:space-between">
+            <div><b>🎧 ${escapeHtml(p.modelName)}</b> ${badgeHtml}<br><span style="color:var(--muted)">Volumen ref.: ${escapeHtml(p.volumeNote)}${who} · ${dateStr} · ${Object.keys(p.referenceDbfsByFreq || {}).length} bandas</span></div>
+            <div class="row">
+              <button type="button" class="sm ${isAct ? "primary" : "soft"}" data-hp-act="use" data-hp-id="${escapeHtml(p.id)}">${isAct ? "Activo" : "Usar"}</button>
+              <button type="button" class="sm red-btn" data-hp-act="del" data-hp-id="${escapeHtml(p.id)}">Eliminar</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+}
+
 function refreshCalBadge() {
   const cal = loadSavedCalibration();
   const badge = $("calStatusBadge");
   const summaryEl = $("calDataSummary");
   if (cal && cal.completed) {
-    badge.textContent = "AJUSTE BIOLÓGICO ACTIVO";
-    badge.className = "badge ok";
+    const isNormal = cal.calibratedBy === "normal_hearing_reference";
+    badge.textContent = isNormal ? `🎧 ${cal.modelName} (REF. NORMAL)` : `🎧 ${cal.modelName} (PERSONAL)`;
+    badge.className = isNormal ? "badge ok" : "badge";
     const entries = Object.entries(cal.referenceDbfsByFreq || {});
-    summaryEl.textContent = entries.length
-      ? "Referencia biológica aplicada (dBFS por frecuencia): " + entries.map(([f, db]) => `${f}Hz: ${db}dB`).join(" · ")
-      : "Ajuste biológico activo.";
+    summaryEl.textContent = `Perfil activo: ${cal.modelName} (Vol. ${cal.volumeNote}, ${isNormal ? "calibrado por persona sana" : "referencia personal"}) · ` +
+      entries.map(([f, db]) => `${f}Hz: ${db}dB`).join(" · ");
   } else {
-    badge.textContent = "NO CALIBRADO (CURVA ISO BASE)";
+    badge.textContent = "SIN PERFIL (CURVA ISO BASE)";
     badge.className = "badge";
-    summaryEl.textContent = "Sin calibración biológica guardada: las pruebas 2 y 3 usan la curva base estándar aproximada ISO (−106 dBFS en 1–2 kHz).";
+    summaryEl.textContent = "Sin perfil de audífono activo: las pruebas 2 y 3 usan la curva base estándar aproximada ISO (−106 dBFS en 1–2 kHz).";
   }
+  renderHeadphoneProfilesUI();
+}
+
+async function runHeadphoneAutoDetect(requestPermission = false) {
+  const labels = await detectAudioOutputLabels({ requestPermission });
+  const specific = labels.find(isSpecificDeviceLabel) || "";
+  if (specific) {
+    lastDetectedDeviceLabel = specific;
+    if (!$("calModelName").value.trim()) $("calModelName").value = specific;
+  }
+  const matched = matchHeadphoneProfile(readHeadphoneProfiles(), labels);
+  if (matched) {
+    setActiveProfileId(matched.id);
+    refreshCalBadge();
+    $("calStatus").textContent = `Audífono reconocido automáticamente: «${matched.modelName}» (${matched.calibratedBy === "normal_hearing_reference" ? "calibrado por persona con audición normal" : "referencia personal"}, usa volumen ${matched.volumeNote}). No necesitas recalibrar.`;
+    $("calStatus").className = "status good";
+    return matched;
+  }
+  if (requestPermission) {
+    $("calStatus").textContent = specific
+      ? `Audífono detectado: «${specific}». Aún no tiene perfil guardado; puedes calibrarlo ahora y guardarlo con ese nombre.`
+      : "No se detectó un nombre específico (los audífonos de cable 3.5 mm aparecen como genéricos). Puedes elegir un perfil guardado o ingresar el modelo manualmente.";
+    $("calStatus").className = "status";
+  }
+  return null;
+}
+
+$("activeProfileSelect").addEventListener("change", () => {
+  setActiveProfileId($("activeProfileSelect").value);
+  refreshCalBadge();
+});
+$("detectHeadphoneBtn").addEventListener("click", () => runHeadphoneAutoDetect(true));
+$("calDetectBtn").addEventListener("click", () => runHeadphoneAutoDetect(true));
+$("headphoneProfilesList").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-hp-act]");
+  if (!btn) return;
+  const id = btn.dataset.hpId;
+  if (btn.dataset.hpAct === "use") {
+    setActiveProfileId(id);
+    refreshCalBadge();
+  } else if (btn.dataset.hpAct === "del") {
+    deleteHeadphoneProfile(id);
+    refreshCalBadge();
+  }
+});
+if (navigator.mediaDevices?.addEventListener) {
+  navigator.mediaDevices.addEventListener("devicechange", () => { runHeadphoneAutoDetect(false); });
 }
 
 // --- NAVEGACION POR PESTAÑAS ---
@@ -603,24 +720,30 @@ $("calResetBtn").addEventListener("click", () => {
 
 $("calSaveBtn").addEventListener("click", () => {
   const referenceDbfsByFreq = extractBekesyReferenceProfile(calState.trace);
-  const payload = {
-    completed: true,
-    savedAt: new Date().toISOString(),
-    pointsCount: calState.trace.length,
+  if (!Object.keys(referenceDbfsByFreq).length) {
+    $("calStatus").textContent = "Aún no hay suficientes puntos del barrido para guardar un perfil.";
+    $("calStatus").className = "status warn";
+    return;
+  }
+  const modelName = $("calModelName").value.trim() || lastDetectedDeviceLabel || "Audífonos sin nombre";
+  const saved = saveHeadphoneProfile({
+    modelName,
+    deviceLabel: lastDetectedDeviceLabel,
+    calibratedBy: $("calByType").value,
+    calibratorName: $("calPersonName").value.trim(),
+    volumeNote: $("calVolumeNote").value.trim() || "50%",
     referenceDbfsByFreq,
-    isElectroacousticCalibration: false,
-    note: "Ajuste biológico Békésy por frecuencia en dBFS (no sustituye ISO 389-1 de laboratorio)."
-  };
-  localStorage.setItem(CAL_STORAGE_KEY, JSON.stringify(payload));
+    pointsCount: calState.trace.length
+  });
   refreshCalBadge();
-  $("calStatus").textContent = `Ajuste biológico guardado (${Object.keys(referenceDbfsByFreq).length} bandas calibradas en dBFS). Ahora las pruebas 2 y 3 usarán esta referencia.`;
+  $("calStatus").textContent = `Perfil «${saved.modelName}» guardado y activado (${Object.keys(referenceDbfsByFreq).length} bandas en dBFS). No necesitarás recalibrar estos audífonos la próxima vez.`;
   $("calStatus").className = "status good";
 });
 
 $("calClearSavedBtn").addEventListener("click", () => {
-  localStorage.removeItem(CAL_STORAGE_KEY);
+  setActiveProfileId("");
   refreshCalBadge();
-  $("calStatus").textContent = "Calibración biológica borrada. Las pruebas 2 y 3 vuelven a usar la curva base estándar ISO aproximada.";
+  $("calStatus").textContent = "Perfil desactivado. Las pruebas 2 y 3 ahora usan la curva base estándar ISO aproximada.";
   $("calStatus").className = "status";
 });
 
@@ -1260,6 +1383,7 @@ window.addEventListener("pagehide", () => {
 });
 
 refreshCalBadge();
+runHeadphoneAutoDetect(false);
 renderCalSvg();
 updateQuickUI();
 updateCompleteUI();
