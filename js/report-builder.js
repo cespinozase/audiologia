@@ -199,10 +199,12 @@ export function buildComparativeReportHtml(completeSession, quickSession) {
       return `<tr><td><b>${freq} Hz</b></td><td style="text-align:center">${odLvl !== null ? odLvl : "—"}</td><td style="text-align:center">${oiLvl !== null ? oiLvl : "—"}</td></tr>`;
     }).join("");
     const dateStr = new Date(session.completedAt || session.createdAt).toLocaleString("es-PE");
+    const calibration = session.calibration?.reference;
+    const calibrationText = calibration ? `${calibration.calibratedBy === "normal_hearing_reference" ? "Referencia de audición normal" : "Referencia personal"} · ${calibration.modelName || "Audífono sin nombre"} · Volumen ${calibration.volumeNote || "no indicado"}` : "Sin perfil de referencia guardado";
     return `
       <div class="section-block">
         <h2>${escapeHtml(title)}</h2>
-        <div class="sub-meta">Fecha: ${escapeHtml(dateStr)} · Promedio rel. (500–4k Hz): <b>OD ${avgOd ?? "—"}</b> · <b>OI ${avgOi ?? "—"}</b></div>
+        <div class="sub-meta">Fecha: ${escapeHtml(dateStr)} · Perfil aplicado: ${escapeHtml(calibrationText)} · Promedio rel. (500–4k Hz): <b>OD ${avgOd ?? "—"}</b> · <b>OI ${avgOi ?? "—"}</b></div>
         <div class="chart-box">
           ${svg}
           <div class="legend">
