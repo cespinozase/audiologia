@@ -66,11 +66,11 @@ async function rest(path: string, init: RequestInit = {}) {
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
     throw new Error("Supabase server configuration is missing.");
   }
-  return fetch(\`\${SUPABASE_URL}/rest/v1/\${path}\`, {
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...init,
     headers: {
       apikey: SERVICE_ROLE_KEY,
-      Authorization: \`Bearer \${SERVICE_ROLE_KEY}\`,
+      Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
       "Content-Type": "application/json",
       ...(init.headers || {})
     }
@@ -116,7 +116,7 @@ function extractEvents(payload: Record<string, unknown>): {
           const id = safeString(message.id);
           if (!id) continue;
           events.push({
-            event_key: \`message:\${id}\`,
+            event_key: `message:${id}`,
             event_type: "message",
             message_id: id,
             sender_wa_id: safeString(message.from, 64),
@@ -141,7 +141,7 @@ function extractEvents(payload: Record<string, unknown>): {
             ? safeString(error.code === undefined ? error.title : String(error.code), 100)
             : null;
           events.push({
-            event_key: \`status:\${id}:\${state}:\${unix || "unknown"}\`,
+            event_key: `status:${id}:${state}:${unix || "unknown"}`,
             event_type: "status",
             message_id: id,
             recipient_wa_id: safeString(status.recipient_id, 64),
@@ -172,14 +172,23 @@ async function updateAudiologyMessageStatus(status: Record<string, unknown>) {
   if (state === "delivered") patch.whatsapp_delivered_at = eventTime || new Date().toISOString();
   if (state === "read") patch.whatsapp_read_at = eventTime || new Date().toISOString();
   if (state === "failed") {
-    patch.whatsapp_error = status.error_code ? \`Meta delivery error: \${String(status.error_code).slice(0, 100)}\` : "Meta reported a delivery failure.";
+    patch.whatsapp_error = status.error_code ? `Meta delivery error: ${String(status.error_code).slice(0, 100)}` : "Meta reported a delivery failure.";
   }
 
+  // Ignore delayed status events that would move a record backwards (e.g. sent after read).
+  const allowedPrevious = state === "read"
+    ? ["pending", "sent", "delivered"]
+    : state === "delivered"
+      ? ["pending", "sent"]
+      : state === "failed"
+        ? ["pending", "sent"]
+        : ["pending"];
+
   const result = await rest(
-    \`audiology_records?whatsapp_message_id=eq.\${encodeURIComponent(id)}\`,
+    `audiology_records?whatsapp_message_id=eq.${encodeURIComponent(id)}&whatsapp_status=in.(${allowedPrevious.join(",")})`,
     { method: "PATCH", body: JSON.stringify(patch), headers: { Prefer: "return=minimal" } }
   );
-  if (!result.ok) throw new Error(\`Could not update message status (HTTP \${result.status}).\`);
+  if (!result.ok) throw new Error(`Could not update message status (HTTP ${result.status}).`);
 }
 
 Deno.serve(async (req: Request) => {
