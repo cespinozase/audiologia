@@ -148,7 +148,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
   <section class="tab-panel active" id="tab-cal">
     <div class="card">
       <h2>1. Preparación y ajuste experimental del audio</h2>
-      <p class="sub">Este barrido permite explorar cómo percibes tonos de distintas frecuencias y guardar un ajuste digital de referencia para este dispositivo. Dura aproximadamente 3 minutos y 45 segundos (unos 36 segundos por octava). <b>No calibra el volumen acústico, no establece 0 dB ni convierte los resultados a dB HL.</b> Úsalo solo como referencia experimental; puedes omitirlo y realizar la prueba funcional de audio.</p>
+      <p class="sub">Este barrido permite guardar dos referencias separadas para el mismo audífono: una realizada por una persona con audición normal conocida y otra por el propio usuario. Luego podrás realizar una audiometría con cada perfil y comparar ambos resultados.  Dura aproximadamente 3 minutos y 45 segundos (unos 36 segundos por octava). <b>No calibra el volumen acústico, no establece 0 dB ni convierte los resultados a dB HL.</b> Úsalo solo como referencia experimental; puedes omitirlo y realizar la prueba funcional de audio.</p>
       <div class="bekesy-grid">
         <div>
           <div class="svg-frame" id="calChartWrap"></div>
@@ -181,7 +181,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
             <label style="font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px">
               ¿Quién realizó este ajuste de referencia?
               <select id="calByType" style="padding:7px 9px;font-size:12px">
-                <option value="normal_hearing_reference">Otra persona (referencia experimental)</option>
+                <option value="normal_hearing_reference">Persona con audición normal conocida (referencia experimental)</option>
                 <option value="self_reference">Yo mismo (referencia personal)</option>
               </select>
             </label>
@@ -206,6 +206,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
 
   <!-- TAB 2: AUDIOMETRIA SIMPLIFICADA (examen de audiometria simplicado.mp4) -->
   <section class="tab-panel" id="tab-quick">
+    <div class="status" style="margin-bottom:10px">Selecciona en la parte superior el perfil de referencia antes de iniciar. La selección queda fijada durante toda la audiometría.</div>
     <div class="quick-shell">
       <div class="quick-top">
         <div class="freq-chip">
@@ -257,7 +258,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
   <section class="tab-panel" id="tab-complete">
     <div class="card">
       <h2>3. Audiometría Completa de Tonos Puros</h2>
-      <p class="sub">Ambos oídos se muestran siempre en el gráfico (<b style="color:var(--red)">○ OD rojo</b> y <b style="color:var(--blue)">× OI azul</b>). Baja con «PUEDO OÍRLO (−5)» o sube con «NO PUEDO OÍRLO (+5)» hasta el mínimo audible y pulsa «APENAS PUEDO OÍRLO» para confirmar el punto (se guarda automáticamente).</p>
+      <p class="sub">Antes de iniciar, selecciona arriba el perfil de referencia que deseas aplicar. Ese perfil quedará fijado para toda esta sesión. Ambos oídos se muestran siempre en el gráfico (<b style="color:var(--red)">○ OD rojo</b> y <b style="color:var(--blue)">× OI azul</b>). Baja con «PUEDO OÍRLO (−5)» o sube con «NO PUEDO OÍRLO (+5)» hasta el mínimo audible y pulsa «APENAS PUEDO OÍRLO» para confirmar el punto (se guarda automáticamente).</p>
       <div class="complete-grid">
         <div>
           <div class="svg-frame" id="completeChartWrap"></div>
@@ -377,6 +378,14 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const engine = createAudioEngine();
+
+function snapshotCalibration(profile) {
+  return profile ? JSON.parse(JSON.stringify(profile)) : null;
+}
+function calibrationLabel(profile) {
+  if (!profile) return "Sin perfil personalizado";
+  return `${profile.calibratedBy === "normal_hearing_reference" ? "Referencia de audición normal" : "Referencia personal"} · ${profile.modelName || "Audífono sin nombre"}`;
+}
 let selectedSessionId = null;
 let lastDetectedDeviceLabel = "";
 
@@ -757,7 +766,8 @@ const quickState = {
   index: 0,
   level: 30,
   step: 5,
-  session: null
+  session: null,
+  calibrationProfile: null
 };
 
 $("quickStep5").addEventListener("click", () => {
@@ -803,14 +813,14 @@ async function playQuickTone() {
     frequencyHz: f,
     relativeLevel: quickState.level,
     ear: quickState.ear,
-    calibrationProfile: loadSavedCalibration()
+    calibrationProfile: quickState.calibrationProfile
   });
 }
 
 function confirmQuickPoint(heard) {
   if (!quickState.active || !quickState.session) return;
   const f = TEST_FREQUENCIES_HZ[quickState.index];
-  const cal = loadSavedCalibration();
+  const cal = quickState.calibrationProfile;
   const lvl = heard ? quickState.level : 100;
   const gain = relativeLevelToGain(lvl, { frequencyHz: f, calibrationProfile: cal });
 
@@ -851,7 +861,7 @@ function confirmQuickPoint(heard) {
     $("quickPrompt").textContent = "¡Audiometría simplificada completada (16/16)!";
     $("quickMainBtn").textContent = "NUEVA PRUEBA SIMPLIFICADA";
     $("quickViewResultsBtn").style.display = "inline-block";
-    $("quickStatus").textContent = "Ambos oídos (OD y OI) guardados en el historial.";
+    $("quickStatus").textContent = `Ambos oídos (OD y OI) guardados. Perfil utilizado: ${calibrationLabel(quickState.calibrationProfile)}.`;
     $("quickStatus").className = "status good";
     updateQuickUI();
   }
@@ -862,7 +872,8 @@ $("quickMainBtn").addEventListener("click", async () => {
     confirmQuickPoint(true);
     return;
   }
-  const cal = loadSavedCalibration();
+  const cal = snapshotCalibration(loadSavedCalibration());
+  quickState.calibrationProfile = cal;
   const rawAge = $("participantAge").value.trim();
   quickState.active = true;
   quickState.ear = "right";
@@ -875,10 +886,11 @@ $("quickMainBtn").addEventListener("click", async () => {
     validityState: "exploratory",
     audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
   });
+  quickState.session.calibration = { status: cal ? "experimental_reference" : "not_calibrated", reference: cal };
   $("quickMainBtn").textContent = "✓ OÍR SONIDO (Confirmar y siguiente)";
   $("quickPrompt").textContent = "Ajusta el nivel hasta apenas oír el tono y confirma";
   $("quickViewResultsBtn").style.display = "none";
-  $("quickStatus").textContent = "Tono activo: usa «− Bajar (−5)» o «+ Subir (+5)» para hallar el mínimo audible y pulsa «✓ OÍR SONIDO».";
+  $("quickStatus").textContent = `Tono activo: usa «− Bajar (−5)» o «+ Subir (+5)» para hallar el mínimo audible y pulsa «✓ OÍR SONIDO». Perfil: ${calibrationLabel(cal)}.`;
   $("quickStatus").className = "status";
   await playQuickTone();
 });
@@ -932,7 +944,8 @@ const compState = {
   step: 5,
   playing: false,
   points: { right: {}, left: {} },
-  sessionId: null
+  sessionId: null,
+  calibrationProfile: null
 };
 
 $("compStep5").addEventListener("click", () => {
@@ -1026,12 +1039,13 @@ function updateCompleteUI() {
 
 async function playCompleteTone() {
   try {
+    if (!compState.calibrationProfile) compState.calibrationProfile = snapshotCalibration(loadSavedCalibration());
     compState.playing = true;
     await engine.startPulsed({
       frequencyHz: compCurrentFreq(),
       relativeLevel: compState.level,
       ear: compState.ear,
-      calibrationProfile: loadSavedCalibration()
+      calibrationProfile: compState.calibrationProfile
     });
     updateCompleteUI();
   } catch (e) {
@@ -1047,7 +1061,7 @@ async function playCompleteTone() {
 function upsertCompleteSession() {
   const count = compCountTotal();
   if (count === 0) return null;
-  const cal = loadSavedCalibration();
+  const cal = compState.calibrationProfile;
   const rawAge = $("participantAge").value.trim();
   const session = createSession({
     participantName: $("participantName").value.trim(),
@@ -1056,6 +1070,7 @@ function upsertCompleteSession() {
     validityState: "exploratory",
     audioPreparation: cal ? { completed: true, type: "biological_sweep", isElectroacousticCalibration: false } : null
   });
+  session.calibration = { status: cal ? "experimental_reference" : "not_calibrated", reference: snapshotCalibration(cal) };
   if (compState.sessionId) session.id = compState.sessionId;
   else compState.sessionId = session.id;
 
@@ -1193,6 +1208,7 @@ $("compResetBtn").addEventListener("click", () => {
   compState.playing = false;
   compState.points = { right: {}, left: {} };
   compState.sessionId = null;
+  compState.calibrationProfile = null;
   updateCompleteUI();
   $("compStatus").textContent = "Audiometría completa reiniciada.";
   $("compStatus").className = "status";
