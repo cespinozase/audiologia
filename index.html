@@ -335,7 +335,7 @@ footer{margin-top:26px;color:#71889d;font-size:11.5px;text-align:center}
     </div>
   </section>
 
-  <footer>AUDIOLOGÍA · Evaluación exploratoria · Sin registro · No calibrado ISO 389-1 · No diagnóstico</footer>
+  <footer>AUDIOLOGÍA · Evaluación exploratoria · Sin registro · Sin calibración acústica trazable · No diagnóstico</footer>
 </main>
 
 <script type="module">
@@ -428,8 +428,8 @@ function refreshCalBadge() {
     badge.textContent = isNormal ? `🎧 ${cal.modelName} (REF. NORMAL)` : `🎧 ${cal.modelName} (PERSONAL)`;
     badge.className = isNormal ? "badge ok" : "badge";
     const entries = Object.entries(cal.referenceDbfsByFreq || {});
-    summaryEl.textContent = `Perfil activo: ${cal.modelName} (Vol. ${cal.volumeNote}, ${isNormal ? "calibrado por persona sana" : "referencia personal"}) · ` +
-      entries.map(([f, db]) => `${f}Hz: ${db}dB`).join(" · ");
+    summaryEl.textContent = `Perfil activo: ${cal.modelName} (Vol. ${cal.volumeNote}, ${isNormal ? "ajuste de referencia realizado por otra persona" : "referencia personal"}) · ` +
+      entries.map(([f, db]) => `${f} Hz: ${db} dBFS`).join(" · ");
   } else {
     badge.textContent = "SIN AJUSTE PERSONALIZADO";
     badge.className = "badge";
@@ -595,7 +595,7 @@ function renderCalSvg() {
 
   const parts = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 375" style="width:100%;height:auto;display:block">`);
-  parts.push(`<text x="415" y="20" fill="#e2eef8" text-anchor="middle" font-size="12.5" font-weight="700">BARRIDO BÉKÉSY EN dBFS relativo (125 Hz – 10 kHz)</text>`);
+  parts.push(`<text x="415" y="20" fill="#e2eef8" text-anchor="middle" font-size="12.5" font-weight="700">BARRIDO EXPERIMENTAL EN dBFS (125 Hz – 10 kHz)</text>`);
   for (let db = -108; db <= -18; db += 18) {
     const y = yForDbfs(db);
     parts.push(`<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="#233f57" stroke-width="1"/>`);
@@ -736,7 +736,7 @@ $("calSaveBtn").addEventListener("click", () => {
     pointsCount: calState.trace.length
   });
   refreshCalBadge();
-  $("calStatus").textContent = `Perfil «${saved.modelName}» guardado y activado (${Object.keys(referenceDbfsByFreq).length} bandas en dBFS). No necesitarás recalibrar estos audífonos la próxima vez.`;
+  $("calStatus").textContent = `Ajuste «${saved.modelName}» guardado y activado (${Object.keys(referenceDbfsByFreq).length} bandas en dBFS). El ajuste queda guardado en este navegador para próximas sesiones.`;
   $("calStatus").className = "status good";
 });
 
@@ -887,7 +887,7 @@ $("quickLevelDown").addEventListener("click", () => {
   if (!quickState.active) return;
   quickState.level = Math.max(0, Number((quickState.level - quickState.step).toFixed(1)));
   $("quickStatus").textContent = quickState.level === 0
-    ? "Nivel en 0 (piso digital del sistema). Si no lo oyes, sube de a poco hasta encontrar tu umbral."
+    ? "Nivel relativo mínimo del sistema. Si no lo oyes, sube de a poco hasta encontrar tu umbral."
     : `Nivel bajado a ${quickState.level}. Si dejaste de oírlo, sube ${quickState.step} unidades relativas y confirma con «✓ OÍR SONIDO».`;
   playQuickTone();
 });
@@ -1114,7 +1114,7 @@ $("compEarLeft").addEventListener("click", () => {
 $("compCanHear").addEventListener("click", () => {
   compState.level = Math.max(0, Number((compState.level - compState.step).toFixed(1)));
   $("compStatus").textContent = compState.level === 0
-    ? "Nivel en 0 (piso digital del sistema). Sube de a poco hasta encontrar tu mínimo audible."
+    ? "Nivel relativo mínimo del sistema. Sube de a poco hasta encontrar tu mínimo audible."
     : `Nivel bajado a ${compState.level}. Si apenas lo oyes, pulsa «APENAS PUEDO OÍRLO».`;
   $("compStatus").className = "status";
   playCompleteTone();
