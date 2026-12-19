@@ -43,4 +43,26 @@ describe("audio-engine", () => {
       expect(gainToRelativeLevel(g, { frequencyHz: 1000 })).toBe(level);
     }
   });
+
+  it("no aplica corrección por frecuencia a perfiles biológicos experimentales", () => {
+    const profile = {
+      isElectroacousticCalibration: false,
+      referenceDbfsByFreq: { 250: -80, 1000: -105, 8000: -90 }
+    };
+    const levels = [250, 1000, 8000].map((frequencyHz) =>
+      gainToDbfs(relativeLevelToGain(60, { frequencyHz, calibrationProfile: profile }))
+    );
+    expect(levels[0]).toBeCloseTo(levels[1], 5);
+    expect(levels[1]).toBeCloseTo(levels[2], 5);
+  });
+
+  it("usa corrección por frecuencia solo si el perfil declara calibración electroacústica", () => {
+    const profile = {
+      isElectroacousticCalibration: true,
+      referenceDbfsByFreq: { 250: -100, 1000: -110, 8000: -90 }
+    };
+    const low = gainToDbfs(relativeLevelToGain(50, { frequencyHz: 250, calibrationProfile: profile }));
+    const mid = gainToDbfs(relativeLevelToGain(50, { frequencyHz: 1000, calibrationProfile: profile }));
+    expect(low - mid).toBeCloseTo(10, 5);
+  });
 });
