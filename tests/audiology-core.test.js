@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  TEST_FREQUENCIES_HZ, EARS, EXPLORATORY_STIMULUS, calculateExploratoryGain, calculateExploratoryFadeDurationMs, createSession, recordResponse, completeSession
+  TEST_FREQUENCIES_HZ, EXTENDED_FREQUENCIES_HZ, EARS, EXPLORATORY_STIMULUS, calculateExploratoryGain, calculateExploratoryFadeDurationMs, createSession, recordResponse, completeSession
 } from "../js/audiology-core.js";
 
 describe("núcleo de dominio audiológico", () => {
@@ -92,6 +92,17 @@ describe("núcleo de dominio audiológico", () => {
 
   it("impide cerrar una sesión incompleta", () => {
     expect(() => completeSession(createSession())).toThrow();
+  });
+
+  it("cierra correctamente la modalidad completa con 22 puntos", () => {
+    const session = createSession({ modality: "pure_tone_complete" });
+    for (const ear of EARS) {
+      for (const frequencyHz of EXTENDED_FREQUENCIES_HZ) {
+        recordResponse(session, { ear, frequencyHz, response: "heard", latencyMs: 1000, digitalGainAtRelease: 0.003 });
+      }
+    }
+    expect(session.responses).toHaveLength(22);
+    expect(completeSession(session).status).toBe("completed");
   });
 
   it("impide registrar respuestas tras cerrar la sesión", () => {
