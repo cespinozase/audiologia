@@ -2,8 +2,8 @@
  * Motor de audio Web Audio API para AUDIOLOGÍA.
  * Basado en repositorios abiertos de audiometría web (Aurohear-v2, YourEar, UWAHSLAB, ISO 8253-1):
  * - Escala exacta 1:1 en dB: cada unidad de nivel equivale exactamente a 1.0 dB de variación.
- * - Piso base por frecuencia inspirado en contorno ISO 226 / RETSPL (~ -106 dBFS en 1–2 kHz),
- *   de modo que 0 sea genuinamente inaudible (sin audiogramas planos falsos en 0).
+ * - Referencia digital común a todas las frecuencias para no aplicar compensaciones espectrales
+ *   inventadas como si fueran RETSPL. Sin calibración electroacústica, el nivel es solo relativo.
  * - Ventana coseno elevado (Hann) de 35 ms en ataque y caída para eliminar cualquier clic ("tic-tic").
  * - Detención limpia con breve pausa antes de un nuevo pulso para garantizar simetría exacta
  *   entre pasadas ascendentes y descendentes.
@@ -11,7 +11,7 @@
  */
 
 export const AUDIO_LIMITS = Object.freeze({
-  minDbfs: -115,
+  minDbfs: -114,
   maxDbfs: -14,
   minGain: 0,
   maxGain: 0.2,
@@ -20,23 +20,22 @@ export const AUDIO_LIMITS = Object.freeze({
 });
 
 /**
- * Contorno base en dBFS para nivel 0 (inspirado en ISO 226 / RETSPL).
- * En audífonos estándar a volumen normal del dispositivo, -106 dBFS en 1–2 kHz queda por debajo
- * del umbral auditivo humano, evitando oír pitidos en 0.
+ * Referencia digital común (dBFS) para todas las frecuencias. No representa RETSPL ni dB HL.
+ * El nivel 0 se implementa como silencio digital; la salida acústica depende del dispositivo.
  */
 export const DEFAULT_PERCEPTUAL_FLOOR_DBFS = Object.freeze({
-  125: -84,
-  250: -93,
-  500: -101,
-  750: -104,
-  1000: -106,
-  1500: -106,
-  2000: -106,
-  3000: -109,
-  4000: -109,
-  6000: -101,
-  8000: -98,
-  10000: -94
+  125: -114,
+  250: -114,
+  500: -114,
+  750: -114,
+  1000: -114,
+  1500: -114,
+  2000: -114,
+  3000: -114,
+  4000: -114,
+  6000: -114,
+  8000: -114,
+  10000: -114
 });
 
 export function dbfsToGain(dbfs) {
@@ -52,7 +51,11 @@ export function gainToDbfs(gain) {
 
 export function getReferenceFloorDbfs(frequencyHz, calibrationProfile = null) {
   const f = Number(frequencyHz) || 1000;
-  const refMap = calibrationProfile?.referenceDbfsByFreq;
+  // Los barridos biológicos guardados no son calibración electroacústica y no deben
+  // compensar automáticamente la respuesta por frecuencia.
+  const refMap = calibrationProfile?.isElectroacousticCalibration === true
+    ? calibrationProfile.referenceDbfsByFreq
+    : null;
   if (refMap && typeof refMap === "object") {
     if (Number.isFinite(refMap[f])) return refMap[f];
     const keys = Object.keys(refMap).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
@@ -167,6 +170,7 @@ export function createAudioEngine() {
   let pulseTimer = null;
   let startDelayTimer = null;
   let activePulseNodes = new Set();
+  let pulseEndTimers = new Set();
 
   async function ensureContext() {
     const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -210,6 +214,8 @@ export function createAudioEngine() {
       } catch {}
     }
     activePulseNodes.clear();
+    for (const timer of pulseEndTimers) clearTimeout(timer);
+    pulseEndTimers.clear();
 
     if (activeGain && ctx) {
       try {
@@ -276,7 +282,9 @@ export function createAudioEngine() {
     ear = "right",
     calibrationProfile = null,
     onMs = 420,
-    periodMs = 740
+    periodMs = 740,
+    onPulseStart = null,
+    onPulseEnd = null
   } = {}) {
     stop();
     const audioCtx = await ensureContext();
@@ -291,6 +299,7 @@ export function createAudioEngine() {
 
     const playPulse = () => {
       if (!ctx) return;
+      if (typeof onPulseStart === "function") onPulseStart();
       const now = ctx.currentTime + 0.005;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -306,12 +315,15 @@ export function createAudioEngine() {
       osc.stop(now + durS + 0.015);
       const handle = { osc, gain, panner };
       activePulseNodes.add(handle);
-      setTimeout(() => {
+      const endTimer = setTimeout(() => {
+        pulseEndTimers.delete(endTimer);
+        if (typeof onPulseEnd === "function") onPulseEnd();
         activePulseNodes.delete(handle);
         try { osc.disconnect(); } catch {}
         try { gain.disconnect(); } catch {}
         try { panner?.disconnect(); } catch {}
-      }, onMs + 70);
+      }, onMs);
+      pulseEndTimers.add(endTimer);
     };
 
     startDelayTimer = setTimeout(() => {
