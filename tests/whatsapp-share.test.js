@@ -57,7 +57,7 @@ describe("whatsapp-share", () => {
     expect(summary).toContain("- 125 Hz:");
     expect(summary).toContain("- 1500 Hz:");
     expect(summary).toContain("- 10000 Hz:");
-    expect(summary.match(/- \\d+ Hz:/g)).toHaveLength(22);
+    expect(summary.match(/- \d+ Hz:/g)).toHaveLength(22);
   });
 
   it("construye URL wa.me sin número cuando no está configurado y con número cuando se provee", () => {
