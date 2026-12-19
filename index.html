@@ -18,6 +18,60 @@ button,input,select{font:inherit;color:var(--white);background:#091725;border:1p
 .complete-grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(245px,.8fr);gap:14px;align-items:start}.ear-radio{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}.ear-radio button{padding:8px;font-weight:700}.ear-radio button.active-right{background:#4d1f2b;border-color:var(--red);color:#ffe5e8}.ear-radio button.active-left{background:#16395c;border-color:var(--blue);color:#dff0ff}.tone-btn-stack{display:grid;gap:7px;margin:8px 0}.tone-btn-stack button{padding:9px 10px;font-size:12px;width:100%}.nav-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
 .results-grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(250px,.75fr);gap:13px;align-items:start}.results-chart{width:100%;min-height:350px}.results-chart svg{width:100%;height:auto;max-height:70vh}.field-row{display:grid;grid-template-columns:1.5fr 100px;gap:7px;margin:8px 0}.field-row label{font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}.field-row input,.field-row select{width:100%;padding:7px 9px;font-size:12px}.history-list{max-height:520px;overflow:auto}.history-item{border:1px solid #244057;background:#091725;border-radius:9px;padding:9px 10px;margin-bottom:7px;font-size:11px}.history-item.selected{border-color:var(--cyan);background:#0f273b}.history-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.form-grid{display:grid;grid-template-columns:1.4fr .7fr .8fr 1.3fr;gap:8px}.form-grid label{font-size:10.5px;color:var(--muted);display:grid;gap:4px}.form-grid input,.form-grid select{width:100%;padding:8px 9px;font-size:12px}.consent-line{font-size:11px;color:#c7d9e8;display:flex;gap:8px;align-items:flex-start;margin-top:8px}.consent-line input{margin-top:2px}.admin-link{float:right;color:var(--cyan);font-size:11px;text-decoration:none}footer{margin-top:22px;color:#71889d;font-size:10.5px;text-align:center}
 @media(max-width:920px){.tabs{overflow:visible;flex-wrap:wrap}.tab-btn{min-width:calc(50% - 4px)}.bekesy-grid,.complete-grid,.results-grid{grid-template-columns:1fr}.results-chart{min-height:0}.history-list{max-height:280px}}@media(max-width:600px){main{padding:0 10px}.card{padding:11px}.form-grid{grid-template-columns:1fr 1fr}.field-row{grid-template-columns:1fr 85px}.tab-btn{min-width:calc(50% - 4px);font-size:10px;padding:7px 5px}header{position:relative}.top-tools{width:100%}.q-circle{width:min(235px,70vw)}}
+
+/* ===== Rediseño de jerarquía visual AUDIOLOGÍA ===== */
+main{max-width:1760px;padding-inline:clamp(14px,2vw,30px);margin-top:12px}
+header{padding:8px clamp(14px,2vw,30px)}
+.card{padding:16px}
+.tabs{gap:6px;margin-bottom:10px}
+.tab-btn{min-width:0;padding:7px 9px;font-size:11px;letter-spacing:.005em}
+button{padding:6px 9px;font-size:11.5px;line-height:1.25}
+.sm{padding:5px 8px;font-size:10.5px}
+.bekesy-grid{grid-template-columns:minmax(0,2.2fr) minmax(270px,.8fr);gap:12px}
+.bekesy-hold{min-height:88px;padding:10px;font-size:13px}
+.quick-shell{max-width:1120px;padding:12px}
+.q-circle{width:min(230px,58vw)}
+.q-action{min-width:0;padding:8px 16px;font-size:12px}
+.complete-grid{grid-template-columns:minmax(0,3.2fr) minmax(250px,.8fr);gap:12px}
+.complete-grid>.svg-frame{min-width:0}
+.tone-btn-stack{gap:6px;margin:7px 0}
+.tone-btn-stack button{padding:7px 9px;min-height:38px;font-size:11.5px}
+.nav-pair{gap:6px}
+.results-grid{grid-template-columns:minmax(0,3.4fr) minmax(225px,.62fr);gap:12px}
+.results-grid>.card{min-width:0}
+.results-chart{min-height:0;padding:10px}
+.results-chart svg{width:100%;height:auto;max-height:none}
+.form-grid{grid-template-columns:1.35fr .55fr .8fr 1.15fr;gap:7px}
+.form-grid input,.form-grid select{padding:7px 8px;font-size:11.5px}
+.history-list{max-height:68vh}
+.history-item{padding:8px 9px;font-size:10.5px}
+.history-actions{gap:4px}
+.history-actions button{padding:4px 7px}
+.row{gap:6px}
+@media(max-width:1100px){
+ .bekesy-grid,.complete-grid,.results-grid{grid-template-columns:minmax(0,1fr)}
+ .results-grid aside{order:2}
+ .complete-grid>.svg-frame{width:100%}
+ .history-list{max-height:300px}
+}
+@media(max-width:760px){
+ main{padding:0 10px}
+ .card{padding:12px}
+ .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ .tab-btn{min-width:0;white-space:normal;min-height:38px;padding:7px 6px;font-size:10.5px}
+ .form-grid{grid-template-columns:1fr 1fr}
+ .q-circle{width:min(220px,66vw)}
+ .results-chart{padding:6px}
+}
+@media(max-width:480px){
+ .form-grid{grid-template-columns:1fr}
+ .q-level-controls{gap:6px}
+ .q-level-controls button{padding:8px 5px;font-size:10.5px}
+ .row button{max-width:100%}
+ .quick-shell{padding:9px}
+ .bekesy-hold{min-height:84px}
+}
+
 </style>
 </head>
 <body>
