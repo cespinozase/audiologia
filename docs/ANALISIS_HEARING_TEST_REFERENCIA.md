@@ -53,6 +53,11 @@ En las capturas se observan:
 
 El botón observado es de confirmación «OÍR SONIDO». El video no demuestra que sea un control de pulsación sostenida ni que el usuario tenga que soltarlo al dejar de oír. Esa mecánica no debe atribuirse a Hearing Test sin una prueba específica.
 
+
+
+### 3.1. Recursos de audio empaquetados
+En los APK base y ARM64 inspeccionados no se encontraron archivos de audio con extensiones WAV, MP3, OGG, M4A, AAC, FLAC o PCM. Esto es compatible con la hipótesis de generación de tonos en tiempo real, pero no la demuestra: el código puede sintetizar audio o cargar recursos de otra forma. Se necesita inspección dinámica o descompilación de las rutas de reproducción para confirmarlo.
+
 ## 4. Lo que aún no puede afirmarse sobre su intensidad
 
 Con el material disponible no se ha verificado:
