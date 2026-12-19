@@ -1,0 +1,68 @@
+export const SUPABASE_URL = "https://fmsxhkkjwaqdblzdmkui.supabase.co";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M6-XJVAlWYg7haVKiw42Aw_TpyDOGXL";
+export const AUDIOLOGY_API_URL = `${SUPABASE_URL}/functions/v1/audiology-api`;
+
+async function api(action, payload = {}, accessToken = "") {
+  const response = await fetch(AUDIOLOGY_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+    },
+    body: JSON.stringify({ action, ...payload })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.error) throw new Error(data.error || `Error de servidor (${response.status})`);
+  return data;
+}
+
+export function saveCloudRecord(session, { participant = {}, whatsappPhone = "", whatsappConsent = false } = {}) {
+  return api("submit", {
+    session,
+    participant: {
+      name: String(participant.name || "").trim(),
+      age: participant.age ?? null,
+      sex: participant.sex || null
+    },
+    whatsapp_phone: whatsappPhone,
+    whatsapp_consent: Boolean(whatsappConsent)
+  });
+}
+
+export function getPublicReport(token) {
+  return api("report", { token });
+}
+
+export function requestOwnerLogin(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) throw new Error("Ingresa un correo válido.");
+  return fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
+    body: JSON.stringify({ email: clean, create_user: false, options: { emailRedirectTo: new URL("./owner.html", location.href).href } })
+  }).then(async (r) => {
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.msg || data.message || "No se pudo enviar el enlace de acceso.");
+    return data;
+  });
+}
+
+export function getOwnerToken() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const token = params.get("access_token");
+  if (token) {
+    history.replaceState(null, "", location.pathname + location.search);
+    return token;
+  }
+  return sessionStorage.getItem("audiologia.owner.access_token") || "";
+}
+
+export function storeOwnerToken(token) {
+  if (token) sessionStorage.setItem("audiologia.owner.access_token", token);
+  else sessionStorage.removeItem("audiologia.owner.access_token");
+}
+
+export function ownerApi(action, payload, token) {
+  return api(action, payload, token);
+}
