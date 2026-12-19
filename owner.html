@@ -1,5 +1,24 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111c"><title>Panel propietario · AUDIOLOGÍA</title><style>
 :root{color-scheme:dark;--bg:#07111c;--panel:#0e1f32;--line:#223f58;--cyan:#3ed5e6;--muted:#99b0c4;--white:#eff7ff;--red:#ff5c6c;--blue:#5ea8ff;--green:#32d296}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#16344a 0,#07111c 58%);color:var(--white);font:14px/1.5 system-ui,Segoe UI,sans-serif}header,main{max-width:1450px;margin:auto;padding:15px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}a{color:var(--cyan);text-decoration:none}h1{font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}.muted{color:var(--muted);font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:12px}button,input{font:inherit;color:var(--white);background:#091725;border:1px solid #2a4962;border-radius:8px;padding:8px 10px}button{cursor:pointer;font-size:12px}.primary{background:#0e6c7a;border-color:var(--cyan)}.soft{background:#122b40}.grid{display:grid;grid-template-columns:minmax(270px,.75fr) minmax(0,2fr);gap:12px}.list{max-height:70vh;overflow:auto}.item{border:1px solid #244057;border-radius:9px;background:#091725;padding:10px;margin:7px 0;cursor:pointer;font-size:11px}.item.active{border-color:var(--cyan);background:#0f273b}.item b{font-size:12px}.status{border:1px solid #26455d;background:#081623;padding:9px 11px;border-radius:9px;color:#c3d7e7;font-size:12px;margin-top:9px}.status.warn{border-color:#7c612a;color:#f6dea7}.status.good{border-color:#256a50;color:#a9f5d2}.chart svg{width:100%;height:auto;background:#fff;border-radius:9px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.meta{display:flex;gap:14px;flex-wrap:wrap;color:#cbd9e6;font-size:12px;margin:8px 0}.search{width:100%;margin:6px 0}.login{max-width:480px;margin:50px auto}.login input{width:100%;margin:8px 0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:11px}td,th{padding:7px;border-bottom:1px solid #26394b;text-align:left}@media(max-width:850px){.grid{grid-template-columns:1fr}.list{max-height:35vh}}
+
+/* Jerarquía visual compacta: audiograma y registros primero */
+header,main{max-width:1680px;padding:12px clamp(12px,2vw,28px)}
+h1{font-size:20px}
+.panel{padding:13px}
+.grid{grid-template-columns:minmax(220px,.62fr) minmax(0,2.6fr);gap:12px}
+.list{max-height:76vh}
+.item{padding:8px 9px;margin:5px 0;font-size:10.5px}
+.item b{font-size:11.5px}
+.chart{width:100%;min-width:0}
+.chart svg{display:block;width:100%;height:auto;max-height:none}
+button,input{padding:6px 9px;font-size:11.5px}
+.actions{gap:6px;margin-top:8px}
+.status{font-size:11.5px;padding:8px 10px}
+table{font-size:10.5px}
+td,th{padding:6px 8px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.list{max-height:34vh}}
+@media(max-width:520px){header,main{padding:10px}.panel{padding:10px}.actions button{flex:1 1 145px}}
+
 </style></head><body><header><div><a href="./index.html">← Volver a AUDIOLOGÍA</a><h1>Panel privado del propietario</h1><div class="muted">Registros centralizados · Audiogramas y reportes</div></div><button id="logout" class="soft" style="display:none">Cerrar sesión</button></header>
 <main><section id="loginPanel" class="panel login"><h2>Acceso del propietario</h2><p class="muted">Ingresa tu correo autorizado. Recibirás un enlace de acceso de un solo uso.</p><input id="ownerEmail" type="email" autocomplete="email" placeholder="Tu correo electrónico"><button id="sendLogin" class="primary">Enviar enlace de acceso</button><div id="loginStatus" class="status">El correo debe estar habilitado en la lista privada de propietarios.</div></section>
 <section id="dashboard" style="display:none"><div class="panel"><div class="meta"><span id="ownerIdentity"></span><span id="recordCount"></span></div><input id="search" class="search" placeholder="Buscar por nombre, WhatsApp o código de sesión"><div class="grid"><aside class="panel" style="margin:0"><h2>Evaluaciones almacenadas</h2><div id="recordsList" class="list"></div></aside><section class="panel" style="margin:0;min-width:0"><div id="recordDetail"><div class="status">Selecciona una evaluación para ver sus datos y audiograma.</div></div></section></div></div></section></main>
