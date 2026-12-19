@@ -77,6 +77,9 @@ export async function syncSessionToCloud(session, user, { environment = {} } = {
         perception_onset_ms: r.perceptionOnsetMs ?? null,
         digital_gain_at_perception: r.digitalGainAtPerception ?? null,
         digital_gain_at_release: r.digitalGainAtRelease ?? null,
+        stimulus_started_at: r.stimulusStartedAt ?? null,
+        perception_onset_at: r.perceptionOnsetAt ?? null,
+        stimulus_ended_at: r.stimulusEndedAt ?? null,
         sequence_index: index
       }
     }));
