@@ -64,8 +64,7 @@ export function getSessionFrequencies(session) {
 
 /**
  * Construye el SVG del audiograma exploratorio con los datos REALES de la sesión.
- * Incluye opcionalmente franjas orientativas (Clark/ASHA) claramente rotuladas como referencia
- * visual no diagnóstica.
+ * No dibuja franjas clínicas: el eje vertical contiene únicamente niveles digitales relativos.
  */
 export function buildExploratoryAudiogramSvg(session, { theme = "dark" } = {}) {
   const responses = Array.isArray(session?.responses) ? session.responses : [];
@@ -263,7 +262,7 @@ th{background:#f1f5f9}
     </div>
   </div>
   <div class="warning">
-    <b>AVISO IMPORTANTE:</b> Evaluación exploratoria con niveles digitales relativos. Las franjas Clark/ASHA son orientativas. No sustituye audiometría clínica ISO 389-1 ni diagnóstico médico.
+    <b>AVISO IMPORTANTE:</b> Evaluación exploratoria con niveles digitales relativos. El nivel es digital relativo y no equivale a dB HL. No sustituye una audiometría clínica ni constituye diagnóstico médico.
   </div>
   ${buildSection("1. Audiometría Completa de Tonos Puros", completeSession)}
   ${buildSection("2. Audiometría Simplificada", quickSession)}
