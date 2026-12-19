@@ -34,7 +34,8 @@ describe("secuencia adaptativa exploratoria", () => {
   it("identifica respuesta en el piso digital como limitada", () => {
     let s = createThresholdTracker(10);
     s = answerThresholdTrial(s, true);
-    s = answerThresholdTrial(s, false);
-    expect(s.level).toBe(5);
+    s = answerThresholdTrial(s, true);
+    expect(s.finished).toBe(true);
+    expect(s.result.status).toBe("heard_at_digital_floor");
   });
 });
