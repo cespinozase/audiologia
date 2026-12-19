@@ -68,7 +68,7 @@ import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, ca
 import { assessSessionQuality } from "./js/session-quality.js";
 import { readSessionHistory, saveSessionToHistory } from "./js/session-history.js";
 const $=id=>document.getElementById(id);
-const state={ear:"right"const state={ear:"right",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,perceivedAt:null,digitalGainAtPerception:null,stimulusStartedAt:null,perceptionOnsetAt:null,stimulusActive:false,records:{left:[],right:[]},holding:false};
+const state={ear:"right",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,perceivedAt:null,digitalGainAtPerception:null,stimulusStartedAt:null,perceptionOnsetAt:null,stimulusActive:false,records:{left:[],right:[]},holding:false};
 const ears=["right","left"];
 function setStatus(message,kind=""){const el=$("toneStatus");el.textContent=message;el.className="status "+kind}
 function stopTone(){if(state.timer)clearTimeout(state.timer);state.timer=null;if(state.osc){try{state.osc.stop()}catch{}state.osc.disconnect();state.osc=null}if(state.gain){state.gain.disconnect();state.gain=null}state.holding=false;state.stimulusActive=false;state.perceivedAt=null;state.digitalGainAtPerception=null;$("hold").classList.remove("pressing")}
