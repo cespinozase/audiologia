@@ -41,6 +41,26 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 <main>
 <div class="intro"><div><div class="eyebrow">EVALUACIÓN AUDITIVA</div><h1>Prueba tonal exploratoria</h1><p>Interfaz de trabajo para evaluar respuestas a tonos por oído y frecuencia. Completa la preparación antes de comenzar.</p></div><span class="badge">Sesión local · No se envían datos</span></div>
 <div class="warning"><b>Importante:</b> esta aplicación aún no está calibrada electroacústicamente. No entrega resultados en dB HL, no sustituye un audiómetro clínico y no debe utilizarse para diagnóstico. Usa un volumen cómodo; detén la prueba ante cualquier molestia.</div>
+<section class="card" style="margin-bottom:18px;border-color:#8b6c35">
+<div class="step"><span>0</span> CALIBRACIÓN PREVIA OBLIGATORIA</div>
+<h2>Estado de calibración de audífonos</h2>
+<p class="sub">La aplicación genera tonos digitales, pero no puede calibrar acústicamente tus audífonos por sí sola. Registra aquí la trazabilidad de una calibración externa.</p>
+<div class="status warn" id="calibrationStatus">NO CALIBRADO · La prueba solo puede considerarse exploratoria.</div>
+<div class="controls"><button class="soft" id="openCalibration">Registrar certificado / equipo</button></div>
+<details id="calibrationDetails"><summary>¿Qué se necesita para calibrar?</summary>
+<p class="sub">Medición electroacústica con instrumento y acoplador apropiados; identificación del dispositivo y transductores; valores por frecuencia y canal; laboratorio, norma, certificado y vigencia. Una prueba auditiva personal o ajuste de volumen no es calibración.</p></details>
+</section>
+<dialog id="calibrationDialog" style="max-width:680px;width:calc(100% - 28px);background:#102033;color:#edf7ff;border:1px solid #8b6c35;border-radius:16px;padding:22px">
+<form id="calibrationForm" method="dialog">
+<h2>Registro de calibración externa</h2>
+<p class="sub">Este formulario documenta datos; NO calibra el equipo ni valida el certificado automáticamente.</p>
+<div class="field"><label>Dispositivo / modelo<input name="deviceModel" required></label><label>Transductor / audífono<input name="transducerModel" required></label></div>
+<div class="field"><label>N.º de serie del transductor<input name="transducerSerial" required></label><label>Identificador del certificado<input name="certificateId" required></label></div>
+<div class="field"><label>Laboratorio<input name="laboratory" required></label><label>Norma / referencia<input name="standard" required></label></div>
+<div class="field"><label>Fecha de calibración<input name="calibratedAt" type="date" required></label><label>Vigente hasta<input name="validUntil" type="date" required></label></div>
+<div class="status warn">El registro quedará como PENDIENTE DE REVISIÓN. No habilita mediciones clínicas.</div>
+<div class="controls"><button class="primary" type="submit">Guardar registro</button><button class="soft" type="button" id="closeCalibration">Cancelar</button></div>
+</form></dialog>
 <div class="layout">
 <section class="card">
 <div class="step"><span>1</span> PRUEBA TONAL</div><h2>Indica cuándo percibes el sonido</h2><p class="sub">Comienza por OD y luego OI. Mantén presionado mientras escuches el tono; suelta cuando dejes de percibirlo. El tono disminuye progresivamente y la siguiente frecuencia queda lista inmediatamente.</p>
@@ -65,6 +85,13 @@ footer{margin-top:18px;color:#71889d;font-size:11px;text-align:center}
 import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, calculateExploratoryGain, calculateExploratoryFadeDurationMs, EXPLORATORY_STIMULUS } from "./js/audiology-core.js";
 import { assessSessionQuality } from "./js/session-quality.js";
 const $=id=>document.getElementById(id);
+const calibrationStoreKey="audiologia.calibration.record.v1";
+const calibrationDialog=$("calibrationDialog");
+$("openCalibration").onclick=()=>calibrationDialog.showModal();
+$("closeCalibration").onclick=()=>calibrationDialog.close();
+const savedCalibration=localStorage.getItem(calibrationStoreKey);
+if(savedCalibration){try{const cal=JSON.parse(savedCalibration);$("calibrationStatus").textContent="REGISTRO PENDIENTE DE REVISIÓN · "+cal.deviceModel+" / "+cal.transducerModel;}catch{}}
+$("calibrationForm").addEventListener("submit",e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));data.status="pending_external_review";data.savedAt=new Date().toISOString();localStorage.setItem(calibrationStoreKey,JSON.stringify(data));$("calibrationStatus").textContent="REGISTRO PENDIENTE DE REVISIÓN · "+data.deviceModel+" / "+data.transducerModel;calibrationDialog.close();});
 const state={ear:"right",index:0,session:null,ctx:null,osc:null,gain:null,timer:null,startedAt:null,records:{left:[],right:[]},holding:false};
 const ears=["right","left"];
 function setStatus(message,kind=""){const el=$("toneStatus");el.textContent=message;el.className="status "+kind}
