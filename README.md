@@ -74,3 +74,29 @@ La versión de interfaz renovada conserva el audiograma como elemento visual pri
 5. La interfaz exige consentimiento explícito para almacenar el informe en la nube; el consentimiento de WhatsApp es separado y opcional. El propietario puede copiar el enlace individual del informe y reintentar envíos autorizados desde el panel. Un estado `sent` indica que Meta aceptó la solicitud, no que el destinatario haya abierto o recibido efectivamente el mensaje.
 
 Las migraciones de las tablas y políticas están versionadas en `supabase/migrations/`. La versión anterior al rediseño se conserva en la rama Git `backup/2026-12-19-before-ui-redesign`.
+
+
+### Webhooks de WhatsApp Cloud API
+
+El receptor de Meta se mantiene separado de `audiology-api`: la función pública `whatsapp-webhook` atiende la verificación GET y las notificaciones POST. La verificación JWT del gateway de Supabase se desactiva únicamente para este endpoint; cada POST se autentica validando `X-Hub-Signature-256` con el App Secret de Meta.
+
+El receptor registra únicamente metadatos de mensajes entrantes y estados de entrega. No almacena el texto de los mensajes ni el payload completo, para reducir la exposición de información personal.
+
+**Secrets adicionales en Supabase (Edge Function Secrets):**
+- `WHATSAPP_WEBHOOK_VERIFY_TOKEN`: cadena aleatoria elegida por el administrador; debe coincidir exactamente con el Verify Token que se introduce en Meta.
+- `WHATSAPP_APP_SECRET`: App Secret de la aplicación AUDIOLOGÍA, disponible en Meta → Configuración de la aplicación → Básica. No es el token de acceso de WhatsApp.
+
+**Despliegue en el proyecto existente:**
+
+```bash
+supabase link --project-ref fmsxhkkjwaqdblzdmkui
+supabase db push
+supabase secrets set WHATSAPP_WEBHOOK_VERIFY_TOKEN="VALOR_SECRETO_ELEGIDO" WHATSAPP_APP_SECRET="APP_SECRET_DE_META"
+supabase functions deploy whatsapp-webhook --project-ref fmsxhkkjwaqdblzdmkui --no-verify-jwt
+```
+
+**Callback URL para Meta:**
+
+`https://fmsxhkkjwaqdblzdmkui.supabase.co/functions/v1/whatsapp-webhook`
+
+Después de guardar y verificar la URL en Meta, suscríbete al campo `messages` para recibir tanto mensajes entrantes como actualizaciones de estado. La entrega de eventos de producción también depende del estado de publicación de la aplicación en Meta.
