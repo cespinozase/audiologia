@@ -890,7 +890,7 @@ $("quickMainBtn").addEventListener("click", async () => {
   $("quickMainBtn").textContent = "✓ OÍR SONIDO (Confirmar y siguiente)";
   $("quickPrompt").textContent = "Ajusta el nivel hasta apenas oír el tono y confirma";
   $("quickViewResultsBtn").style.display = "none";
-  $("quickStatus").textContent = "Tono activo: usa «− Bajar (−5)» o «+ Subir (+5)» para hallar el mínimo audible y pulsa «✓ OÍR SONIDO». Perfil: ${calibrationLabel(cal)}.";
+  $("quickStatus").textContent = `Tono activo: usa «− Bajar (−5)» o «+ Subir (+5)» para hallar el mínimo audible y pulsa «✓ OÍR SONIDO». Perfil: ${calibrationLabel(cal)}.`;
   $("quickStatus").className = "status";
   await playQuickTone();
 });
