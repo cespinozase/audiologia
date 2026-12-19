@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, EARS } from "../js/audiology-core.js";
+import { createSession, recordResponse, completeSession, TEST_FREQUENCIES_HZ, EXTENDED_FREQUENCIES_HZ, EARS } from "../js/audiology-core.js";
 import {
   WHATSAPP_CONFIG,
   normalizeWhatsAppPhone,
@@ -40,6 +40,24 @@ describe("whatsapp-share", () => {
     expect(text).toContain("\nOÍDO IZQUIERDO (OI):\n");
     expect(text).not.toContain("\\n");
     expect(text).toContain("NO es audiometría clínica");
+  });
+
+  it("incluye las 11 frecuencias por oído en el resumen de la modalidad extendida", () => {
+    const session = createSession({ modality: "pure_tone_complete" });
+    for (const ear of EARS) {
+      for (const frequencyHz of EXTENDED_FREQUENCIES_HZ) {
+        recordResponse(session, {
+          ear, frequencyHz, response: "heard",
+          latencyMs: 1000, digitalGainAtRelease: 0.003
+        });
+      }
+    }
+    completeSession(session);
+    const summary = buildWhatsAppSummaryText(session);
+    expect(summary).toContain("- 125 Hz:");
+    expect(summary).toContain("- 1500 Hz:");
+    expect(summary).toContain("- 10000 Hz:");
+    expect(summary.match(/- \d+ Hz:/g)).toHaveLength(22);
   });
 
   it("construye URL wa.me sin número cuando no está configurado y con número cuando se provee", () => {

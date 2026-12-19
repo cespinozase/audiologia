@@ -1,4 +1,4 @@
-import { EARS, TEST_FREQUENCIES_HZ } from "./audiology-core.js";
+import { EARS, TEST_FREQUENCIES_HZ, EXTENDED_FREQUENCIES_HZ } from "./audiology-core.js";
 
 /**
  * Comprueba integridad y completitud del registro exploratorio.
@@ -17,7 +17,8 @@ export function assessSessionQuality(session) {
     };
   }
 
-  const expected = EARS.length * TEST_FREQUENCIES_HZ.length;
+  const frequencies = session.modality === "pure_tone_complete" ? EXTENDED_FREQUENCIES_HZ : TEST_FREQUENCIES_HZ;
+  const expected = EARS.length * frequencies.length;
   const counts = new Map();
   const invalidResponses = [];
   const metadataWarnings = [];
@@ -25,7 +26,7 @@ export function assessSessionQuality(session) {
     const key = `${response?.ear}:${Number(response?.frequencyHz)}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
     if (!EARS.includes(response?.ear) ||
-        !TEST_FREQUENCIES_HZ.includes(Number(response?.frequencyHz)) ||
+        !frequencies.includes(Number(response?.frequencyHz)) ||
         !["heard", "not_heard", "invalid"].includes(response?.response)) {
       invalidResponses.push({ index, reason: "invalid_response_record" });
     }
@@ -43,7 +44,7 @@ export function assessSessionQuality(session) {
   const missingPoints = [];
   const duplicatePoints = [];
   for (const ear of EARS) {
-    for (const frequencyHz of TEST_FREQUENCIES_HZ) {
+    for (const frequencyHz of frequencies) {
       const count = counts.get(`${ear}:${frequencyHz}`) ?? 0;
       if (count === 0) missingPoints.push({ ear, frequencyHz });
       if (count > 1) duplicatePoints.push({ ear, frequencyHz, count });

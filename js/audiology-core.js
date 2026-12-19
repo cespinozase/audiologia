@@ -149,9 +149,11 @@ export function completeSession(session) {
   if (!session || session.status !== "in_progress") {
     throw new Error("La sesión no está activa.");
   }
-  const expected = EARS.length * TEST_FREQUENCIES_HZ.length;
+  const frequencies = session.modality === "pure_tone_complete" ? EXTENDED_FREQUENCIES_HZ : TEST_FREQUENCIES_HZ;
+  const expected = EARS.length * frequencies.length;
   const uniquePoints = new Set(session.responses.map(item => `${item.ear}:${Number(item.frequencyHz)}`));
   if (session.responses.length !== expected || uniquePoints.size !== expected ||
+      session.responses.some(item => !EARS.includes(item.ear) || !frequencies.includes(Number(item.frequencyHz))) ||
       session.responses.some(item => item.response === "invalid")) {
     throw new Error("No se puede cerrar una sesión incompleta o con ensayos inválidos.");
   }

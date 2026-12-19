@@ -13,10 +13,10 @@ La rama `main` contiene:
 - Comprobación inicial guiada (Paso 1): verificación funcional de audífonos con tono de 1 kHz con rampas anti-clic, prueba por oído (OD/OI/ambos), ajuste sencillo de nivel cómodo y práctica del botón `PERCIBO`. No pide datos ni conocimientos técnicos y no sustituye una calibración electroacústica.
 - Indicador opcional de ruido ambiental relativo en dBFS mediante micrófono (sin grabar ni guardar audio; no equivale a un sonómetro calibrado en dB SPL).
 - Conservación local de la sesión en el navegador, sin registro ni inicio de sesión, con recuperación de historial, exportación JSON, informe imprimible/PDF con gráfico embebido y envío de resumen por WhatsApp hacia un número de destino configurable en `js/whatsapp-share.js` (`WHATSAPP_CONFIG.destinationPhone`).
-- Diagrama final que lee la sesión local (o cualquier sesión del historial vía `?session=<id>`) y representa las respuestas reales de OD/OI por frecuencia, con simbología de círculos rojos y cruces azules, estado de integridad y tabla detallada. El eje vertical expresa únicamente ganancia digital relativa, no dB HL: [audiogram.html](./audiogram.html).
-- Clasificador aislado por frecuencia y pruebas de límites según la referencia Clark/ASHA.
+- Diagrama final que lee la sesión local (o cualquier sesión del historial vía `?session=<id>`) y representa las respuestas reales de OD/OI por frecuencia, con simbología de círculos rojos y cruces azules, estado de integridad y tabla detallada. El eje vertical expresa únicamente nivel digital relativo, no dB HL: [audiogram.html](./audiogram.html).
+- Módulo de clasificación clínica aislado y no aplicado a los resultados exploratorios; no se dibujan franjas clínicas sobre niveles digitales relativos.
 - Resultados locales y exploratorios; la aplicación no afirma calibración electroacústica ni expresa resultados en dB HL.
-- Evaluación de integridad del registro: 16 puntos esperados, ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.
+- Evaluación de integridad del registro según modalidad: 16 puntos para la prueba simplificada y 22 para la prueba extendida, con ausencias, duplicados, respuestas interrumpidas y metadatos incompletos.
 - Resumen de calidad incluido en la exportación JSON.
 - Revisión documentada de repositorios abiertos y límites de reutilización: [REFERENCIAS_REPOSITORIOS](./docs/REFERENCIAS_REPOSITORIOS.md).
 - Análisis comparativo del APK y video de Hearing Test 1.1.1, con hallazgos verificados, límites de evidencia y decisiones de seguridad para la intensidad: [ANALISIS_HEARING_TEST_REFERENCIA](./docs/ANALISIS_HEARING_TEST_REFERENCIA.md).
