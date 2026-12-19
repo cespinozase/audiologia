@@ -1,4 +1,4 @@
-const CACHE_NAME = "audiologia-shell-v15";
+const CACHE_NAME = "audiologia-shell-v16";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -15,7 +15,10 @@ const APP_SHELL = [
   "./js/session-history.js",
   "./js/ambient-noise.js",
   "./js/report-builder.js",
-  "./js/whatsapp-share.js"
+  "./js/whatsapp-share.js",
+  "./js/cloud-records.js",
+  "./owner.html",
+  "./report.html"
 ];
 
 self.addEventListener("install", (event) => {
